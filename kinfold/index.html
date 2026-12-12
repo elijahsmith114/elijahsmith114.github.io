@@ -192,6 +192,126 @@ tr.kyr{cursor:pointer}tr.kyr:hover td{background:var(--bg-subtle)}tr.kyr.on td{b
 .kmc,.kdh,.ktb,.card,.kk{border-color:var(--bd)}.kmc{border-width:1px;box-shadow:var(--sh-sm)}
 :root[data-theme=dark] .card,:root[data-theme=dark] .kmc,:root[data-theme=dark] .kdh,:root[data-theme=dark] .ktb{box-shadow:0 1px 3px rgb(0 0 0/.5)}
 #cap{margin-top:18px}@media(max-width:600px){#cap .f>div{flex-direction:row!important;width:100%}#cap .f>div .btn{flex:1;padding-left:6px;padding-right:6px}}
+.kih{margin:4px 0 16px}.kih h2{margin:0}.kih p{margin:4px 0 0;font-size:14px}
+button.kk{font:inherit;text-align:left;cursor:pointer;width:100%;transition:transform .12s,box-shadow .12s}button.kk:hover{transform:translateY(-1px);box-shadow:var(--sh-sm)}button.kk:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.kin{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px;align-items:start}
+.kinv{position:sticky;top:84px;display:flex;flex-direction:column;gap:2px;background:var(--cs);border:1px solid var(--bd);border-radius:var(--r-lg);padding:6px;box-shadow:var(--sh-sm)}
+.kinv button{all:unset;cursor:pointer;display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;font-size:14px;font-weight:500;color:var(--tx)}
+.kinv button svg{color:var(--mu);flex:none}.kinv button:hover{background:var(--bg-subtle)}
+.kinv button[aria-current=page]{background:color-mix(in oklab,var(--primary) 13%,var(--cs));color:var(--primary);font-weight:600}.kinv button[aria-current=page] svg{color:var(--primary)}
+.kinv button:focus-visible{outline:2px solid var(--primary)}
+.kib{min-width:0}
+.kio{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.kio>button{all:unset;cursor:pointer;display:flex;gap:12px;align-items:center;background:var(--cs);border:1px solid var(--bd);border-radius:var(--r-lg);padding:16px;box-shadow:var(--sh-sm);transition:border-color .12s,transform .12s}
+.kio>button:hover{border-color:var(--primary);transform:translateY(-1px)}.kio>button:focus-visible{outline:2px solid var(--primary)}
+.kio .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:color-mix(in oklab,var(--primary) 13%,var(--cs));color:var(--primary);flex:none}
+.kio b{display:block;font-size:15px;color:var(--tx)}.kio .d{display:block;font-size:13px;color:var(--mu);margin-top:2px}.kio .st{display:inline-block;font-size:12px;font-weight:600;color:var(--primary);margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.kio>button>svg:last-child{color:var(--mu);flex:none}
+.kinb{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border-radius:var(--r-lg);padding:16px;margin-bottom:14px;background:color-mix(in oklab,var(--primary) 10%,var(--cs));border:1px solid color-mix(in oklab,var(--primary) 35%,var(--cs))}
+.kinb>div:first-child{color:var(--primary)}
+.kish{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}.kish h3{margin:0;font-size:20px}.kish p{margin:2px 0 0;color:var(--mu);font-size:14px}
+.kish .btn{display:inline-flex;gap:4px;align-items:center;flex:none}
+.kib .card{padding:18px 20px}.kib .card>b:first-child{display:block;font-size:16px;margin-bottom:4px}.kib .card .f{gap:12px;margin-top:10px}
+.khs{display:flex;overflow-x:auto;gap:4px;background:var(--cs);border:1px solid var(--bd);border-radius:var(--r-lg);padding:4px;margin-bottom:16px;scrollbar-width:none;box-shadow:var(--sh-sm)}.khs::-webkit-scrollbar{display:none}
+.khs button{all:unset;cursor:pointer;padding:9px 14px;border-radius:10px;font-size:14px;font-weight:500;color:var(--mu);white-space:nowrap}
+.khs button:hover{color:var(--tx);background:var(--bg-subtle)}.khs button[aria-selected=true]{background:var(--primary);color:#fff}.khs button:focus-visible{outline:2px solid var(--primary)}
+:root[data-theme=dark] .khs button[aria-selected=true],:root[data-theme=dark] .kmds button.on{color:#0b1419}
+.kmhd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.kmhd b{font-size:16px}.kmhd>div:first-child{flex:1 1 280px}
+.kmn{display:flex;gap:6px}.kmn .btn{min-width:44px}
+.kmds{display:none}
+.kmw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.hmd{background:var(--cs);border:1px solid var(--bd);border-radius:var(--r-lg);padding:8px;display:flex;flex-direction:column;gap:6px;box-shadow:var(--sh-sm);min-width:0}
+.hmd.td{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+.kmdh{font-weight:700;font-size:13px;padding:2px 2px 0}.kmdh span{color:var(--mu);font-weight:500}
+.kml{border-radius:10px;background:color-mix(in oklab,var(--bg-subtle) 75%,var(--cs));padding:7px 8px;min-height:74px;display:flex;flex-direction:column;gap:3px;border:1px solid transparent}
+.kml small{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);font-weight:700}
+.kml.pl{background:color-mix(in oklab,var(--primary) 11%,var(--cs))}.kml.op{border-color:var(--primary)}
+.kmlb{all:unset;cursor:pointer;font-size:13px;font-weight:600;line-height:1.3;color:var(--tx);overflow-wrap:anywhere}
+.kml:not(.pl) .kmlb{color:var(--primary);font-weight:500}.kmlb:focus-visible{outline:2px solid var(--primary);border-radius:4px}
+.kml.dn .kmlb{text-decoration:line-through;color:var(--mu)}
+.kmck{display:inline-flex!important;flex-direction:row!important;gap:5px;align-items:center;font-size:12px;color:var(--mu);margin-top:auto}
+.kmpk{border-color:var(--primary)}
+.hmg{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.hmg b{display:inline-flex;gap:6px;align-items:center}
+@media(max-width:900px){
+ .kmds{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;scrollbar-width:none}
+ .kmds button{all:unset;cursor:pointer;flex:1 0 46px;text-align:center;padding:8px 0 6px;border-radius:12px;background:var(--cs);border:1px solid var(--bd)}
+ .kmds button.td{border-color:var(--primary)}.kmds button.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+ .kmds small{display:block;font-size:11px;opacity:.85}.kmds b{display:block;font-size:18px;line-height:1.2}
+ .kmds i{display:flex;justify-content:center;gap:3px;margin-top:3px}.kmds i span{width:5px;height:5px;border-radius:50%;background:var(--bd-strong)}.kmds i span.on{background:var(--ok,#16a34a)}.kmds button.on i span{background:rgb(255 255 255/.45)}.kmds button.on i span.on{background:#fff}
+ .kmw{grid-template-columns:1fr}.hmd{display:none}.hmd.sel{display:flex;padding:10px}
+ .kml{min-height:0;display:grid;grid-template-columns:78px 1fr auto;align-items:center;gap:10px;padding:12px}
+ .kmlb{font-size:15px}.kmck{margin-top:0}
+}
+@media(max-width:860px){.kin{grid-template-columns:1fr;gap:12px}.kinv{position:static;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.kinv::-webkit-scrollbar{display:none}.kinv button{flex:none;padding:8px 12px}.kio{grid-template-columns:1fr}.kib .card{padding:16px}}
+.khg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.khg button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 8px;border-radius:var(--r-lg);background:var(--cs);border:1px solid var(--bd);font-weight:600;font-size:14px;color:var(--mu);box-shadow:var(--sh-sm);text-align:center}
+.khg button:hover{border-color:var(--primary);color:var(--tx)}.khg button[aria-selected=true]{background:var(--nav,#13212b);border-color:var(--nav,#13212b);color:#fff}
+:root[data-theme=dark] .khg button[aria-selected=true]{background:var(--primary);border-color:var(--primary);color:#0b1419}
+.khg button:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.hhero{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-end;border-radius:var(--r-lg);padding:18px 20px;margin-bottom:14px;color:#fff;background:linear-gradient(120deg,#1f4f6b,#2b6c5f)}
+.hhero small{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:600;opacity:.85;text-transform:uppercase;letter-spacing:.05em}.hhero b{display:block;font-size:22px;margin:2px 0}.hhero span{font-size:13px;opacity:.9}
+.hhv{text-align:right}.hhv b{font-size:20px}
+.hhd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin:4px 0 12px}.hhd>div:first-child{flex:1 1 260px;min-width:0}.hhd b{font-size:16px;display:inline-flex;gap:6px;align-items:center}
+.hhd .btn{display:inline-flex;gap:6px;align-items:center}.hrow{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+.hgrp{margin-bottom:14px}.hgrp h4{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu)}.hgrp h4 span{display:inline-block;min-width:20px;text-align:center;border-radius:99px;background:var(--bg-subtle);font-size:11px;padding:1px 6px;margin-left:4px}
+.hrec{display:flex;gap:12px;align-items:flex-start;background:var(--cs);border:1px solid var(--bd);border-left:4px solid var(--bd-strong);border-radius:var(--r-lg);padding:12px 14px;margin-bottom:8px;box-shadow:var(--sh-sm)}
+.hrec.od{border-left-color:#dc2626}.hrec.soon{border-left-color:#d97706}
+.hck{all:unset;cursor:pointer;flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--bd-strong);display:grid;place-items:center;color:transparent;transition:all .12s}
+.hck:hover,.hck:focus-visible{border-color:#16a34a;color:#16a34a;background:color-mix(in oklab,#16a34a 10%,var(--cs))}
+.hb{flex:1;min-width:0}.ht{all:unset;cursor:pointer;font-weight:600;font-size:15px;color:var(--tx);display:block}
+.hm{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.hm span{font-size:12px;color:var(--mu);background:var(--bg-subtle);border-radius:99px;padding:2px 8px}
+.hm .hdue{font-weight:600;color:var(--tx)}.hrec.od .hdue{background:color-mix(in oklab,#dc2626 14%,var(--cs));color:#b91c1c}.hrec.soon .hdue{background:color-mix(in oklab,#d97706 16%,var(--cs));color:#b45309}
+:root[data-theme=dark] .hrec.od .hdue{color:#fca5a5}:root[data-theme=dark] .hrec.soon .hdue{color:#fcd34d}
+.hdet{margin-top:8px}.hdet .ctl{margin-top:6px}
+.hempty{text-align:center;padding:28px 20px;display:flex;flex-direction:column;align-items:center;gap:6px}.hempty svg{color:var(--mu)}
+.hform{border-color:var(--primary)}.hbody .grow{flex:1 1 220px}.hbody .grow input{width:100%}
+.hpjs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.hpj{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:6px;background:var(--cs);border:1px solid var(--bd);border-radius:var(--r-lg);padding:16px;box-shadow:var(--sh-sm);transition:border-color .12s,transform .12s}
+.hpj:hover{border-color:var(--primary);transform:translateY(-1px)}.hpj:focus-visible{outline:2px solid var(--primary)}
+.hpjt{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.hpjt b{font-size:15px;line-height:1.3}
+.hclamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hpjm{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--mu)}.hpjm span{display:inline-flex;gap:4px;align-items:center}
+.hbar{height:6px;border-radius:99px;background:var(--bg-subtle);overflow:hidden}.hbar i{display:block;height:100%;background:#16a34a;border-radius:99px}
+.hst{flex:none;font-size:11.5px;font-weight:600;border-radius:99px;padding:2px 9px;background:var(--bg-subtle);color:var(--mu)}
+.hst.active{background:color-mix(in oklab,#16a34a 15%,var(--cs));color:#15803d}.hst.hold{background:color-mix(in oklab,#d97706 16%,var(--cs));color:#b45309}.hst.planned{background:color-mix(in oklab,#2563eb 13%,var(--cs));color:#1d4ed8}.hst.done{background:var(--bg-subtle);color:var(--mu)}
+:root[data-theme=dark] .hst.active{color:#86efac}:root[data-theme=dark] .hst.hold{color:#fcd34d}:root[data-theme=dark] .hst.planned{color:#93c5fd}
+.hli{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--bd)}.hli:first-of-type{border-top:0}.hli.dn .hb>div:first-child{text-decoration:line-through;color:var(--mu)}
+.hli input[type=checkbox]{width:20px;height:20px;flex:none}.hli .x{flex:none}
+.hadd{align-items:flex-end}
+.hrms{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:12px;padding-bottom:2px}.hrms::-webkit-scrollbar{display:none}
+.hrms button{all:unset;cursor:pointer;white-space:nowrap;padding:7px 12px;border-radius:99px;background:var(--cs);border:1px solid var(--bd);font-size:13.5px;font-weight:500}
+.hrms button span{color:var(--mu);font-size:12px;margin-left:2px}.hrms button.on{background:var(--primary);border-color:var(--primary);color:#fff}.hrms button.on span{color:rgb(255 255 255/.8)}
+:root[data-theme=dark] .hrms button.on{color:#0b1419}:root[data-theme=dark] .hrms button.on span{color:#0b1419}
+.hivs{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}
+.hiv{background:var(--cs);border:1px solid var(--bd);border-radius:var(--r-lg);box-shadow:var(--sh-sm)}
+.hivt{all:unset;cursor:pointer;display:flex;gap:12px;align-items:center;padding:12px;width:calc(100% - 24px)}.hivt b{display:block;font-size:14.5px}.hivt .sm{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hivi{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;background:color-mix(in oklab,var(--primary) 12%,var(--cs));color:var(--primary)}
+.hval{font-weight:700;font-size:14px;flex:none}
+.hseg{display:inline-flex;gap:4px;background:var(--cs);border:1px solid var(--bd);border-radius:12px;padding:4px;margin-bottom:12px}
+.hseg button{all:unset;cursor:pointer;padding:7px 16px;border-radius:9px;font-size:14px;font-weight:500;color:var(--mu)}.hseg button.on{background:var(--primary);color:#fff}:root[data-theme=dark] .hseg button.on{color:#0b1419}
+.hday .hck{width:24px;height:24px}
+@media(max-width:700px){.khg{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.khg button{flex-direction:column;gap:4px;padding:10px 4px;font-size:12px}.hivs,.hpjs{grid-template-columns:1fr}.hhero{padding:16px}.hhero b{font-size:19px}.hhv{text-align:left}.hli{align-items:flex-start}.hli .kmck{flex-direction:column!important;font-size:11px}}
+.hfold{margin-bottom:12px}.hfold>summary{list-style:none;cursor:pointer;display:inline-flex;gap:6px;align-items:center;padding:9px 16px;border-radius:var(--r-md);background:var(--primary);color:#fff;font-weight:600;font-size:14px;box-shadow:var(--sh-sm)}
+.hfold>summary::-webkit-details-marker{display:none}:root[data-theme=dark] .hfold>summary{color:#0b1419}
+.hfold[open]>summary{background:var(--cs);color:var(--tx);border:1px solid var(--bd)}.hfold[open]>summary svg{transform:rotate(45deg)}
+.hfold>.card{margin-top:10px;border-color:var(--primary)}
+.hbody .card>b:first-child{font-size:16px}.hbody>h3,.hbody h3{margin:18px 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu)}
+.hbody .rec{background:var(--cs);border:1px solid var(--bd);border-radius:var(--r-lg);box-shadow:var(--sh-sm);padding:12px 14px}
+.hrt{align-items:center}.hrt.off{opacity:.6}.hrt .ab{flex:none}
+.hsw{position:relative;flex:none;width:40px;height:24px;cursor:pointer}.hsw input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.hsw i{position:absolute;inset:0;border-radius:99px;background:var(--bd-strong);transition:background .15s}.hsw i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 2px rgb(0 0 0/.3)}
+.hsw input:checked+i{background:#16a34a}.hsw input:checked+i::after{transform:translateX(16px)}.hsw input:focus-visible+i{outline:2px solid var(--primary);outline-offset:2px}
+.hrt-open .rec{border-color:var(--primary)}
+.rmm{position:fixed;inset:0;z-index:80;background:rgb(10 18 24/.55);display:flex;align-items:flex-end;justify-content:center;padding:12px;backdrop-filter:blur(2px)}
+@media(min-width:640px){.rmm{align-items:center}}
+.rmd{width:100%;max-width:480px;max-height:92vh;overflow:auto;background:var(--cs);color:var(--tx);border-radius:20px;padding:18px;box-shadow:0 20px 50px rgb(0 0 0/.35);animation:rmUp .18s ease-out}
+@keyframes rmUp{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.rmh{display:flex;gap:12px;align-items:flex-start}.rmh small{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--primary)}.rmh h3{margin:2px 0;font-size:19px}
+.rmi{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none;background:color-mix(in oklab,var(--primary) 14%,var(--cs));color:var(--primary)}
+.rmnote{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--bg-subtle)}
+.rmg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.rmg .btn{display:inline-flex;gap:6px;align-items:center;justify-content:center;min-height:48px;font-size:15px}
+.rms{margin-top:14px;padding-top:12px;border-top:1px solid var(--bd)}.rms b{font-size:14px}.rms .f{margin-top:6px;align-items:flex-end}
+#rbn .card span{cursor:pointer}
 </style></head><body><header class="kn"><div class="knw"><a class="klg" href="#" onclick="V.tab='dash';V.dp=0;V.dadd=0;kMenu(false);render();return false"><span class="klt"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="14" r="3"/></svg></span><h1 style="font:inherit;margin:0">Kinfold</h1></a><nav id="nav" aria-label="Sections"></nav><div class="kna"><button class="knp" onclick="kNew()" aria-label="New"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="knl">New</span></button><div class="kuw"><button class="kav" id="kav" onclick="kUser()" aria-haspopup="menu" aria-expanded="false" aria-label="Account and appearance"></button><div id="kud" class="kud" role="menu" hidden></div></div><button class="knm" id="knm" onclick="kMenu()" aria-label="Menu" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div></div><div id="kmp" class="kmp" hidden></div></header><div class="wrap">
 <div class="hd kph"><div class="mu sm" id="sub"></div><div class="mu sm" id="clk"></div></div>
 <main id="app"></main>
@@ -202,7 +322,7 @@ let S={events:[],goals:[],tasks:[],ideas:[],cfg:{s:8,e:18,buf:20,days:[1,2,3,4,5
 try{const r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 S.cfg=Object.assign({tk:1200,kd:1050,br:450,ab:10,gt:10,pk:10,wr:10},S.cfg);S.cfg.tf=Object.assign({am:1.4,pm:1.5,we:1.15},S.cfg.tf||{});S.places=S.places&&S.places.length?S.places:[{id:'home',n:'Home',a:''}];S.legs=S.legs||{};S.tdone=S.tdone||{};S.log=S.log||[];S.tmove=S.tmove||{};S.tcx=S.tcx||{};
 let SYDIRTY=0,SYQ=0;let SV={ok:null,at:0};try{localStorage.setItem('horizon_probe','1');localStorage.removeItem('horizon_probe');SV.ok=1}catch(e){SV.ok=0}
-const save=()=>{if(!SYQ)SYDIRTY=1;try{localStorage.setItem(K,JSON.stringify(S));SV.ok=1;SV.at=Date.now()}catch(e){SV.ok=0}try{kfSoon()}catch(e){}};
+const save=()=>{if(!SYQ)SYDIRTY=1;try{localStorage.setItem(K,JSON.stringify(S));SV.ok=1;SV.at=Date.now()}catch(e){SV.ok=0}try{kfSoon();kpSoon()}catch(e){}};
 const $=s=>document.querySelector(s),g=id=>document.getElementById(id).value,uid=()=>Math.random().toString(36).slice(2,9);
 /* ---------- family sync through the Kinfold Cloudflare Worker ---------- */
 const KFU='https://kinfold-sync.elijah-h-smith114.workers.dev',KFK='kinfold_sync',KFB='kinfold_sync_base';
@@ -366,12 +486,12 @@ function nv(){return V.tab==='year'?'':`<div><button class="btn" onclick="go(-1)
 function go(n){const d=pd(V.date);V.date=dk(V.tab==='day'?ad(d,n):V.tab==='week'?ad(d,7*n):V.tab==='time'?ad(d,(V.tlr>=14?14:7)*n):new Date(d.getFullYear(),d.getMonth()+n,1));render()}
 
 /* ---------- inputs ---------- */
-function vIn(){const c=S.cfg,sel=(id,o)=>`<select id="${id}">${o.map(([v,n])=>`<option value="${v}">${n}</option>`).join('')}</select>`,
+function vInRaw(){const c=S.cfg,sel=(id,o)=>`<select id="${id}">${o.map(([v,n])=>`<option value="${v}">${n}</option>`).join('')}</select>`,
  src=[['personal','Personal'],['work','Work'],['family','Family']],pr=[[1,'High'],[2,'Normal'],[3,'Low']];
  return`<h2>Inputs</h2>
  <div class="card"><b>Working window</b><div class="f"><label>Start hour<input id="cs" type="number" min="0" max="23" value="${c.s}" style="width:70px"></label><label>End hour<input id="ce" type="number" min="1" max="24" value="${c.e}" style="width:70px"></label><label>Buffer %<input id="cb" type="number" min="0" max="60" value="${c.buf}" style="width:70px"></label>
  ${DN.map((n,i)=>`<label style="align-items:center">${n}<input type="checkbox" class="cd" value="${i}" ${c.days.includes(i)?'checked':''}></label>`).join('')}<label>Couple talk<input id="ctk" type="time" value="${tv(c.tk)}"></label><label>Kid chat<input id="ckd" type="time" value="${tv(c.kd)}"></label><label>Briefs<input id="cbr" type="time" value="${tv(c.br)}"></label><button class="btn" onclick="setc()">Save</button></div><div class="sm mu">Work is only planned inside this window on the checked days. Evenings and other days stay yours.</div></div>
-${reminderCard()}${googleCard()}
+${reminderCard()}${kpCard()}${googleCard()}
  ${carsCard()}
  ${travCards()}
  <div class="card"><b>Calendars</b><div class="sm mu">Import an .ics export from Google, Apple or Outlook, one per calendar. Daily and weekly repeats are kept; other repeat rules import as a single event. All-day items show as notes and don’t block time.</div>
@@ -383,7 +503,7 @@ ${reminderCard()}${googleCard()}
  ${S.tasks.map(x=>`<div class="sm ${x.done?'mu':''}">${x.done?'✓ ':x.cx?'✕ ':''}${E(x.title)} <span class="mu">${x.est}m ${x.due?'due '+lbl(x.due):''}</span> <button class="x" onclick="del('tasks','${x.id}')" aria-label="Delete">×</button></div>`).join('')}</div>
  <div class="card"><b>Ideas</b>${S.ideas.map(x=>`<div class="sm">${E(x.t)} <button class="btn" onclick="idea2t('${x.id}')">Make task</button> <button class="x" onclick="del('ideas','${x.id}')" aria-label="Delete">×</button></div>`).join('')||'<div class="sm mu">Capture ideas from the Day view; promote the good ones to tasks.</div>'}</div>
  <div class="card"><b>Events</b>${[...S.events].sort((a,b)=>a.date<b.date?-1:1).slice(0,60).map(x=>`<div class="sm"><span class="pill">${x.src}</span> ${E(x.title)} <span class="mu">${lbl(x.date)} ${x.allDay?'':fm(x.s)}${x.rep?' · '+x.rep:''}${x.loc?' · '+E(x.loc):''}${x.trip?' · trip planned':''}</span> <button class="x" onclick="del('events','${x.id}')" aria-label="Delete">×</button></div>`).join('')||'<div class="sm mu">No events yet.</div>'}</div>
- ${kfCard()}
+ ${kfCard()}${hiCard()}
  <div class="card"><b>Backup and moving devices</b><div class="sm mu">Copy your backup and paste it into Kinfold on another device (for example from Claude to the phone app), or keep it somewhere safe. Paste it back, or choose a backup file, then tap Restore. Restoring replaces what’s on this device.</div><div class="f"><button class="btn" onclick="bk()">Show backup</button><button class="btn" onclick="bkCopy()">Copy backup</button>${PWA?'<button class="btn" onclick="bkFile()">Download backup file</button>':''}<label>Backup file<input type="file" accept=".json,.txt,application/json,text/plain" onchange="bkLoad(this)"></label><button class="btn" id="bkr" style="display:none" onclick="rs()">Restore from text</button></div><textarea id="bkt" rows="4" style="width:100%;display:none"></textarea></div>
  <div class="card"><b>Capture history</b>${S.log.map(x=>`<div class="sm">${new Date(x.at).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})} · ${x.ok?'✓ '+x.n+' saved':'<span class="bad">not confirmed</span>'} <span class="mu">${E((x.raw||'').slice(0,90))}</span></div>`).join('')||'<div class="sm mu">Nothing captured yet.</div>'}</div>`}
 function travCards(){const c=S.cfg,n=(id,v,w)=>`<input id="${id}" type="number" min="0" step="any" value="${v}" style="width:${w||64}px">`;
@@ -731,7 +851,7 @@ function vDay(){const ds=V.date,isT=ds===TODAY,lv=S.en[TODAY],A=agenda(ds),openL
  const ideaCard=i=>{const miss=agMissing(i).length;return`<div class="rec idea" style="border-left:4px solid var(--bd)"><div class="rb"><div class="rt"><b>${E(i.t)}</b></div>${agChips(i)}<div class="ctl"><button class="ab pr" onclick="agOpen('idea','${i.id}')">${miss?'Make it doable · '+miss:'Refine details'}</button><button class="ab" onclick="idea2t('${i.id}')">Make task</button><button class="ab" onclick="del('ideas','${i.id}')">Delete</button></div>${V.ag&&V.ag.k==='idea'&&V.ag.id===i.id&&!A.some(x=>x.k==='idea'&&x.id===i.id)?agPanel():''}</div></div>`};
  const iHere=S.ideas.filter(i=>i.ds===ds),iOther=S.ideas.filter(i=>i.ds!==ds);
  const ideas=S.ideas.length?`<h3 id="ideasec">Ideas for ${ds===TODAY?'today':lbl(ds)}</h3>${iHere.map(ideaCard).join('')||'<div class="card mu">None captured on this day.</div>'}${iOther.length?`<details class="dd"><summary class="mu sm">Other ideas (${iOther.length})</summary>${iOther.map(ideaCard).join('')}</details>`:''}`:'';
- return`<div class="hd"><h2>${isT?'Today, ':''}${lbl(ds)}</h2>${nv()}</div>
+ return`<div class="hd"><h2>${isT?'Today, ':''}${lbl(ds)}</h2>${nv()}</div>${upDayCard(ds)}
  ${seg('dv',VMD)}
  ${isT?`<div class="card"><div class="big">How’s your energy right now?</div><div class="f">${[['high','Full'],['mid','Steady'],['low','Running low']].map(([k,n])=>`<button class="btn ${lv===k?'pri':''}" onclick="chg(()=>S.en['${TODAY}']='${k}')">${n}</button>`).join('')}</div><div class="sm mu">${lv==='low'?'Plan trimmed by 40%. Only the first item is a must; the rest roll forward without penalty.':lv==='mid'?'Plan trimmed by 15% to leave room.':'Full plan, with '+S.cfg.buf+'% buffer held back for surprises.'}</div></div>`:''}
  ${selfDayCard(ds)}
@@ -751,7 +871,7 @@ function vDay(){const ds=V.date,isT=ds===TODAY,lv=S.en[TODAY],A=agenda(ds),openL
 function agDone(k,id,ds,on){chg(()=>{if(k==='task'){const t=S.tasks.find(x=>x.id===id);if(t){t.done=on?1:0;t.doneOn=on?ds:'';if(on)t.cx=0}}else if(k==='ev'){const e=S.events.find(x=>x.id===id);if(e){const a=(e.dn||[]).filter(d=>d!==ds),nd=(e.nd||[]).filter(d=>d!==ds);e.dn=on?[...a,ds]:a;e.nd=on?nd:[...nd,ds]}}else if(k==='talk')S.tdone[id]=on?1:0;else if(k==='trip')S.tdone['trip:'+id+':'+ds]=on?1:0})}
 function agCx(k,id,ds){chg(()=>{V.rs=null;if(k==='task'){const t=S.tasks.find(x=>x.id===id);if(t){t.cx=1;t.cxOn=ds;t.done=0}}else if(k==='ev'){const e=S.events.find(x=>x.id===id);if(e){if(e.rep)e.skip=[...new Set([...(e.skip||[]),ds])];else e.cx=1}}else if(k==='talk')S.tcx[id]=1});toast('Cancelled. You can restore it below.')}
 function agRestore(k,id,ds){chg(()=>{if(k==='task'){const t=S.tasks.find(x=>x.id===id);if(t){t.cx=0;t.cxOn=''}}else if(k==='ev'){const e=S.events.find(x=>x.id===id);if(e){if(e.rep)e.skip=(e.skip||[]).filter(d=>d!==ds);else e.cx=0}}else if(k==='talk')delete S.tcx[id]})}
-function agMv(k,id,ds,nd,time){if(!nd)return toast('Pick a date');if(nd<TODAY)nd=TODAY;
+function agMvRaw(k,id,ds,nd,time){if(!nd)return toast('Pick a date');if(nd<TODAY)nd=TODAY;
  chg(()=>{V.rs=null;
   if(k==='task'){const t=S.tasks.find(x=>x.id===id);if(!t)return;t.nb=nd>TODAY?nd:'';t.pin=time?{ds:nd,s:tm(time)}:null;t.done=0}
   else if(k==='ev'){const e=S.events.find(x=>x.id===id);if(!e)return;const len=e.allDay?0:e.e-e.s;let s=e.s,en=e.e;if(time&&!e.allDay){s=tm(time);en=s+len}
@@ -1088,7 +1208,7 @@ function rtFields(withWho){return`<div class="f"><label style="flex:2;min-width:
  <div class="f">${DN.map((n,i)=>`<label style="flex-direction:row;align-items:center;gap:4px"><input type="checkbox" id="rtd${i}">${n}</label>`).join('')}</div><div class="sm mu">Tick the days it happens. Leave them all unticked for every day.</div>`}
 function rtAdd(fx){const n=g('rtn').trim();if(!n)return toast('Give it a name');const kind=g('rtk'),tm=rtP(g('rtt')),days=[0,1,2,3,4,5,6].filter(i=>$('#rtd'+i).checked),who=fx!==undefined?fx:g('rtw');
  chg(()=>S.chores.push({id:uid(),n:n.slice(0,120),kind,who,mins:Math.max(5,+g('rtm')||(kind==='act'?60:20)),at:tm!=null?'time':g('rtat'),tm,fr:days.length?'days':'daily',days,on:1}));toast('Routine added'+(who&&fp(who)?' for '+fp(who).n:''))}
-function rtRow(c){const D=DN;return`<div class="rec" style="border-left:4px solid ${c.kind==='act'?(c.who?dCol(c.who):'var(--fam)'):'var(--hh,#9a6fb0)'}"><div class="rb"><div class="f"><label style="flex-direction:row;align-items:center;gap:4px"><input type="checkbox" ${c.on?'checked':''} onchange="chSet('${c.id}','on',this.checked)"> On</label><label style="flex:2;min-width:150px">Name<input value="${E(c.n)}" onchange="chSet('${c.id}','n',this.value)"></label><label>Type<select onchange="chSet('${c.id}','kind',this.value)">${op([['act','Activity'],['chore','Chore']],c.kind==='act'?'act':'chore')}</select></label><label>Who<select onchange="chSet('${c.id}','who',this.value)"><option value="">Whole family</option>${S.fam.map(m=>`<option value="${m.id}" ${c.who===m.id?'selected':''}>${E(m.n)}</option>`).join('')}</select></label></div>
+function rtRowFull(c){const D=DN;return`<div class="rec" style="border-left:4px solid ${c.kind==='act'?(c.who?dCol(c.who):'var(--fam)'):'var(--hh,#9a6fb0)'}"><div class="rb"><div class="f"><label style="flex-direction:row;align-items:center;gap:4px"><input type="checkbox" ${c.on?'checked':''} onchange="chSet('${c.id}','on',this.checked)"> On</label><label style="flex:2;min-width:150px">Name<input value="${E(c.n)}" onchange="chSet('${c.id}','n',this.value)"></label><label>Type<select onchange="chSet('${c.id}','kind',this.value)">${op([['act','Activity'],['chore','Chore']],c.kind==='act'?'act':'chore')}</select></label><label>Who<select onchange="chSet('${c.id}','who',this.value)"><option value="">Whole family</option>${S.fam.map(m=>`<option value="${m.id}" ${c.who===m.id?'selected':''}>${E(m.n)}</option>`).join('')}</select></label></div>
  <div class="f"><label>When<select onchange="chSet('${c.id}','at',this.value)">${op(RTAT,c.at)}</select></label>${c.at==='time'?`<label>Starts at<input type="time" value="${c.tm!=null&&c.tm!==''?tv(+c.tm):''}" onchange="chSet('${c.id}','tm',this.value)"></label>`:''}<label>Minutes<input type="number" min="0" value="${E(c.mins)}" style="width:5em" onchange="chSet('${c.id}','mins',this.value)"></label><label>Repeats<select onchange="chSet('${c.id}','fr',this.value)"><option value="daily" ${c.fr==='daily'?'selected':''}>Every day</option><option value="days" ${c.fr==='days'?'selected':''}>On set days</option></select></label></div>
  ${c.fr==='days'?`<div class="f">${D.map((n,i)=>`<label style="flex-direction:row;align-items:center;gap:4px"><input type="checkbox" ${(c.days||[]).includes(i)?'checked':''} onchange="chDay('${c.id}',${i},this.checked)"> ${n}</label>`).join('')}</div>`:''}<div class="sm mu">${E(rtWhen(c))}</div><div class="ctl"><button class="ab" onclick="del('chores','${c.id}')">Remove</button></div></div></div>`}
 function hhPlan(ds){if(HHC[ds])return HHC[ds];const o=[];
@@ -1140,10 +1260,10 @@ function hhRow(x,ds){const s=x.seg,key=x.id+':'+ds,dn=!!S.hdone[key],tx=fm(s.s)+
 
 /* recipes, pantry, grocery, chores screens */
 const hmTabs=[['meals','Meals'],['recipes','Recipes'],['pantry','Pantry'],['groc','Grocery'],['orders','Orders'],['chores','Routines'],['out','Takeout and services'],['budget','Budget'],['sync','Drive sync'],['set','Times']];
-function vHome(){V.hs=V.hs||'meals';const hs=V.hs;
+function vHomeOld(){V.hs=V.hs||'meals';const hs=V.hs;
  return`<div class="hd"><h2>Home</h2></div><div class="seg" role="tablist">${hmTabs.map(([k,n])=>`<button role="tab" aria-selected="${hs===k}" class="${hs===k?'on':''}" onclick="V.hs='${k}';render()">${n}</button>`).join('')}</div>
  ${V.hn?`<div class="sm" role="status"><b>${E(V.hn)}</b></div>`:''}${({meals:hmMeals,recipes:hmRecipes,pantry:hmPantry,groc:hmGroc,orders:hmOrders,chores:hmChores,out:hmOut,budget:hmBudget,sync:hmSync,set:hmSet})[hs]()}`}
-function hmMeals(){const d0=V.hd||TODAY,days=[...Array(7)].map((_,i)=>dk(ad(pd(d0),i)));
+function hmMealsOld(){const d0=V.hd||TODAY,days=[...Array(7)].map((_,i)=>dk(ad(pd(d0),i)));
  const need=planNeeds(days);
  return`<div class="card"><div class="hd"><b>Meal plan</b><span><button class="btn" onclick="V.hd='${dk(ad(pd(d0),-7))}';render()">‹ Week</button> <button class="btn" onclick="V.hd=TODAY;render()">Today</button> <button class="btn" onclick="V.hd='${dk(ad(pd(d0),7))}';render()">Week ›</button></span></div>
  <div class="sm mu">Each meal reserves its make and eat time on that day, so capacity and totals stay realistic. Tick a meal when it’s made and its ingredients come out of the pantry.</div></div>
@@ -1433,12 +1553,12 @@ function remAsk(){try{if(typeof Notification==='undefined'){S.rm.msg='This brows
  Notification.requestPermission().then(p=>{S.rm.msg=p==='granted'?'Browser alerts are on.':'Alerts were blocked. You can allow them in the browser’s site settings.';if(p==='denied')S.rm.os=-1;save();render()}).catch(()=>{})}catch(e){}}
 function remBeep(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C(),o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.value=.08;o.connect(g);g.connect(c.destination);o.start();setTimeout(()=>{try{o.stop();c.close()}catch(e){}},350)}catch(e){}}
 function remShow(items){let b=document.getElementById('rbn');if(!b){b=document.createElement('div');b.id='rbn';b.setAttribute('role','alert');b.setAttribute('aria-live','assertive');b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:50;display:grid;gap:6px;max-width:560px;margin:0 auto';document.body.appendChild(b)}
- items.forEach(it=>{const d=document.createElement('div');d.className='card';d.style.cssText='margin:0;border-left:4px solid var(--ac);display:flex;gap:8px;align-items:center;justify-content:space-between';const t=document.createElement('span');t.innerHTML='<b></b> <span class="sm mu"></span>';t.firstChild.textContent='In '+it.n+' min: '+it.t;t.lastChild.textContent=fm(it.a);const x=document.createElement('button');x.className='ab';x.textContent='Dismiss';x.onclick=()=>d.remove();d.append(t,x);b.appendChild(d);setTimeout(()=>d.remove(),300000)})}
+ items.forEach(it=>{const d=document.createElement('div');d.className='card';d.style.cssText='margin:0;border-left:4px solid var(--ac);display:flex;gap:8px;align-items:center;justify-content:space-between';const t=document.createElement('span');t.innerHTML='<b></b> <span class="sm mu"></span>';t.firstChild.textContent=(it.n?'In '+it.n+' min: ':'')+it.t;t.lastChild.textContent=it.a!=null?fm(it.a):'';if(it.rm){t.setAttribute('role','button');t.tabIndex=0;t.title='Open: mark done, note or reschedule';t.onclick=()=>{rmModal(it.rm);d.remove()}}const x=document.createElement('button');x.className='ab';x.textContent='Dismiss';x.onclick=()=>d.remove();d.append(t,x);b.appendChild(d);setTimeout(()=>d.remove(),300000)})}
 function remTick(){const r=S.rm;if(!r||!r.on)return[];const ds=dk(new Date()),nm=remNow(),due=[];
- try{remRows(ds).forEach(x=>{const k=remKey(x)+':'+ds;if(!remApproved(x,ds)||r.fired[k])return;const left=x.a-nm;if(left>0&&left<=r.min+.0001)due.push({k,t:x.t,a:x.a,n:Math.max(1,Math.round(left))})})}catch(e){return[]}
+ try{remRows(ds).forEach(x=>{const k=remKey(x)+':'+ds;if(!remApproved(x,ds)||r.fired[k])return;const left=x.a-nm;if(left>0&&left<=r.min+.0001)due.push({k,t:x.t,a:x.a,n:Math.max(1,Math.round(left)),rm:{kind:'rem',k:x.k,id:x.id,ds,a:x.a,t:x.t}})})}catch(e){return[]}
  let ch=false;Object.keys(r.fired).forEach(k=>{if(k.slice(-10)<ds){delete r.fired[k];ch=true}});Object.keys(r.ok).forEach(k=>{const d=k.slice(-10);if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&d<dk(ad(pd(ds),-1))){delete r.ok[k];ch=true}});
  if(due.length){due.forEach(d=>{r.fired[d.k]=Date.now()});ch=true;remShow(due);if(r.snd)remBeep();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
-  try{if(typeof Notification!=='undefined'&&Notification.permission==='granted')due.forEach(d=>new Notification('In '+d.n+' min: '+d.t,{body:fm(d.a),tag:d.k}))}catch(e){}}
+  try{if(typeof Notification!=='undefined'&&Notification.permission==='granted')due.forEach(d=>kpLocal('In '+d.n+' min: '+d.t,{body:fm(d.a)+' · tap to mark done or reschedule',tag:d.k,data:d.rm}))}catch(e){}}
  if(ch){SYQ=1;save();SYQ=0}return due}
 let RMI=null,RMT=null,RMB=0,RMV=0;
 function remWatch(){const r=S.rm;if(!r)return;if(!RMI){RMI=setInterval(remTick,30000);setTimeout(remTick,1500)}
@@ -1490,7 +1610,7 @@ async function fdMic(btn){const el=btn._f;if(!el||!el.isConnected)return;if(rec)
  r.onerror=ev=>{if(ev.error==='aborted')return;toast(ev.error==='not-allowed'||ev.error==='service-not-allowed'?'The microphone is blocked here. Allow it in your browser or open the page in its own tab. The keyboard dictation key works in the field.':ev.error==='no-speech'?'Didn’t hear anything. Try again closer to the mic.':'Voice input stopped ('+ev.error+').')};
  r.onend=()=>{if(DF&&DF.sr===r)fdEnd()};
  try{r.start();on()}catch(e){fail('Couldn’t start the microphone. Use the keyboard dictation key in the field.')}}
-function fdAttach(){DF=DF&&DF.el.isConnected?DF:(DF&&fdEnd(),null);
+function fdAttach(){DF=DF&&DF.el.isConnected?DF:(DF&&fdEnd(),null);if(!DC&&NOSR)return;
  document.querySelectorAll('#app input,#app textarea').forEach(el=>{if(el.id==='ct'||el.readOnly||el.disabled)return;if(el.tagName==='INPUT'&&!['text','search','',null].includes(el.getAttribute('type')))return;
   const b=document.createElement('button');b.type='button';b.className='fdm';b.setAttribute('aria-label','Speak into this field');b.title='Speak into this field';b.textContent=DF&&DF.el===el?'■':'🎤';if(DF&&DF.el===el){b.classList.add('on');DF.btn=b}b._f=el;b.onclick=()=>fdMic(b);if(el.parentElement&&el.parentElement.tagName==='LABEL'&&el.parentElement.children.length<=3){const w=document.createElement('span');w.style.cssText='display:flex;gap:4px;align-items:center';el.replaceWith(w);w.append(el,b)}else el.insertAdjacentElement('afterend',b)})}
 
@@ -1899,6 +2019,292 @@ function wPeek(days){if(!V.pk||V.pk.k!=='w'||!days.includes(V.pk.v))return`<div 
  return`<button class="kmc" id="pk" style="margin-top:14px" onclick="V.tab='day';V.date='${ds}';V.pk=null;render();window.scrollTo(0,0)" aria-label="Open ${nm} in the day view"><div class="kmt"><div><h3>${nm}</h3><p>${open.length} still to do · ${A.length-open.length} done${l==null?' · rest day':' · '+Math.round(l*100)+'% booked'}</p></div><span class="kbg on" style="flex:none">Day</span></div>
  <div>${M.slice(0,8).map(x=>pkLine(x.k==='task'?'check':x.k==='goal'?'target':x.k==='hh'?'repeat':'cal',(x.dn?'✓ ':'')+x.t,(x.a<0?'all day':x.a>=9999?'done':fm(x.a))+' · '+kind(x))).join('')}${M.length>8?`<p>and ${M.length-8} more</p>`:''}${R?`<p>plus ${R} meal${R===1?'':'s'} and chore${R===1?'':'s'}</p>`:''}${A.length?'':'<p>Nothing scheduled.</p>'}</div>
  <div class="kmf"><span>${IC('sun',14)} Open the day view</span><span class="ka">${IC('chev',16)}</span></div></button>`}
+/* ---------- Inputs and Home: friendlier layouts ---------- */
+Object.assign(ICP,{
+ cloud:'<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
+ clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+ car:'<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9L18 10l-2.7-3.6A2 2 0 0 0 13.7 6H8.3a2 2 0 0 0-1.6.8L4 10l-1.5.6C1.7 10.9 1 11.7 1 12.6V16c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M9 17h6"/>',
+ meal:'<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+ cart:'<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
+ box:'<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/>',
+ book:'<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>',
+ hist:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/>'
+});
+const hk=(h,ic,l,v,s,go)=>`<button class="kk ${h}" onclick="${go}"><div style="min-width:0"><small>${l}</small><b>${v}</b><em>${s}</em></div>${IC(ic,28)}</button>`;
+
+/* Inputs */
+const INS=[['over','Overview','grid','Everything Kinfold uses, at a glance'],['sync','Sync, backup and import','cloud','Keep your records safe, on every device, and bring in Homiary'],['sched','Schedule and reminders','clock','When Kinfold plans your time and nudges you'],['travel','Cars and places','car','Used to plan trips, seats and fuel'],['cal','Calendars','cal','Bring in calendars or add an event'],['lists','Goals, tasks and ideas','list','Add and tidy up what you’re working toward'],['hist','Capture history','hist','What you typed or said, and what was saved']];
+function inSec(t){t=(t||'').toLowerCase();if(/sync|backup|homiary/.test(t))return'sync';if(/working window|remind/.test(t))return'sched';if(/calendar|google|drive/.test(t))return'cal';if(/\bcars?\b|travel|place/.test(t))return'travel';if(/goal|task|idea|event/.test(t))return'lists';if(/history/.test(t))return'hist';return'sched'}
+function inGo(k){V.ins=k;render();window.scrollTo(0,0)}
+function inStat(k){const c=S.cfg,open=S.tasks.filter(t=>!t.done&&!t.cx).length;
+ return{sync:PWA?(kfOk()?'On · '+kfLine():'Off · records live only on this device'):'Backup and restore',
+  sched:`${c.s}:00 to ${c.e}:00 · ${c.days.map(i=>DN[i]).join(' ')}`,
+  travel:`${(S.cars||[]).length} car${(S.cars||[]).length===1?'':'s'} · ${(S.places||[]).length} place${(S.places||[]).length===1?'':'s'}`,
+  cal:`${S.events.length} event${S.events.length===1?'':'s'} · import or add`,
+  lists:`${S.goals.length} goals · ${open} open tasks · ${S.ideas.length} ideas`,
+  hist:S.log.length?`${S.log.length} capture${S.log.length===1?'':'s'}, latest ${new Date(S.log[0].at).toLocaleDateString(undefined,{month:'short',day:'numeric'})}`:'Nothing captured yet'}[k]}
+function vIn(){const k=INS.some(x=>x[0]===V.ins)?V.ins:'over',t=document.createElement('template');t.innerHTML=vInRaw();const G={};
+ [...t.content.children].forEach(el=>{if(/^H\d$/.test(el.tagName))return;const b=el.querySelector('b');const s=inSec(b?b.textContent:'');(G[s]=G[s]||[]).push(el.outerHTML)});
+ const nav=`<div class="kinv" role="navigation" aria-label="Inputs sections">${INS.map(([id,n,ic])=>`<button ${id===k?'aria-current="page"':''} onclick="inGo('${id}')">${IC(ic,18)}<span>${n}</span></button>`).join('')}</div>`;
+ const cur=INS.find(x=>x[0]===k);let body;
+ if(k==='over'){const nudge=PWA&&!kfOk()?`<div class="kinb"><div>${IC('cloud',22)}</div><div style="flex:1"><b>Keep your records safe</b><div class="sm">Right now everything lives only on this device. Turn on family sync to back it up to your Cloudflare storage and share it with the family.</div></div><button class="btn pri" onclick="inGo('sync')">Set up sync</button></div>`:'';
+  body=`${nudge}<div class="kio">${INS.slice(1).map(([id,n,ic,d])=>`<button onclick="inGo('${id}')"><span class="ic">${IC(ic,20)}</span><span style="flex:1;min-width:0"><b>${n}</b><span class="d">${d}</span><span class="st">${E(inStat(id))}</span></span>${IC('chev',16)}</button>`).join('')}</div>`}
+ else body=`<div class="kish"><div><h3>${cur[1]}</h3><p>${cur[3]}</p></div><button class="btn" onclick="inGo('over')">${IC('back',16)} Overview</button></div>${(G[k]||[]).join('')||'<div class="card mu">Nothing here yet.</div>'}`;
+ return`<div class="kih"><h2>Inputs</h2></div><div class="kin">${nav}<div class="kib">${body}</div></div>`}
+
+/* Home */
+const HG=[['kitchen','Kitchen','meal',[['meals','Meals'],['recipes','Recipes'],['pantry','Pantry'],['groc','Grocery'],['orders','Orders'],['out','Takeout and services']]],['house','House','wrench',[['upkeep','Upkeep'],['proj','Projects'],['rooms','Rooms and things'],['costs','Costs and debts']]],['chores','Routines','repeat',[['chores','Routines']]],['more','Settings','list',[['budget','Budget'],['set','Times'],['sync','Drive sync']]]];
+function hgOf(hs){const g=HG.find(x=>x[3].some(t=>t[0]===hs));return g?g[0]:'kitchen'}
+function hgGo(k){const g=HG.find(x=>x[0]===k);V.hg=k;V.hs=g[3][0][0];V.hp=null;V.hpj=null;render()}
+function vHome(){V.hs=V.hs||'meals';if(!HG.some(x=>x[3].some(t=>t[0]===V.hs)))V.hs='meals';const hs=V.hs,hg=hgOf(hs),grp=HG.find(x=>x[0]===hg),days=[...Array(7)].map((_,i)=>dk(ad(pd(TODAY),i)));
+ let tiles='';
+ if(hg==='kitchen'){let pl=0,mk=0;days.forEach(ds=>MEALS.forEach(([m])=>{if(mealSeg(ds,m).planned)pl++;if(S.hdone['m:'+m+':'+ds])mk++}));
+  const groc=(S.groc||[]).filter(g=>!g.done).length,low=(S.pantry||[]).filter(p=>(p.q!==''&&+p.q<=(+p.low||0))||(p.exp&&p.exp<TODAY)).length,fav=(S.recipes||[]).filter(r=>r.fav).length;
+  tiles=`<div class="kks">${hk('b','meal','Meals next 7 days',pl+' of 21',mk?mk+' made so far':'planned',"V.hs='meals';render()")}${hk('a','cart','Grocery list',groc,groc?'items to buy':'all stocked up',"V.hs='groc';render()")}${hk('p','box','Pantry',(S.pantry||[]).length,low?low+' running low or past use-by':'nothing running low',"V.hs='pantry';render()")}${hk('g','book','Recipes',(S.recipes||[]).length,fav?fav+' favorites':'add your go-tos',"V.hs='recipes';render()")}</div>`}
+ else if(hg==='house'&&hs!=='costs'){const h=HS(),up=h.upkeep.filter(u=>!u.done),od=up.filter(u=>u.next<TODAY).length,wk=up.filter(u=>u.next>=TODAY&&u.next<=dk(ad(pd(TODAY),7))).length,act=h.projects.filter(p=>p.status==='active').length,pln=h.projects.filter(p=>(p.status||'planned')==='planned').length,val=h.inv.reduce((a,i)=>a+(+i.value||+i.price||0),0),mo=h.bills.filter(b=>b.on!==0).reduce((a,b)=>a+bMo(b),0);
+  tiles=`<div class="hhero"><div><small>${IC('wrench',14)} Your home</small><b>${hE(h.prop.name||'Our home')}</b><span>${[h.prop.address,h.prop.year&&('built '+h.prop.year),h.prop.sqft&&(h.prop.sqft.toLocaleString()+' sq ft'),h.prop.beds&&(h.prop.beds+' bed'),h.prop.baths&&(h.prop.baths+' bath')].filter(Boolean).map(hE).join(' · ')||'Add rooms, upkeep and projects below.'}</span></div>${h.prop.value?`<div class="hhv"><small>Estimated value</small><b>${money(h.prop.value)}</b></div>`:''}</div>
+  <div class="kks">${hk(od?'a':'b','wrench','Upkeep due',od+wk,od?od+' overdue, '+wk+' this week':wk?'this week':'nothing due this week',"V.hs='upkeep';render()")}${hk('p','hammer','Projects',act+pln,act?act+' in progress':pln?pln+' planned':'none yet',"V.hs='proj';V.hpj=null;render()")}${hk('g','sofa','Things',h.inv.length,'worth about '+money(Math.round(val)),"V.hs='rooms';render()")}${hk('b','dollar','Bills each month',money(Math.round(mo)),'see costs and debts',"V.hs='costs';render()")}</div>`}
+ const sub=grp[3].length>1?`<div class="khs" role="tablist" aria-label="${grp[1]} sections">${grp[3].map(([k,n])=>`<button role="tab" aria-selected="${hs===k}" onclick="V.hs='${k}';V.hp=null;V.hpj=null;render()">${n}</button>`).join('')}</div>`:'';
+ return`<div class="kih"><h2>Home</h2></div><div class="khg" role="tablist" aria-label="Home areas">${HG.map(([k,n,ic])=>`<button role="tab" aria-selected="${hg===k}" onclick="hgGo('${k}')">${IC(ic,18)}<span>${n}</span></button>`).join('')}</div>
+ ${tiles}${sub}${V.hn?`<div class="sm" role="status"><b>${E(V.hn)}</b></div>`:''}<div class="hbody">${hFold(hs,({meals:hmMeals,recipes:hmRecipes,pantry:hmPantry,groc:hmGroc,orders:hmOrders,chores:hmChores,out:hmOut,budget:hmBudget,sync:hmSync,set:hmSet,upkeep:hmUpkeep,proj:hmProj,rooms:hmRooms,costs:hmCosts})[hs]())}</div>`}
+function hmNeedAdd(){const days=V.hmDays||[];chg(()=>{let n=0;planNeeds(days).forEach(x=>{if(addGroc(x.n,x.q,x.u,'for planned meals'))n++});toast(n+' added to grocery')})}
+function hmMeals(){const d0=V.hd||TODAY,days=[...Array(7)].map((_,i)=>dk(ad(pd(d0),i)));V.hmDays=days;
+ const sel=days.includes(V.hmDay)?V.hmDay:days.includes(TODAY)?TODAY:days[0],need=planNeeds(days);let pl=0;
+ const cell=(ds,m,n)=>{const s=mealSeg(ds,m),dn=S.hdone['m:'+m+':'+ds],op=V.hp===ds+'|'+m;if(s.planned)pl++;
+  return`<div class="kml ${s.planned?'pl':''} ${dn?'dn':''} ${op?'op':''}"><small>${n}</small><button class="kmlb" aria-expanded="${op}" onclick="V.hmDay='${ds}';mpTog('${ds}','${m}')">${s.planned?E(s.title.replace(/^[^:]*:\s*/,'')):'+ Plan'}</button>${s.planned||dn?`<label class="kmck"><input type="checkbox" ${dn?'checked':''} onchange="hhTog('m:${m}','${ds}',this.checked)"> Made</label>`:''}</div>`};
+ const cols=days.map(ds=>{const d=pd(ds);return`<div class="hmd ${ds===sel?'sel':''} ${ds===TODAY?'td':''}"><div class="kmdh">${ds===TODAY?'Today':DN[d.getDay()]} <span>${d.toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span></div>${MEALS.map(([m,n])=>cell(ds,m,n)).join('')}</div>`}).join('');
+ const strip=`<div class="kmds" role="tablist" aria-label="Pick a day">${days.map(ds=>{const d=pd(ds),dots=MEALS.map(([m])=>`<span class="${mealSeg(ds,m).planned?'on':''}"></span>`).join('');return`<button role="tab" aria-selected="${ds===sel}" class="${ds===sel?'on':''} ${ds===TODAY?'td':''}" onclick="V.hmDay='${ds}';V.hp=null;render()"><small>${ds===TODAY?'Today':DN[d.getDay()]}</small><b>${d.getDate()}</b><i>${dots}</i></button>`}).join('')}</div>`;
+ const [pds,pm]=(V.hp||'').split('|'),pick=pds&&days.includes(pds)?`<div class="card kmpk"><div class="hd"><b>${MLN[pm]} · ${pds===TODAY?'Today, ':''}${lbl(pds)}</b><button class="btn" onclick="V.hp=null;render()">Close</button></div>${mpPicker(pds,pm)}</div>`:'';
+ return`<div class="card kmhd"><div><b>Meal plan</b><div class="sm mu">${lbl(days[0])} to ${lbl(days[6])} · ${pl} of 21 planned. Tap a meal to plan it or get a suggestion, and tick Made when it’s cooked so the pantry updates.</div></div><div class="kmn"><button class="btn" aria-label="Previous week" onclick="V.hd='${dk(ad(pd(d0),-7))}';V.hp=null;render()">‹</button><button class="btn" onclick="V.hd=TODAY;V.hmDay=TODAY;V.hp=null;render()">Today</button><button class="btn" aria-label="Next week" onclick="V.hd='${dk(ad(pd(d0),7))}';V.hp=null;render()">›</button></div></div>
+ ${strip}<div class="kmw">${cols}</div>${pick}
+ <div class="card hmg"><div style="flex:1;min-width:0"><b>${IC('cart',16)} Groceries for these 7 days</b><div class="sm mu">${need.length?'Short on: '+E(need.map(n=>n.q>0?n.n+' ('+n.q+(n.u?' '+n.u:'')+')':n.n).join(', ')):'Nothing missing for the meals you’ve planned.'}</div></div><button class="btn ${need.length?'pri':''}" ${need.length?'':'disabled'} onclick="hmNeedAdd()">Add to grocery list</button></div>
+ ${S.mlog.length?`<details class="dd"><summary>Recently made (${Math.min(S.mlog.length,12)})</summary>${S.mlog.slice(0,12).map(x=>`<div class="sm">${lbl(x.ds)} · ${MLN[x.m]}: ${E(x.t)}</div>`).join('')}</details>`:''}`}
+
+/* ---------- House: upkeep, projects, rooms and things, costs and debts (from Homiary) ---------- */
+const HSE0=()=>({prop:{name:'Our home'},rooms:[],upkeep:[],projects:[],inv:[],exp:[],bills:[],debts:[]});
+S.house=Object.assign(HSE0(),S.house||{});
+const HS=()=>{if(!S.house)S.house=HSE0();['rooms','upkeep','projects','inv','exp','bills','debts'].forEach(k=>{if(!Array.isArray(S.house[k]))S.house[k]=[]});if(!S.house.prop)S.house.prop={name:'Our home'};return S.house};
+Object.assign(ICP,{wrench:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+ hammer:'<path d="m15 12-8.5 8.5c-.83.83-2.17.83-3 0 0 0 0 0 0 0a2.12 2.12 0 0 1 0-3L12 9"/><path d="M17.64 15 22 10.64M20.91 11.7l-1.25-1.25c-.6-.6-.93-1.4-.93-2.25v-.86L16.01 4.6a5.56 5.56 0 0 0-3.94-1.64H9l.92.82A6.18 6.18 0 0 1 12 8.4v1.56l2 2h2.47l2.26 1.91"/>',
+ sofa:'<path d="M20 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v3"/><path d="M2 11v5a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v2H6v-2a2 2 0 0 0-4 0Z"/><path d="M4 18v2M20 18v2"/>',
+ dollar:'<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>'});
+const hE=v=>E(v==null?'':String(v));
+const hNum=v=>v===''||v==null?null:(isFinite(+v)?+v:null);
+const hAddD=(ds,ev,dir=1)=>{const d=pd(ds),n=(ev&&ev.n||1)*dir;if(!ev||ev.u==='once')return ds;if(ev.u==='week')return dk(ad(d,7*n));const m=ev.u==='year'?12*n:n,day=d.getDate(),t=new Date(d.getFullYear(),d.getMonth()+m,1);t.setDate(Math.min(day,new Date(t.getFullYear(),t.getMonth()+1,0).getDate()));return dk(t)};
+const hEvery=ev=>!ev||ev.u==='once'?'One time':ev.n===1?{week:'Every week',month:'Every month',year:'Every year'}[ev.u]:`Every ${ev.n} ${ev.u}s`;
+const hDue=ds=>{if(!ds)return'';const n=Math.round((pd(ds)-pd(TODAY))/864e5);return n<0?`${-n} day${n===-1?'':'s'} overdue`:n===0?'Due today':n===1?'Due tomorrow':n<7?'Due '+DN[pd(ds).getDay()]:'Due '+lbl(ds)};
+const hRoom=id=>(HS().rooms.find(r=>r.id===id)||{}).n||'';
+const hSel=(id,opts,cur,extra='')=>`<select id="${id}" ${extra}>${opts.map(([v,n])=>`<option value="${hE(v)}" ${String(v)===String(cur??'')?'selected':''}>${hE(n)}</option>`).join('')}</select>`;
+const hRoomOpts=()=>[['','No room'],...HS().rooms.map(r=>[r.id,r.n])];
+const hWhoOpts=()=>[['','Anyone'],...S.fam.map(m=>[m.id,m.n])];
+const hCats=['HVAC','Plumbing','Electrical','Appliances','Exterior','Landscaping','Safety','Cleaning','Other'];
+function hSet(coll,id,k,v){chg(()=>{const x=HS()[coll].find(y=>y.id===id);if(x)x[k]=v})}
+function hDel(coll,id,what){if(!confirm('Delete '+(what||'this')+'?'))return;chg(()=>{HS()[coll]=HS()[coll].filter(y=>y.id!==id)})}
+function hTog(k){V[k]=!V[k];render()}
+
+/* Upkeep */
+function upDone(id){const u=HS().upkeep.find(x=>x.id===id);if(!u)return;const cost=prompt('Done! Any cost to note? (leave blank if none)','');if(cost===null)return;
+ chg(()=>{u.log=u.log||[];u.log.unshift({d:TODAY,cost:hNum(cost),note:''});if(!u.every||u.every.u==='once'){u.done=1}else{let n=u.next||TODAY;do{n=hAddD(n,u.every)}while(n<=TODAY);u.next=n}});toast(u.done?'Marked done':'Done. Next: '+lbl(u.next))}
+function upSkip(id){const u=HS().upkeep.find(x=>x.id===id);if(!u||!u.every||u.every.u==='once')return;chg(()=>{u.next=hAddD(u.next||TODAY,u.every)});toast('Skipped to '+lbl(u.next))}
+function upSave(){const n=g('upn').trim();if(!n)return toast('Give it a name');const id=V.upe&&V.upe!=='new'?V.upe:null,u=+g('upen')||1,unit=g('upeu');
+ const o={n,cat:g('upc'),room:g('upr'),who:g('upw'),every:unit==='once'?{n:1,u:'once'}:{n:u,u:unit},next:g('upd')||TODAY,desc:g('upx').trim()};
+ chg(()=>{if(id)Object.assign(HS().upkeep.find(x=>x.id===id),o);else HS().upkeep.push({id:uid(),log:[],season:'any',...o});V.upe=null});toast('Saved')}
+function upForm(u){u=u||{n:'',cat:'Other',room:'',who:'',every:{n:1,u:'month'},next:TODAY,desc:''};const ev=u.every||{n:1,u:'once'};
+ return`<div class="card hform"><b>${u.id?'Edit upkeep task':'New upkeep task'}</b><div class="f"><label class="grow">What needs doing<input id="upn" value="${hE(u.n)}" placeholder="Replace HVAC filter"></label><label>Category${hSel('upc',hCats.map(c=>[c,c]),u.cat||'Other')}</label><label>Room${hSel('upr',hRoomOpts(),u.room)}</label><label>Who${hSel('upw',hWhoOpts(),u.who)}</label></div>
+ <div class="f"><label>Repeats every<span class="hrow"><input id="upen" type="number" min="1" value="${ev.u==='once'?1:ev.n}" style="width:64px">${hSel('upeu',[['week','week(s)'],['month','month(s)'],['year','year(s)'],['once','one time']],ev.u)}</span></label><label>Next due<input id="upd" type="date" value="${hE(u.next||TODAY)}"></label></div>
+ <label class="sm">Notes<textarea id="upx" rows="2" style="width:100%">${hE(u.desc)}</textarea></label><div class="ctl"><button class="btn pri" onclick="upSave()">Save</button><button class="btn" onclick="V.upe=null;render()">Cancel</button></div></div>`}
+function upRow(u){const od=u.next<TODAY,soon=u.next<=dk(ad(pd(TODAY),7)),open=V.upo===u.id;
+ return`<div class="hrec ${od?'od':soon?'soon':''}"><button class="hck" aria-label="Mark done: ${hE(u.n)}" title="Mark done" onclick="upDone('${u.id}')">${IC('check',16)}</button>
+ <div class="hb"><button class="ht" onclick="V.upo=V.upo==='${u.id}'?null:'${u.id}';render()">${hE(u.n)}</button><div class="hm"><span class="hdue">${u.done?'Done':hDue(u.next)}</span><span>${hEvery(u.every)}</span>${u.cat?`<span>${hE(u.cat)}</span>`:''}${u.room?`<span>${hE(hRoom(u.room))}</span>`:''}${u.who&&fp(u.who)?`<span>${hE(fp(u.who).n)}</span>`:''}</div>
+ ${open?`<div class="hdet">${u.desc?`<div class="sm">${hE(u.desc)}</div>`:''}<div class="sm mu">${(u.log||[]).length?'Last done '+lbl(u.log[0].d)+((u.log||[]).length>1?' · done '+u.log.length+' times':'')+(u.log.some(l=>l.cost)?' · spent '+money(u.log.reduce((a,l)=>a+(+l.cost||0),0)):''):'Not logged as done yet.'}</div>
+ <div class="ctl">${u.every&&u.every.u!=='once'?`<button class="ab" onclick="upSkip('${u.id}')">Skip this time</button>`:''}<button class="ab" onclick="V.upe='${u.id}';render();scrollTo(0,0)">Edit</button><button class="ab" onclick="hDel('upkeep','${u.id}','this upkeep task')">Delete</button></div></div>`:''}</div></div>`}
+function hmUpkeep(){const L=HS().upkeep.filter(u=>!u.done).slice().sort((a,b)=>(a.next||'')<(b.next||'')?-1:1),wk=dk(ad(pd(TODAY),7)),mo=dk(ad(pd(TODAY),60));
+ const grp=[['Overdue',L.filter(u=>u.next<TODAY)],['This week',L.filter(u=>u.next>=TODAY&&u.next<=wk)],['Next two months',L.filter(u=>u.next>wk&&u.next<=mo)],['Later',L.filter(u=>u.next>mo)]];
+ const ed=V.upe?upForm(V.upe==='new'?null:HS().upkeep.find(x=>x.id===V.upe)):'';
+ return`${ed}<div class="hhd"><div><b>Home upkeep</b><div class="sm mu">Recurring care for the house. Tap the check when it’s done and the next date is set for you.</div></div><button class="btn pri" onclick="V.upe='new';render()">${IC('plus',16)} Add task</button></div>
+ ${L.length?grp.filter(([,a])=>a.length).map(([n,a])=>`<div class="hgrp"><h4>${n} <span>${a.length}</span></h4>${a.map(upRow).join('')}</div>`).join(''):kEmptyH('wrench','No upkeep tasks yet','Add things like changing the HVAC filter or cleaning the gutters, or import them from Homiary under Inputs.')}
+ ${HS().upkeep.some(u=>u.done)?`<details class="dd"><summary>Finished one-time tasks (${HS().upkeep.filter(u=>u.done).length})</summary>${HS().upkeep.filter(u=>u.done).map(u=>`<div class="sm">${hE(u.n)} · ${u.log&&u.log[0]?lbl(u.log[0].d):''} <button class="x" onclick="hDel('upkeep','${u.id}')" aria-label="Delete">×</button></div>`).join('')}</details>`:''}`}
+const kEmptyH=(ic,t,s)=>`<div class="card hempty">${IC(ic,28)}<b>${t}</b><div class="sm mu">${s}</div></div>`;
+function upDueOn(ds){return HS().upkeep.filter(u=>!u.done&&u.next&&(ds===TODAY?u.next<=TODAY:u.next===ds))}
+
+/* Projects */
+const PST=[['planned','Planned'],['active','In progress'],['hold','On hold'],['done','Done']];
+const pjSpent=p=>(+p.cost||0)||HS().exp.filter(e=>e.proj===p.id).reduce((a,e)=>a+(+e.amt||0),0);
+const pjEst=p=>(p.mat||[]).reduce((a,m)=>a+(+m.cost||0),0)+(p.tools||[]).filter(t=>!t.own).reduce((a,t)=>a+(+t.cost||0),0);
+function pjSet(id,k,v){chg(()=>{const p=HS().projects.find(x=>x.id===id);if(p)p[k]=v})}
+function pjSub(pid,sub,id,k,v){chg(()=>{const p=HS().projects.find(x=>x.id===pid);const x=p&&(p[sub]||[]).find(y=>y.id===id);if(x)x[k]=v})}
+function pjSubDel(pid,sub,id){chg(()=>{const p=HS().projects.find(x=>x.id===pid);if(p)p[sub]=(p[sub]||[]).filter(y=>y.id!==id)})}
+function pjSubAdd(pid,sub){const inp=document.getElementById('pja_'+sub),n=(inp&&inp.value||'').trim();if(!n)return toast('Type a name first');const c=document.getElementById('pjc_'+sub),cost=c?hNum(c.value):null;
+ chg(()=>{const p=HS().projects.find(x=>x.id===pid);p[sub]=p[sub]||[];p[sub].push(sub==='todo'?{id:uid(),t:n,done:0,due:''}:sub==='mat'?{id:uid(),n,qty:'',cost,got:0}:sub==='tools'?{id:uid(),n,cost,own:0}:{id:uid(),n})})}
+function pjNew(){const n=prompt('Name of the project','');if(!n||!n.trim())return;const id=uid();chg(()=>{HS().projects.unshift({id,n:n.trim(),desc:'',budget:null,cost:null,status:'planned',start:'',end:'',todo:[],mat:[],tools:[],sup:[],pros:[]});V.hpj=id})}
+function pjCard(p){const td=p.todo||[],dn=td.filter(t=>t.done).length,sp=pjSpent(p),b=+p.budget||0,est=pjEst(p),st=(PST.find(s=>s[0]===p.status)||PST[0])[1];
+ return`<button class="hpj" onclick="V.hpj='${p.id}';render();scrollTo(0,0)"><div class="hpjt"><b>${hE(p.n)}</b><span class="hst ${p.status||'planned'}">${st}</span></div>
+ ${p.desc?`<div class="sm mu hclamp">${hE(p.desc)}</div>`:''}
+ <div class="hpjm"><span>${IC('check',14)} ${dn}/${td.length} to-dos</span>${b?`<span>${IC('dollar',14)} ${money(sp)} of ${money(b)}</span>`:est?`<span>${IC('dollar',14)} about ${money(est)} in supplies</span>`:''}${p.end?`<span>${IC('cal',14)} by ${lbl(p.end)}</span>`:''}</div>
+ ${td.length?`<div class="hbar"><i style="width:${Math.round(dn/td.length*100)}%"></i></div>`:''}</button>`}
+function pjDetail(p){const td=(p.todo||[]).slice().sort((a,b)=>(a.done-b.done)||((a.due||'9')<(b.due||'9')?-1:(a.due||'9')>(b.due||'9')?1:0)),sub=(k,title,rows,add)=>`<div class="card"><div class="hhd"><b>${title}</b></div>${rows||'<div class="sm mu">Nothing yet.</div>'}${add||''}</div>`;
+ const addRow=(k,ph,cost)=>`<div class="f hadd"><input id="pja_${k}" placeholder="${ph}" onkeydown="if(event.key==='Enter')pjSubAdd('${p.id}','${k}')">${cost?`<input id="pjc_${k}" type="number" min="0" step="any" placeholder="Cost $" style="width:96px">`:''}<button class="btn" onclick="pjSubAdd('${p.id}','${k}')">Add</button></div>`;
+ const est=pjEst(p),sp=pjSpent(p);
+ return`<div class="hhd"><button class="btn" onclick="V.hpj=null;render()">${IC('back',16)} All projects</button><button class="ab" onclick="if(confirm('Delete this project?')){chg(()=>{HS().projects=HS().projects.filter(x=>x.id!=='${p.id}');V.hpj=null})}">Delete project</button></div>
+ <div class="card"><div class="f"><label class="grow">Project<input value="${hE(p.n)}" onchange="pjSet('${p.id}','n',this.value)"></label><label>Status${hSel('pjs_'+p.id,PST,p.status||'planned',`onchange="pjSet('${p.id}','status',this.value)"`)}</label></div>
+ <div class="f"><label>Budget ($)<input type="number" min="0" step="any" value="${hE(p.budget)}" style="width:110px" onchange="pjSet('${p.id}','budget',hNum(this.value))"></label><label>Spent so far ($)<input type="number" min="0" step="any" value="${hE(p.cost)}" style="width:110px" onchange="pjSet('${p.id}','cost',hNum(this.value))"></label><label>Start<input type="date" value="${hE(p.start)}" onchange="pjSet('${p.id}','start',this.value)"></label><label>Finish by<input type="date" value="${hE(p.end)}" onchange="pjSet('${p.id}','end',this.value)"></label></div>
+ <label class="sm">About this project<textarea rows="3" style="width:100%" onchange="pjSet('${p.id}','desc',this.value)">${hE(p.desc)}</textarea></label>
+ <div class="hpjm" style="margin-top:8px"><span>Supplies estimate: <b>${money(est)}</b></span>${p.budget?`<span>Budget left: <b>${money((+p.budget||0)-sp)}</b></span>`:''}</div></div>
+ ${sub('todo',`To-dos <span class="mu sm">${td.filter(t=>t.done).length}/${td.length}</span>`,td.map(t=>`<div class="hli ${t.done?'dn':''}"><input type="checkbox" ${t.done?'checked':''} aria-label="Done: ${hE(t.t)}" onchange="pjSub('${p.id}','todo','${t.id}','done',this.checked?1:0)"><div class="hb"><div>${hE(t.t)}</div>${t.desc?`<div class="sm mu">${hE(t.desc)}</div>`:''}</div><input type="date" value="${hE(t.due)}" aria-label="Due date" onchange="pjSub('${p.id}','todo','${t.id}','due',this.value)"><button class="x" aria-label="Delete" onclick="pjSubDel('${p.id}','todo','${t.id}')">×</button></div>`).join(''),addRow('todo','Add a to-do'))}
+ ${sub('mat','Materials',(p.mat||[]).map(m=>`<div class="hli ${m.got?'dn':''}"><input type="checkbox" ${m.got?'checked':''} aria-label="Bought: ${hE(m.n)}" title="Bought" onchange="pjSub('${p.id}','mat','${m.id}','got',this.checked?1:0)"><div class="hb"><div>${hE(m.n)}${m.qty?` <span class="mu sm">× ${hE(m.qty)}</span>`:''}</div><div class="sm mu">${m.cost!=null?money(m.cost):''}${m.sup?' · '+(m.url&&/^https:\/\//.test(m.url)?`<a href="${hE(m.url)}" target="_blank" rel="noopener">${hE(m.sup)}</a>`:hE(m.sup)):''}${m.note?' · '+hE(m.note):''}</div></div><button class="x" aria-label="Delete" onclick="pjSubDel('${p.id}','mat','${m.id}')">×</button></div>`).join(''),addRow('mat','Add a material',1))}
+ ${sub('tools','Tools',(p.tools||[]).map(m=>`<div class="hli"><label class="kmck"><input type="checkbox" ${m.own?'checked':''} onchange="pjSub('${p.id}','tools','${m.id}','own',this.checked?1:0)"> Have it</label><div class="hb"><div>${hE(m.n)}</div><div class="sm mu">${m.cost!=null&&!m.own?money(m.cost):''}${m.sup?' · '+hE(m.sup):''}${m.note?' · '+hE(m.note):''}</div></div><button class="x" aria-label="Delete" onclick="pjSubDel('${p.id}','tools','${m.id}')">×</button></div>`).join(''),addRow('tools','Add a tool',1))}
+ ${(p.sup||[]).length?sub('sup','Where to buy',(p.sup||[]).map(s=>`<div class="hli"><div class="hb"><div><b>${hE(s.n)}</b>${s.type?` <span class="mu sm">${hE(s.type)}</span>`:''}</div><div class="sm mu">${[s.loc,s.items,s.note].filter(Boolean).map(hE).join(' · ')}</div></div><button class="x" aria-label="Delete" onclick="pjSubDel('${p.id}','sup','${s.id}')">×</button></div>`).join('')):''}
+ ${(p.pros||[]).length?sub('pros','Pros you might hire',(p.pros||[]).map(s=>`<div class="hli"><div class="hb"><div><b>${hE(s.type)}</b>${s.cost?` <span class="mu sm">${hE(s.cost)}</span>`:''}</div><div class="sm mu">${[s.why,s.opts,s.contact].filter(Boolean).map(hE).join(' · ')}${s.web&&/^https:\/\//.test(s.web)?` · <a href="${hE(s.web)}" target="_blank" rel="noopener">website</a>`:''}</div></div><button class="x" aria-label="Delete" onclick="pjSubDel('${p.id}','pros','${s.id}')">×</button></div>`).join('')):''}`}
+function hmProj(){const P=HS().projects,p=V.hpj&&P.find(x=>x.id===V.hpj);if(p)return pjDetail(p);
+ const order=['active','planned','hold','done'],L=P.slice().sort((a,b)=>order.indexOf(a.status||'planned')-order.indexOf(b.status||'planned'));
+ return`<div class="hhd"><div><b>Home projects</b><div class="sm mu">Plans, budgets, materials and to-dos for fixes and upgrades.</div></div><button class="btn pri" onclick="pjNew()">${IC('plus',16)} New project</button></div>
+ ${L.length?`<div class="hpjs">${L.map(pjCard).join('')}</div>`:kEmptyH('hammer','No projects yet','Start one for a repair or upgrade, or import yours from Homiary under Inputs.')}`}
+
+/* Rooms and things */
+const INVC=['Appliances','Electronics','Furniture','Tools','Outdoor Equipment','Valuables','Other'];
+function ivSave(){const n=g('ivn').trim();if(!n)return toast('Give the item a name');const id=V.ive&&V.ive!=='new'?V.ive:null;
+ const o={n,room:g('ivr'),cat:g('ivc'),brand:g('ivb').trim(),model:g('ivm').trim(),serial:g('ivs').trim(),bought:g('ivd'),price:hNum(g('ivp')),value:hNum(g('ivv')),wend:g('ivw'),notes:g('ivx').trim()};
+ chg(()=>{if(id)Object.assign(HS().inv.find(x=>x.id===id),o);else HS().inv.push({id:uid(),sub:'',wprov:'',...o});V.ive=null});toast('Saved')}
+function ivForm(i){i=i||{n:'',room:V.hrm&&V.hrm!=='all'?V.hrm:'',cat:'Appliances'};
+ return`<div class="card hform"><b>${i.id?'Edit item':'Add an item'}</b><div class="f"><label class="grow">Item<input id="ivn" value="${hE(i.n)}" placeholder="Refrigerator"></label><label>Room${hSel('ivr',hRoomOpts(),i.room)}</label><label>Category${hSel('ivc',INVC.map(c=>[c,c]),i.cat||'Other')}</label></div>
+ <div class="f"><label>Brand<input id="ivb" value="${hE(i.brand)}"></label><label>Model<input id="ivm" value="${hE(i.model)}"></label><label>Serial number<input id="ivs" value="${hE(i.serial)}"></label></div>
+ <div class="f"><label>Bought on<input id="ivd" type="date" value="${hE(i.bought)}"></label><label>Paid ($)<input id="ivp" type="number" min="0" step="any" value="${hE(i.price)}" style="width:100px"></label><label>Worth now ($)<input id="ivv" type="number" min="0" step="any" value="${hE(i.value)}" style="width:100px"></label><label>Warranty ends<input id="ivw" type="date" value="${hE(i.wend)}"></label></div>
+ <label class="sm">Notes<textarea id="ivx" rows="2" style="width:100%">${hE(i.notes)}</textarea></label><div class="ctl"><button class="btn pri" onclick="ivSave()">Save</button><button class="btn" onclick="V.ive=null;render()">Cancel</button></div></div>`}
+function rmAdd(){const n=prompt('Room name','');if(!n||!n.trim())return;chg(()=>HS().rooms.push({id:uid(),n:n.trim(),type:'',floor:''}))}
+function rmRen(id){const r=HS().rooms.find(x=>x.id===id);if(!r)return;const n=prompt('Rename room',r.n);if(n===null)return;if(!n.trim()){if(confirm('Remove this room? Items in it stay, without a room.'))chg(()=>{HS().rooms=HS().rooms.filter(x=>x.id!==id);HS().inv.forEach(i=>{if(i.room===id)i.room=''});V.hrm='all'});return}chg(()=>{r.n=n.trim()})}
+function hmRooms(){const h=HS(),rm=V.hrm||'all',L=h.inv.filter(i=>rm==='all'||(rm==='none'?!i.room:i.room===rm)).sort((a,b)=>a.n.localeCompare(b.n)),tot=h.inv.reduce((a,i)=>a+(+i.value||+i.price||0),0),soon=dk(ad(pd(TODAY),90));
+ const cnt=id=>h.inv.filter(i=>i.room===id).length,ed=V.ive?ivForm(V.ive==='new'?null:h.inv.find(x=>x.id===V.ive)):'';
+ return`${ed}<div class="hhd"><div><b>Rooms and things</b><div class="sm mu">${h.inv.length} item${h.inv.length===1?'':'s'} worth about ${money(tot)}. Keep models, serial numbers and warranties in one place.</div></div><span class="hrow"><button class="btn" onclick="rmAdd()">Add room</button><button class="btn pri" onclick="V.ive='new';render()">${IC('plus',16)} Add item</button></span></div>
+ <div class="hrms"><button class="${rm==='all'?'on':''}" onclick="V.hrm='all';render()">All <span>${h.inv.length}</span></button>${h.rooms.map(r=>`<button class="${rm===r.id?'on':''}" onclick="V.hrm='${r.id}';render()" ondblclick="rmRen('${r.id}')">${hE(r.n)} <span>${cnt(r.id)}</span></button>`).join('')}${h.inv.some(i=>!i.room)?`<button class="${rm==='none'?'on':''}" onclick="V.hrm='none';render()">No room <span>${h.inv.filter(i=>!i.room).length}</span></button>`:''}</div>
+ ${rm!=='all'&&rm!=='none'?`<div class="sm mu" style="margin:-4px 0 10px"><button class="ab" onclick="rmRen('${rm}')">Rename or remove this room</button></div>`:''}
+ ${L.length?`<div class="hivs">${L.map(i=>{const w=i.wend?(i.wend<TODAY?'<span class="hst done">Warranty ended</span>':i.wend<=soon?'<span class="hst hold">Warranty ends '+lbl(i.wend)+'</span>':'<span class="hst active">Under warranty</span>'):'',op=V.ivo===i.id;
+  return`<div class="hiv"><button class="hivt" onclick="V.ivo=V.ivo==='${i.id}'?null:'${i.id}';render()"><span class="hivi">${IC(i.cat==='Furniture'?'sofa':i.cat==='Tools'?'hammer':'box',18)}</span><span style="flex:1;min-width:0"><b>${hE(i.n)}</b><span class="sm mu">${[i.brand,i.model].filter(Boolean).map(hE).join(' ')||hE(i.cat)}${i.room?' · '+hE(hRoom(i.room)):''}</span></span>${i.value||i.price?`<span class="hval">${money(i.value||i.price)}</span>`:''}</button>${w?`<div style="padding:0 12px 10px 56px">${w}</div>`:''}
+  ${op?`<div class="hdet" style="padding:0 12px 12px 56px"><div class="sm">${[i.cat&&('Category: '+hE(i.cat)+(i.sub?' › '+hE(i.sub):'')),i.serial&&('Serial: '+hE(i.serial)),i.bought&&('Bought '+lbl(i.bought)),i.price!=null&&('Paid '+money(i.price)),i.wend&&('Warranty to '+lbl(i.wend)+(i.wprov?' ('+hE(i.wprov)+')':''))].filter(Boolean).join(' · ')}</div>${i.notes?`<div class="sm mu">${hE(i.notes)}</div>`:''}<div class="ctl"><button class="ab" onclick="V.ive='${i.id}';render();scrollTo(0,0)">Edit</button><button class="ab" onclick="hDel('inv','${i.id}','this item')">Delete</button></div></div>`:''}</div>`}).join('')}</div>`:kEmptyH('sofa','Nothing here yet','Add appliances, furniture, tools and valuables so warranties and values are easy to find.')}`}
+
+/* Costs and debts */
+const FRQ={weekly:52/12,biweekly:26/12,monthly:1,quarterly:1/3,yearly:1/12,annually:1/12,annual:1/12};
+const bMo=b=>(+b.amt||0)*(FRQ[(b.freq||'monthly').toLowerCase()]??1);
+const bNext=b=>{let n=b.next||TODAY;const f=(b.freq||'monthly').toLowerCase(),ev=f==='weekly'?{n:1,u:'week'}:f==='biweekly'?{n:2,u:'week'}:f==='quarterly'?{n:3,u:'month'}:/year|annual/.test(f)?{n:1,u:'year'}:{n:1,u:'month'};let k=0;while(n<TODAY&&k++<600)n=hAddD(n,ev);return n};
+function blAdd(){const n=g('bln').trim(),a=hNum(g('bla'));if(!n||a==null)return toast('Add a name and an amount');chg(()=>HS().bills.push({id:uid(),n,amt:a,cat:g('blc').trim(),freq:g('blf'),next:g('bld')||TODAY,merchant:'',on:1}));toast('Bill added')}
+function dbAdd(){const c=g('dbn').trim(),b=hNum(g('dbb'));if(!c||b==null)return toast('Add who it’s owed to and the balance');chg(()=>HS().debts.push({id:uid(),type:g('dbt'),cred:c,desc:'',bal:b,rate:hNum(g('dbr'))||0,min:hNum(g('dbm'))||0,freq:'monthly',day:hNum(g('dbd')),on:1}));toast('Debt added')}
+function exAdd(){const a=hNum(g('exa'));if(a==null)return toast('Add an amount');chg(()=>HS().exp.unshift({id:uid(),d:g('exd')||TODAY,amt:a,cat:g('exc').trim()||'Other',type:'',desc:g('exn').trim(),merchant:g('exm').trim(),proj:g('exp')}));toast('Expense added')}
+function hmCosts(){const h=HS(),bills=h.bills.filter(b=>b.on!==0),debts=h.debts.filter(d=>d.on!==0),mo=bills.reduce((a,b)=>a+bMo(b),0),bal=debts.reduce((a,d)=>a+(+d.bal||0),0),pay=debts.reduce((a,d)=>a+(+d.min||0),0),yr=dk(ad(pd(TODAY),-365)),spent=h.exp.filter(e=>(e.d||'')>yr).reduce((a,e)=>a+(+e.amt||0),0);
+ const tab=V.hco||'bills',seg=`<div class="hseg">${[['bills','Bills'],['debts','Debts'],['exp','Expenses']].map(([k,n])=>`<button class="${tab===k?'on':''}" onclick="V.hco='${k}';render()">${n}</button>`).join('')}</div>`;
+ let body='';
+ if(tab==='bills')body=`<div class="card">${bills.length||h.bills.length?h.bills.slice().sort((a,b)=>bNext(a)<bNext(b)?-1:1).map(b=>`<div class="hli ${b.on===0?'dn':''}"><span class="hivi">${IC('dollar',16)}</span><div class="hb"><div><b>${hE(b.n)}</b> <span class="mu sm">${hE(b.cat)}</span></div><div class="sm mu">${money(b.amt)} ${hE((b.freq||'monthly').toLowerCase())} · next ${lbl(bNext(b))}</div></div><label class="kmck"><input type="checkbox" ${b.on!==0?'checked':''} onchange="hSet('bills','${b.id}','on',this.checked?1:0)"> Active</label><button class="x" aria-label="Delete" onclick="hDel('bills','${b.id}','this bill')">×</button></div>`).join(''):'<div class="sm mu">No bills yet.</div>'}
+  <div class="f hadd" style="margin-top:10px"><label class="grow">Bill<input id="bln" placeholder="Electric"></label><label>Amount ($)<input id="bla" type="number" min="0" step="any" style="width:100px"></label><label>How often${hSel('blf',[['monthly','Monthly'],['quarterly','Quarterly'],['yearly','Yearly'],['weekly','Weekly'],['biweekly','Every 2 weeks']],'monthly')}</label><label>Category<input id="blc" placeholder="Utilities" style="width:120px"></label><label>Next due<input id="bld" type="date" value="${TODAY}"></label><button class="btn" onclick="blAdd()">Add bill</button></div></div>`;
+ if(tab==='debts')body=`<div class="card">${h.debts.length?h.debts.map(d=>`<div class="hli ${d.on===0?'dn':''}"><span class="hivi">${IC('dollar',16)}</span><div class="hb"><div><b>${hE(d.cred)}</b> <span class="mu sm">${hE(d.type)}${d.desc&&d.type!=='mortgage'?' · '+hE(d.desc):''}</span></div><div class="sm mu">${d.rate?d.rate+'% APR · ':''}${d.min?money(d.min)+' a month':''}${d.day?' · due on the '+d.day+(['th','st','nd','rd'][(d.day%100-20)%10]||['th','st','nd','rd'][d.day%100]||'th'):''}</div></div><label class="sm">Balance<input type="number" min="0" step="any" value="${hE(d.bal)}" style="width:120px" onchange="hSet('debts','${d.id}','bal',hNum(this.value))"></label><button class="x" aria-label="Delete" onclick="hDel('debts','${d.id}','this debt')">×</button></div>`).join(''):'<div class="sm mu">No debts recorded.</div>'}
+  <div class="f hadd" style="margin-top:10px"><label class="grow">Owed to<input id="dbn" placeholder="Chase"></label><label>Type${hSel('dbt',[['Credit Card','Credit card'],['mortgage','Mortgage'],['Auto Loan','Car loan'],['Student Loan','Student loan'],['Personal Loan','Personal loan'],['Other','Other']],'Credit Card')}</label><label>Balance ($)<input id="dbb" type="number" min="0" step="any" style="width:110px"></label><label>APR %<input id="dbr" type="number" min="0" step="any" style="width:80px"></label><label>Monthly payment<input id="dbm" type="number" min="0" step="any" style="width:100px"></label><label>Due day<input id="dbd" type="number" min="1" max="31" style="width:70px"></label><button class="btn" onclick="dbAdd()">Add debt</button></div></div>`;
+ if(tab==='exp')body=`<div class="card"><div class="f hadd"><label>Date<input id="exd" type="date" value="${TODAY}"></label><label>Amount ($)<input id="exa" type="number" min="0" step="any" style="width:100px"></label><label>Category<input id="exc" placeholder="Repairs" style="width:120px"></label><label>Where<input id="exm" placeholder="Home Depot" style="width:130px"></label><label class="grow">Note<input id="exn"></label><label>Project${hSel('exp',[['','None'],...h.projects.map(p=>[p.id,p.n])],'','style="max-width:180px"')}</label><button class="btn pri" onclick="exAdd()">Add expense</button></div>
+  ${h.exp.slice().sort((a,b)=>(b.d||'')<(a.d||'')?-1:1).slice(0,80).map(e=>`<div class="hli"><div class="hb"><div><b>${money(e.amt)}</b> · ${hE(e.cat)}${e.merchant?' · '+hE(e.merchant):''}</div><div class="sm mu">${lbl(e.d)}${e.desc?' · '+hE(e.desc):''}${e.proj&&h.projects.find(p=>p.id===e.proj)?' · '+hE(h.projects.find(p=>p.id===e.proj).n):''}</div></div><button class="x" aria-label="Delete" onclick="hDel('exp','${e.id}','this expense')">×</button></div>`).join('')||'<div class="sm mu" style="margin-top:8px">No expenses yet.</div>'}</div>`;
+ return`<div class="hhd"><div><b>Costs and debts</b><div class="sm mu">What the house costs each month and what’s still owed.</div></div></div>
+ <div class="kks">${hk('b','dollar','Bills each month',money(Math.round(mo)),bills.length+' active bill'+(bills.length===1?'':'s'),"V.hco='bills';render()")}${hk('a','dollar','Debt payments',money(Math.round(pay))+'/mo',debts.length+' debt'+(debts.length===1?'':'s'),"V.hco='debts';render()")}${hk('p','dollar','Owed in total',money(Math.round(bal)),'across all debts',"V.hco='debts';render()")}${hk('g','dollar','Spent last 12 months',money(Math.round(spent)),h.exp.length+' house expense'+(h.exp.length===1?'':'s')+' logged',"V.hco='exp';render()")}</div>${seg}${body}`}
+
+/* Homiary import */
+function hiImport(inp){const f=inp.files&&inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{let o;try{o=JSON.parse(r.result)}catch(e){return toast('That file isn’t a Homiary import file.')}
+ if(!o||o.kinfold!=='homiary-import'||!o.house)return toast('That file isn’t a Homiary import file.');const s=o.house,h=HS();
+ if(!confirm(`Import ${s.prop&&s.prop.name||'your home'}: ${s.rooms.length} rooms, ${s.upkeep.length} upkeep tasks, ${s.projects.length} projects, ${s.inv.length} items, ${s.bills.length} bills and ${s.debts.length} debts? Anything already imported is updated, not doubled.`))return;
+ chg(()=>{if(s.prop)h.prop=Object.assign({},h.prop,s.prop);['rooms','upkeep','projects','inv','exp','bills','debts'].forEach(k=>{(s[k]||[]).forEach(x=>{const i=h[k].findIndex(y=>y.id===x.id);if(i>=0)h[k][i]=Object.assign({},h[k][i],x);else h[k].push(x)})})});
+ inp.value='';V.tab='home';V.hg='house';V.hs='upkeep';render();scrollTo(0,0);toast('Homiary records imported')};r.readAsText(f)}
+function hiCard(){const h=HS();return`<div class="card"><b>Import from Homiary</b><div class="sm mu">Bring in your rooms, upkeep tasks, projects, inventory, bills and debts from your Homiary export. Choose the homiary-import.json file. Running it again updates what was imported instead of adding copies.</div><div class="f"><label>Homiary import file<input type="file" accept=".json,application/json" onchange="hiImport(this)"></label></div>${h.rooms.length||h.upkeep.length?`<div class="sm mu">${hE(h.prop.name||'Your home')}: ${h.rooms.length} rooms · ${h.upkeep.length} upkeep tasks · ${h.projects.length} projects · ${h.inv.length} items</div>`:''}</div>`}
+
+/* Upkeep due in the Day view */
+function upDayCard(ds){const L=upDueOn(ds);if(!L.length)return'';return`<div class="card hday"><div class="hhd"><b>${IC('wrench',16)} Home upkeep ${ds===TODAY?'due':'on this day'}</b><button class="ab" onclick="V.tab='home';V.hg='house';V.hs='upkeep';render();scrollTo(0,0)">Open upkeep</button></div>${L.map(u=>`<div class="hli"><button class="hck" aria-label="Mark done: ${hE(u.n)}" onclick="upDone('${u.id}')">${IC('check',14)}</button><div class="hb"><div>${hE(u.n)}</div><div class="sm mu">${hDue(u.next)} · ${hEvery(u.every)}</div></div></div>`).join('')}</div>`}
+
+/* Compact routine rows: tap to edit */
+function rtRow(c){if(V.rto===c.id)return`<div class="hrt-open">${rtRowFull(c)}<div class="ctl" style="margin:-4px 0 10px"><button class="btn" onclick="V.rto=null;render()">Done editing</button></div></div>`;
+ const who=c.who&&fp(c.who)?fp(c.who).n:'Whole family';
+ return`<div class="hrec hrt ${c.on?'':'off'}" style="border-left-color:${c.kind==='act'?(c.who?dCol(c.who):'var(--fam)'):'var(--hh,#9a6fb0)'}"><label class="hsw" title="${c.on?'On':'Off'}"><input type="checkbox" ${c.on?'checked':''} aria-label="${c.on?'Turn off':'Turn on'} ${hE(c.n)}" onchange="chSet('${c.id}','on',this.checked)"><i></i></label>
+ <div class="hb"><button class="ht" onclick="V.rto='${c.id}';render()">${hE(c.n)}</button><div class="hm"><span>${hE(rtWhen(c))}</span><span>${hE(who)}</span></div></div><button class="ab" onclick="V.rto='${c.id}';render()">Edit</button></div>`}
+
+/* Fold "Add a …" forms on Home tabs so lists come first */
+function hFold(hs,html){const t=document.createElement('template');t.innerHTML=html;
+ [...t.content.children].forEach(el=>{if(!el.classList||!el.classList.contains('card'))return;if(PWA&&/Open this page from claude\.ai to use Drive/.test(el.textContent)){el.remove();return}const b=el.querySelector('b');let tx=b?b.textContent.trim():'';if(/^What.s in the house/.test(tx))tx='Add to the pantry';else if(!/^Add (a|an)\b/i.test(tx))return;
+  const d=document.createElement('details');d.className='hfold';if(V.hfo&&V.hfo[hs])d.open=true;d.setAttribute('ontoggle',"(V.hfo=V.hfo||{})['"+hs+"']=this.open");
+  const s=document.createElement('summary');s.innerHTML=IC('plus',16)+'<span>'+E(tx)+'</span>';el.replaceWith(d);d.append(s,el)});
+ return t.innerHTML}
+
+/* ---------- phone notifications through the Kinfold Worker, and the reminder window ---------- */
+const KPD=(()=>{let d=localStorage.getItem('kinfold_dev');if(!d){d='dev-'+Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>b.toString(16).padStart(2,'0')).join('');try{localStorage.setItem('kinfold_dev',d)}catch(e){}}return d})();
+let KP=(()=>{try{return JSON.parse(localStorage.getItem('kinfold_push'))||{}}catch(e){return{}}})(),KPT=null;
+const kpStore=()=>{try{localStorage.setItem('kinfold_push',JSON.stringify(KP))}catch(e){}};
+const kpSup=()=>'serviceWorker' in navigator&&'PushManager' in window&&typeof Notification!=='undefined';
+const kpStandalone=()=>navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+const kpB=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+async function kpReq(path,m,body){const r=await fetch(KFU+path,{method:m,headers:{Authorization:'Bearer '+KF.code,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,cache:'no-store'});let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j}
+const kpWho=()=>kfMe()||'';
+// Reminders this device should get in the next 7 days, worked out from the same rules as the in-app banner.
+function kpRem(){const r=S.rm;if(!r||!r.on)return[];let w={};try{w=remWant()}catch(e){return[]}
+ const me=kpWho(),mine=v=>{const x=v.x||{},rc=x.rec||(x.k==='task'?S.tasks.find(t=>t.id===x.id):x.k==='ev'?S.events.find(e=>e.id===x.id):null),wh=rc&&rc.who;if(!me||!wh||(Array.isArray(wh)&&(!wh.length||wh.includes('fam'))))return true;return Array.isArray(wh)?wh.includes(me):wh===me};
+ return Object.values(w).filter(mine).map(v=>{const d=pd(v.ds),at=new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,0).getTime()+(v.a-r.min)*60000;
+  return{at,msg:{title:'In '+r.min+' min: '+String(v.t).slice(0,80),body:(v.ds===TODAY?'Today':lbl(v.ds))+' at '+fm(v.a)+' · tap to mark done or reschedule',tag:v.k+':'+v.ds,data:{kind:'rem',k:v.x.k,id:v.x.id,ds:v.ds,a:v.a,t:String(v.t).slice(0,120)}}}}).filter(x=>x.at>Date.now()).sort((a,b)=>a.at-b.at).slice(0,150)}
+async function kpOn(){if(!kpSup())return toast('This browser can’t show phone notifications. On iPhone, open Kinfold from its Home Screen icon.');
+ if(!kfOk())return toast('Turn on family sync first (Inputs › Sync). Phone notifications go through your family’s Cloudflare Worker.');
+ let p;try{p=await Notification.requestPermission()}catch(e){p='denied'}
+ if(p!=='granted'){KP.err='Notifications are blocked. On iPhone: Settings › Notifications › Kinfold › Allow Notifications.';kpStore();render();return}
+ try{const reg=await navigator.serviceWorker.ready,{key}=await kpReq('/v1/push/key','GET');
+  let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:kpB(key)});
+  await kpReq('/v1/push/sub','POST',{dev:KPD,who:kpWho(),sub:sub.toJSON(),rem:kpRem()});KP={on:1,at:Date.now(),err:'',sig:''};kpStore();render();toast('Phone notifications are on')}
+ catch(e){KP.err='Couldn’t turn on phone notifications ('+(e.message||e)+'). If the Worker was just updated, check it has the new code.';kpStore();render()}}
+async function kpOff(){try{const reg=await navigator.serviceWorker.ready,s=await reg.pushManager.getSubscription();if(s)await s.unsubscribe()}catch(e){}try{if(kfOk())await kpReq('/v1/push/sub','POST',{dev:KPD,sub:null})}catch(e){}KP={};kpStore();render()}
+// Keep the Worker's list of upcoming reminders for this device current (only when it changed).
+async function kpSync(){if(!KP.on||!kfOk())return;const rem=kpRem(),sig=kfCanon([kpWho(),rem.map(r=>[r.at,r.msg.tag,r.msg.title])]);if(sig===KP.sig&&Date.now()-(KP.at||0)<6*3600e3)return;
+ try{await kpReq('/v1/push/sub','POST',{dev:KPD,who:kpWho(),rem});KP.sig=sig;KP.at=Date.now();KP.err='';kpStore()}catch(e){KP.err='Couldn’t update reminders on the Worker ('+(e.message||e)+').';kpStore()}}
+const kpSoon=()=>{if(!KP.on)return;clearTimeout(KPT);KPT=setTimeout(kpSync,4000)};
+async function kpLocal(title,opts){try{const reg=await navigator.serviceWorker.ready;await reg.showNotification(title,Object.assign({icon:'icon-192.png',badge:'icon-192.png'},opts));return true}catch(e){try{new Notification(title,opts);return true}catch(x){return false}}}
+async function kpTest(delay){const data={kind:'test',t:'Test reminder',ds:TODAY,a:Math.round(remNow())+(delay?1:0)};
+ const msg={title:delay?'Kinfold test (sent with the app closed)':'Kinfold test reminder',body:'Tap to open the reminder window: mark done, add a note or reschedule.',tag:'kinfold-test',data};
+ if(!KP.on){if(delay)return toast('Turn on phone notifications first.');if(typeof Notification!=='undefined'&&Notification.permission!=='granted'){try{await Notification.requestPermission()}catch(e){}}
+  const ok=typeof Notification!=='undefined'&&Notification.permission==='granted'&&await kpLocal(msg.title,{body:msg.body,tag:msg.tag,data});if(!ok)rmModal(data);return}
+ try{const r=await kpReq('/v1/push/send','POST',{devs:[KPD],msg,delay:delay?60:0});
+  if(delay)toast('Sent. Close Kinfold now — the notification arrives in about a minute.');else if(!r.sent){toast('The Worker couldn’t reach this phone. Try turning notifications off and on.')}}
+ catch(e){toast('Test failed: '+(e.message||e))}}
+// Tell the other people on a task when it moves.
+function kpWhoOf(k,id){const r=k==='task'?S.tasks.find(x=>x.id===id):k==='ev'?S.events.find(x=>x.id===id):k==='idea'?S.ideas.find(x=>x.id===id):null;const w=r&&Array.isArray(r.who)?r.who:[];return!w.length||w.includes('fam')?['*']:w}
+async function kpTellOthers(k,id,t,nd,time){if(!KP.on||!kfOk())return;const me=fp(kpWho()),to=kpWhoOf(k,id).filter(x=>x!==kpWho());if(!to.length)return;
+ try{await kpReq('/v1/push/send','POST',{to,except:KPD,msg:{title:(me?me.n:'Someone')+' moved “'+String(t||'a task').slice(0,60)+'”',body:'Now '+(nd===TODAY?'today':lbl(nd))+(time?' at '+fm(tm(time)):'')+'. Tap to see it.',tag:'move:'+k+':'+id,data:{kind:'moved',k,id,ds:nd,a:time?tm(time):null,t:String(t||'').slice(0,120)}}})}catch(e){}}
+const rmName=(k,id)=>{const r=k==='task'?S.tasks.find(x=>x.id===id):k==='ev'?S.events.find(x=>x.id===id):k==='idea'?S.ideas.find(x=>x.id===id):null;return r?(r.title||r.t||''):''};
+
+/* The reminder window */
+let RMD=null;
+function rmModal(d){RMD=d||null;rmDraw()}
+function rmClose(){RMD=null;rmDraw()}
+function rmDraw(){let m=document.getElementById('rmm');if(!RMD){if(m)m.remove();return}
+ if(!m){m=document.createElement('div');m.id='rmm';m.className='rmm';m.addEventListener('click',e=>{if(e.target===m)rmClose()});document.body.appendChild(m)}
+ const d=RMD,test=d.kind==='test',can=['task','ev','talk','trip'].includes(d.k),mv=['task','ev','idea','talk'].includes(d.k)||test,when=(d.ds===TODAY?'Today':lbl(d.ds))+(d.a!=null?' at '+fm(d.a):'');
+ const rec=d.k==='task'?S.tasks.find(x=>x.id===d.id):d.k==='ev'?S.events.find(x=>x.id===d.id):d.k==='idea'?S.ideas.find(x=>x.id===d.id):null;
+ m.innerHTML=`<div class="rmd" role="dialog" aria-modal="true" aria-labelledby="rmt"><div class="rmh"><span class="rmi">${IC(d.kind==='moved'?'repeat':'clock',22)}</span><div style="flex:1;min-width:0"><small>${test?'Test reminder':d.kind==='moved'?'Changed by family':'Reminder'}</small><h3 id="rmt">${E(d.t||'Reminder')}</h3><div class="mu sm">${E(when)}</div></div><button class="x" aria-label="Close" onclick="rmClose()">×</button></div>
+ ${test?`<div class="sm rmnote">This is what a real reminder looks like. The buttons below work just like they will for a task, but nothing in your plan changes.</div>`:''}
+ <div class="rmg">${can||test?`<button class="btn pri" onclick="rmDone()">${IC('check',18)} Mark done</button>`:''}<button class="btn" onclick="rmSnooze(10)">${IC('clock',18)} Snooze 10 min</button></div>
+ ${mv?`<div class="rms"><b>Reschedule</b><div class="f"><label>Date<input id="rmdd" type="date" value="${d.ds>=TODAY?d.ds:TODAY}"></label><label>Time<input id="rmdt" type="time" value="${d.a!=null?tv(Math.round(d.a)):''}"></label><button class="btn" onclick="rmMove()">Move it</button></div><div class="sm mu">Everyone else on it gets a notification about the change.</div></div>`:''}
+ <div class="rms"><b>Add a note</b><textarea id="rmnt" rows="2" style="width:100%" placeholder="Anything to remember about this">${E(rec&&rec.memo||'')}</textarea><div class="ctl"><button class="btn" onclick="rmNote()">Save note</button></div></div></div>`;
+ setTimeout(()=>{const b=m.querySelector('.btn');b&&b.focus()},30)}
+function rmDone(){const d=RMD;if(d.kind==='test'){toast('Test: this is where it would be marked done ✓');return rmClose()}agDone(d.k,d.id,d.ds,true);toast('Marked done');rmClose()}
+function rmSnooze(n){const d=RMD,at=Date.now()+n*60000;setTimeout(()=>{remShowRm(d)},n*60000);
+ if(KP.on&&kfOk())kpReq('/v1/push/send','POST',{devs:[KPD],delay:n*60,msg:{title:'Snoozed: '+String(d.t||'Reminder').slice(0,80),body:'Tap to mark done or reschedule.',tag:'snz:'+(d.k||'test')+':'+(d.id||''),data:d}}).catch(()=>{});
+ toast('Snoozed until '+new Date(at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}));rmClose()}
+function rmMove(){const d=RMD,nd=g('rmdd'),time=g('rmdt');if(!nd)return toast('Pick a date');
+ if(d.kind==='test'){toast('Test: would move to '+lbl(nd)+(time?' at '+fm(tm(time)):'')+' and tell the others');return rmClose()}agMv(d.k,d.id,d.ds,nd,time);rmClose()}
+function rmNote(){const d=RMD,v=g('rmnt').trim();if(d.kind==='test'){toast('Test: note saved');return rmClose()}
+ const rec=d.k==='task'?S.tasks.find(x=>x.id===d.id):d.k==='ev'?S.events.find(x=>x.id===d.id):d.k==='idea'?S.ideas.find(x=>x.id===d.id):null;if(!rec){toast('Couldn’t find this item to add a note');return}chg(()=>{rec.memo=v});toast('Note saved');rmClose()}
+function remShowRm(d){remShow([{t:d.t,a:d.a,n:0,rm:d}])}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&RMD)rmClose()});
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.kinfold==='open'&&e.data.rem)rmModal(e.data.rem)});
+(()=>{try{const u=new URL(location.href),r=u.searchParams.get('rem');if(r){u.searchParams.delete('rem');history.replaceState(null,'',u.pathname+u.search+u.hash);setTimeout(()=>rmModal(JSON.parse(r)),600)}}catch(e){}})();
+if(PWA){document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')kpSync()});setTimeout(kpSync,2500)}
+
+function kpCard(){const sup=kpSup(),perm=typeof Notification!=='undefined'?Notification.permission:'unsupported',ios=IOS;
+ const steps=!PWA?'<div class="sm mu">Phone notifications work in the Kinfold phone app (elijahsmith114.github.io/kinfold), not inside Claude.</div>'
+  :!sup?`<div class="sm wa">${ios&&!kpStandalone()?'On iPhone, add Kinfold to your Home Screen (Share › Add to Home Screen) and open it from there. iPhones only allow notifications for Home Screen apps.':'This browser can’t show phone notifications.'}</div>`
+  :!kfOk()?'<div class="sm wa">Turn on family sync first (Inputs › Sync, backup and import). Notifications are sent by your family’s Cloudflare Worker.</div>':'';
+ return`<div class="card" id="kpcard"><b>Phone reminders</b><div class="sm mu">Get a notification on this phone before things you’ve asked to be reminded about, even when Kinfold is closed. Tap it to mark the task done, add a note or reschedule. When someone reschedules a task you’re on, you get a notification too.</div>
+ ${steps}${KP.err?`<div class="sm bad">${E(KP.err)}</div>`:''}
+ ${PWA&&sup&&kfOk()?`<div class="sm" style="margin-top:6px"><b>${KP.on?'On for this phone':'Off for this phone'}</b>${KP.on?' · as '+E((fp(kpWho())||{}).n||'this device')+' · '+kpRem().length+' reminders scheduled for the next 7 days':''}${perm==='denied'?' · blocked in Settings':''}</div>
+ <div class="f">${KP.on?`<button class="btn" onclick="kpTest(0)">Test now</button><button class="btn pri" onclick="kpTest(1)">Test with the app closed</button><button class="btn" onclick="kpOff()">Turn off</button>`:`<button class="btn pri" onclick="kpOn()">Turn on phone notifications</button><button class="btn" onclick="kpTest(0)">Test in the app</button>`}</div>
+ ${KP.on?'<div class="sm mu">“Test with the app closed”: tap it, then close Kinfold or lock your phone. The notification comes within about a minute.</div>':''}`:PWA?'':`<div class="f"><button class="btn" onclick="kpTest(0)">Preview the reminder window</button></div>`}
+ ${!S.rm||!S.rm.on?'<div class="sm wa">Reminders are off in the Reminders card, so only tests and change alerts will come through.</div>':''}</div>`}
+function agMv(k,id,ds,nd,time){const t=rmName(k,id);agMvRaw(k,id,ds,nd,time);if(nd)kpTellOthers(k,id,t,nd<TODAY?TODAY:nd,time)}
+
 const TABS=[['dash','Dashboard'],['year','Year'],['month','Month'],['week','Week'],['day','Day'],['fam','Family'],['time','Timeline'],['home','Home'],['self','Self'],['scan','Scan'],['in','Inputs']],WARM={dash:.5,year:0,month:.3,week:.6,day:1,fam:.8,time:.8,home:.7,self:.9,scan:.5,in:.5};
 function render(){HHC={};P=plan();P.tp=tps();document.body.style.setProperty('--w',WARM[V.tab]);document.body.dataset.h=V.tab;
  $('#nav').innerHTML=TABS.map(([k,n])=>`<button class="${V.tab===k?'on':''}" ${V.tab===k?'aria-current="page"':''} onclick="V.tab='${k}';V.dp=0;V.dadd=0;kMenu(false);render()">${n}</button>`).join('');$('#kmp').innerHTML='<div class="kmtabs">'+$('#nav').innerHTML+'</div>'+kTheme();document.documentElement.dataset.theme=S.theme==='dark'?'dark':'light';document.documentElement.style.colorScheme=S.theme==='dark'?'dark':'light';{const m=me();$('#kav').innerHTML=m?`<i style="background:${dCol(m.id)}">${E(dIni(m.n))}</i><span>${E(m.n)}</span>${IC('down',14)}`:''};$('#kud').innerHTML=kUserMenu();$('#cap').hidden=V.tab==='dash'

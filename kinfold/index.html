@@ -491,15 +491,15 @@ const kfStore=()=>{try{localStorage.setItem(KFK,JSON.stringify(KF));localStorage
 const kfCanon=v=>Array.isArray(v)?'['+v.map(kfCanon).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>JSON.stringify(k)+':'+kfCanon(v[k])).join(',')+'}':JSON.stringify(v===undefined?null:v);
 const kfEq=(a,b)=>a===b||kfCanon(a)===kfCanon(b);
 const kfMe=()=>{const m=(S.fam||[]).find(x=>x.me);return m?m.id:null};
-// What gets shared: everything except device settings; each person's Self page is filed under their own name.
+// What gets shared: everything except device settings. Each person's Self page is encrypted on their device (see ksPrep) and only shared by their choice.
 function kfOut(){const d={};Object.keys(S).forEach(k=>{if(!KFLOCAL.includes(k))d[k]=JSON.parse(JSON.stringify(S[k]))});
  if(Array.isArray(d.fam))d.fam.forEach(m=>delete m.me);
- const me=kfMe(),prev=KFBASE&&KFBASE.selfBy||{};d.selfBy=Object.assign({},KF&&KF.selfBy||prev);if(me&&S.self)d.selfBy[me]=JSON.parse(JSON.stringify(S.self));return d}
+ const me=kfMe(),prev=KFBASE&&KFBASE.selfBy||{};d.selfBy=Object.assign({},KF&&KF.selfBy||prev);ksScrub(d.selfBy,me);if(me){const v=ksOutMine(d.selfBy[me]);if(v)d.selfBy[me]=v;else delete d.selfBy[me]}return d}
 function kfIn(d){const me=kfMe();KFAPPLY=1;
  Object.keys(S).forEach(k=>{if(!KFLOCAL.includes(k)&&!(k in d))delete S[k]});
  Object.keys(d).forEach(k=>{if(k!=='selfBy'&&!KFLOCAL.includes(k))S[k]=JSON.parse(JSON.stringify(d[k]))});
  if(Array.isArray(S.fam))S.fam.forEach(m=>{if(m.id===me)m.me=1;else delete m.me});
- if(me&&d.selfBy&&d.selfBy[me])S.self=JSON.parse(JSON.stringify(d.selfBy[me]));
+ try{ksIn(d.selfBy)}catch(e){}
  KF.selfBy=d.selfBy||{};try{save()}catch(e){}KFAPPLY=0}
 // Three-way merge: keep both devices' changes; lists of items with ids merge item by item.
 const kfIds=a=>Array.isArray(a)&&a.every(x=>x&&typeof x==='object'&&!Array.isArray(x)&&x.id!=null);
@@ -516,7 +516,7 @@ async function kfReq(m,body){const r=await fetch(KF.url+'/v1/data',{method:m,hea
 function kfTake(remote){const mine=kfOut(),merged=KFBASE?kfMerge(KFBASE,mine,remote.data):remote.data;
  KF.rev=remote.rev;KFBASE=remote.data;if(!kfEq(merged,mine))kfIn(merged);kfStore();return!kfEq(merged,remote.data)}
 async function kfSync(force){if(!kfOk())return;if(KFBUSY){KFAGAIN=1;return}KFBUSY=1;KF.st='Syncing…';kfShow();
- try{for(let i=0;i<4;i++){const remote=await kfReq('GET');let dirty;
+ try{for(let i=0;i<4;i++){const remote=await kfReq('GET');await ksPrep(remote&&remote.data&&remote.data.selfBy||{});let dirty;
    if(remote.rev!==KF.rev||!KFBASE)dirty=remote.data?kfTake(remote):true;else dirty=!kfEq(kfOut(),KFBASE);
    if(!dirty&&!force)break;force=0;const data=kfOut(),put=await kfReq('PUT',{rev:KF.rev||0,data});
    if(put.conflict){kfTake(put);continue}KF.rev=put.rev;KFBASE=data;kfStore();break}
@@ -3258,4 +3258,81 @@ function rqSave(){const D=V.rq;if(!D)return;const n=String(D.n||'').trim();if(!n
  const miss=ing.filter(i=>!pf(i.n)).length;toast((isNew?'Recipe saved':'Changes saved')+(ing.length?' · '+(ing.length-miss)+' of '+ing.length+' ingredients in the pantry':''))}
 rcEdit=function(id){const r=S.recipes.find(x=>x.id===id);if(!r)return;V.rq={id,n:r.n,meals:[...(r.meals||['dinner'])],mins:r.mins||'',serv:r.serv||'',cost:r.cost==null?'':r.cost,ing:(r.ing||[]).map(i=>({...i})),steps:[...(r.steps||[])],note:r.note||'',touched:1};render();const c=document.getElementById('rqcard');if(c)c.scrollIntoView({block:'start'});else window.scrollTo(0,0)};
 function rcSteps(r){const st=r.steps||[];return st.length?`<details class="sm" style="margin-top:4px"><summary style="cursor:pointer">${st.length} step${st.length>1?'s':''}</summary><ol style="margin:4px 0 0 18px;padding:0">${st.map(s=>`<li>${E(s)}</li>`).join('')}</ol></details>`:''}
+
+/* ---------- Self privacy: each person's Self page is encrypted on their own device.
+   The family's shared storage only holds ciphertext. Sharing gives each chosen person
+   their own wrapped key (ECDH P-256 + AES-GCM). ---------- */
+const KSK='kinfold_selfkey',KSBK='kinfold_selfbase';
+let KS={mid:null,sec:null,aes:null,priv:null,pub:null,privEnc:null,cache:null,sig:'',need:0,err:'',shared:{},wait:[],busy:0};
+let KSBASE=(()=>{try{return JSON.parse(localStorage.getItem(KSBK))}catch(e){return null}})();
+const ksB=u=>{u=new Uint8Array(u);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const ksU=s=>{s=String(s||'').replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+const ksC=()=>window.crypto&&crypto.subtle;
+async function ksHk(raw,info){const k=await crypto.subtle.importKey('raw',raw,'HKDF',false,['deriveKey']);return crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:new TextEncoder().encode('kinfold'),info:new TextEncoder().encode(info)},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function ksEnc(o,key){const iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(o)));return{iv:ksB(iv),ct:ksB(ct)}}
+async function ksDec(b,key){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ksU(b.iv)},key,ksU(b.ct));return JSON.parse(new TextDecoder().decode(pt))}
+async function ksPair(a,b){const bits=await crypto.subtle.deriveBits({name:'ECDH',public:b},a,256);return ksHk(bits,'kinfold-self-share-v1')}
+const ksPubK=j=>crypto.subtle.importKey('jwk',j,{name:'ECDH',namedCurve:'P-256'},true,[]);
+function ksLoad(mid){let o=null;try{o=JSON.parse(localStorage.getItem(KSK))}catch(e){}return o&&o.mid===mid?o:null}
+function ksSaveKey(){try{localStorage.setItem(KSK,JSON.stringify({mid:KS.mid,k:KS.sec,priv:KS.privJ||null,pub:KS.pub||null}))}catch(e){}}
+async function ksKeys(mid,sec,privJ,pub){KS.mid=mid;KS.sec=sec;KS.aes=await ksHk(ksU(sec),'kinfold-self-own-v1');KS.privJ=privJ;KS.pub=pub;KS.priv=privJ?await crypto.subtle.importKey('jwk',privJ,{name:'ECDH',namedCurve:'P-256'},false,['deriveBits']):null;KS.privEnc=null}
+async function ksNewPair(){const p=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveBits']);KS.privJ=await crypto.subtle.exportKey('jwk',p.privateKey);KS.pub=await crypto.subtle.exportKey('jwk',p.publicKey);KS.priv=p.privateKey;KS.privEnc=null}
+const ksEmpty=s=>!s||!((s.habits||[]).length||Object.keys(s.days||{}).length||(s.wheel||[]).length||(s.values||[]).length||s.vision);
+function ksShare(){selfDef();const x=S.self.share;return x&&typeof x==='object'?{mode:['none','fam','some'].includes(x.mode)?x.mode:'none',to:Array.isArray(x.to)?x.to:[]}:{mode:'none',to:[]}}
+function ksAdopt(legacy){if(!legacy||legacy.v===2)return;if(ksEmpty(S.self))S.self=JSON.parse(JSON.stringify(legacy));}
+/* Called by sync with the latest remote selfBy before anything is merged or sent. */
+async function ksPrep(rsb){const me=kfMe();if(!me||!ksC())return;rsb=rsb||{};const mine=KS.force?null:rsb[me];KS.busy=1;
+ try{if(KS.mid!==me){const L=ksLoad(me);KS={...KS,mid:me,sec:null,aes:null,priv:null,pub:null,privEnc:null,cache:null,sig:'',need:0,err:''};if(L)await ksKeys(me,L.k,L.priv,L.pub)}
+  if(mine&&mine.v!==2)ksAdopt(mine);
+  if(!KS.aes){if(mine&&mine.v===2){KS.need=1;KS.cache=null;return}const r=crypto.getRandomValues(new Uint8Array(32));await ksKeys(me,ksB(r),null,null);await ksNewPair();ksSaveKey();KS.need=0}
+  if(mine&&mine.v===2){
+   if(!KS.priv||!KS.pub||kfCanon(KS.pub)!==kfCanon(mine.pub)){try{const pj=await ksDec(mine.privEnc,KS.aes);await ksKeys(me,KS.sec,pj,mine.pub);ksSaveKey()}catch(e){KS.need=1;KS.err='The personal key on this device doesn’t match the one your Self page was saved with.';KS.cache=null;return}}
+   KS.need=0;KS.err='';
+   if(mine.own&&(!KS.cache||kfCanon(KS.cache.own)!==kfCanon(mine.own))){try{const rem=await ksDec(mine.own,KS.aes);const base=KSBASE||{};const loc=JSON.parse(JSON.stringify(S.self||{}));
+     const m=kfEq(loc,base)?rem:kfEq(rem,base)?loc:kfMerge(base,loc,rem);if(!kfEq(m,S.self)){KFAPPLY=1;S.self=m;selfDef();try{save()}catch(e){}KFAPPLY=0;setTimeout(render,0)}KSBASE=JSON.parse(JSON.stringify(rem));try{localStorage.setItem(KSBK,JSON.stringify(KSBASE))}catch(e){}}catch(e){KS.err='Couldn’t open your saved Self page with this key.'}}}
+  else if(!KS.priv)await ksNewPair(),ksSaveKey();
+  /* shares from other people to me */
+  const sh={};for(const [mid,b] of Object.entries(rsb)){if(mid===me||!b||b.v!==2||!b.share||!b.share.keys||!b.share.keys[me]||!b.pub)continue;
+   try{const w=await ksPair(KS.priv,await ksPubK(b.pub)),ck=await ksDec(b.share.keys[me],w),key=await crypto.subtle.importKey('raw',ksU(ck.k),'AES-GCM',false,['decrypt']);sh[mid]={at:b.share.at||0,data:await ksDec(b.share.data,key)}}catch(e){}}
+  KS.shared=sh;
+  /* build what this device sends */
+  const sp=ksShare(),fam=(S.fam||[]).filter(m=>m.id!==me),want=sp.mode==='fam'?fam.map(m=>m.id):sp.mode==='some'?sp.to.filter(id=>fam.some(m=>m.id===id)):[];
+  const rec=want.filter(id=>rsb[id]&&rsb[id].v===2&&rsb[id].pub);KS.wait=want.filter(id=>!rec.includes(id)).map(id=>(fp(id)||{}).n||'someone');
+  const own=JSON.parse(JSON.stringify(S.self||{})),sig=kfCanon([own,sp,rec.map(id=>[id,rsb[id].pub])]);
+  if(sig!==KS.sig||!KS.cache){if(!KS.privEnc)KS.privEnc=await ksEnc(KS.privJ,KS.aes);
+   const out={v:2,pub:KS.pub,privEnc:KS.privEnc,own:await ksEnc(own,KS.aes),at:Date.now()};
+   if(rec.length){const raw=crypto.getRandomValues(new Uint8Array(32)),ck=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt']),pub={...own};delete pub.share;const keys={};
+    for(const id of rec){const w=await ksPair(KS.priv,await ksPubK(rsb[id].pub));keys[id]=await ksEnc({k:ksB(raw)},w)}out.share={to:rec,keys,data:await ksEnc(pub,ck),at:Date.now()}}
+   KS.cache=out;KS.sig=sig;KS.force=0;KSBASE=own;try{localStorage.setItem(KSBK,JSON.stringify(KSBASE))}catch(e){}}}
+ catch(e){KS.err='Self encryption failed: '+String(e&&e.message||e).slice(0,100)}finally{KS.busy=0}}
+function ksOutMine(cur){if(KS.cache&&KS.mid===kfMe())return KS.cache;if(cur&&cur.v===2)return cur;if(cur)ksAdopt(cur);return undefined}
+function ksScrub(sb,me){Object.keys(sb).forEach(k=>{if(k!==me&&sb[k]&&sb[k].v!==2)delete sb[k]})}
+function ksIn(sb){const me=kfMe();if(me&&sb&&sb[me]&&sb[me].v!==2)ksAdopt(sb[me])}
+/* --- UI --- */
+function ksSetMode(v){selfDef();chg(()=>{const s=ksShare();S.self.share={mode:v,to:s.to}})}
+function ksTo(id,on){selfDef();chg(()=>{const s=ksShare(),t=new Set(s.to);if(on)t.add(id);else t.delete(id);S.self.share={mode:'some',to:[...t]}})}
+async function ksCopy(){if(!KS.sec)return toast('Your personal key is made the first time Self syncs.');try{await navigator.clipboard.writeText(KS.sec);toast('Personal key copied. Keep it somewhere safe.')}catch(e){V.ksshow=1;render()}}
+async function ksEnter(){const v=String(g('kskey')||'').trim();if(v.length<20)return toast('Paste the whole personal key');const me=kfMe();try{await ksKeys(me,v,null,null);KS.need=0;KS.err='';KS.cache=null;KS.sig='';ksSaveKey();toast('Key saved. Syncing…');if(typeof kfSync==='function')kfSync(1)}catch(e){toast('That key couldn’t be used.')}}
+function ksFresh(){if(!confirm('Start a new Self page on this device? The Self page saved from your other devices will be replaced by this device’s copy.'))return;KS.sec=null;KS.aes=null;KS.need=0;KS.err='';KS.cache=null;KS.sig='';try{localStorage.removeItem(KSK)}catch(e){}KS.force=1;if(typeof kfSync==='function')kfSync(1)}
+function ksCard(){const sp=ksShare(),me=kfMe(),fam=(S.fam||[]).filter(m=>m.id!==me),on=typeof kfOk==='function'&&kfOk(),who=sp.mode==='fam'?'everyone in the family':sp.mode==='some'?(sp.to.map(id=>(fp(id)||{}).n).filter(Boolean).join(', ')||'no one yet'):'';
+ const head=sp.mode==='none'?'🔒 Private: only you can see your Self page':'👥 Shared with '+E(who);
+ return`<details class="card" style="display:block" ${V.ksopen?'open':''} ontoggle="V.ksopen=this.open"><summary style="cursor:pointer"><b>${head}</b></summary>
+ <div class="sm mu" style="margin-top:6px">${on?'Your check-ins, habits, life wheel, reviews and values are encrypted on this device before they sync. The family’s shared storage only keeps a locked copy, so the rest of the family can’t read them unless you share.':'Family sync is off, so your Self page stays on this device. These choices apply when sync is turned on.'}</div>
+ <div class="f" style="margin-top:6px" role="radiogroup" aria-label="Who can see your Self page">${[['none','No one'],['fam','Whole family'],['some','Choose people']].map(([k,n])=>`<label style="flex-direction:row;align-items:center;gap:6px"><input type="radio" name="ksm" ${sp.mode===k?'checked':''} onchange="ksSetMode('${k}')">${n}</label>`).join('')}</div>
+ ${sp.mode==='some'?`<div class="f">${fam.map(m=>`<label style="flex-direction:row;align-items:center;gap:4px"><input type="checkbox" ${sp.to.includes(m.id)?'checked':''} onchange="ksTo('${m.id}',this.checked)">${E(m.n)}</label>`).join('')||'<span class="sm mu">Add family members first.</span>'}</div>`:''}
+ ${sp.mode!=='none'?`<div class="sm">Shared people see a read-only copy of all your Self entries (not your sharing settings). They can’t change anything. Your planner goals are family items and are not affected.</div>`:''}
+ ${on&&KS.wait&&KS.wait.length?`<div class="sm wa">Waiting for ${E(KS.wait.join(', '))} to open Kinfold once on their phone, so their device can receive it.</div>`:''}
+ ${on?`<div class="sm" style="margin-top:8px"><b>Your personal key</b> <span class="mu">Needed to open your Self page on another of your devices. It isn’t the family code: don’t give it to others.</span></div><div class="ctl"><button class="btn" onclick="ksCopy()">Copy personal key</button></div>${V.ksshow&&KS.sec?`<input readonly value="${E(KS.sec)}" onfocus="this.select()" style="width:100%">`:''}`:''}
+ ${KS.err?`<div class="sm bad">${E(KS.err)}</div>`:''}</details>`}
+function ksNeedCard(){return`<div class="card" style="border-left:4px solid var(--wa)"><b>Unlock your Self page on this device</b><div class="sm">Your Self page is encrypted. Paste the personal key from a device where you already use Self (Self › Private › Copy personal key).</div>${KS.err?`<div class="sm bad">${E(KS.err)}</div>`:''}<div class="f"><input id="kskey" style="flex:1" placeholder="Personal key" autocomplete="off"><button class="btn pri" onclick="ksEnter()">Unlock</button></div><div class="ctl"><button class="ab" onclick="ksFresh()">Lost it? Start a new Self page here</button></div></div>`}
+function ksSharedCard(){const ids=Object.keys(KS.shared||{}).filter(id=>fp(id));if(!ids.length)return'';const cur=V.ssv&&KS.shared[V.ssv]?V.ssv:'';
+ return`<div class="card"><b>Shared with you</b><div class="ctl">${ids.map(id=>`<button class="ab ${cur===id?'pr':''}" onclick="V.ssv=V.ssv==='${id}'?'':'${id}';render()">${E(fp(id).n)}’s Self</button>`).join('')}</div>${cur?ksView(cur):''}</div>`}
+function ksView(id){const d=KS.shared[id].data||{},nm=E(fp(id).n),days=Object.keys(d.days||{}).filter(k=>k<=TODAY).sort().reverse().slice(0,7),H=(d.habits||[]).filter(h=>!h.archived),wk=[...Array(7)].map((_,i)=>dk(ad(pd(TODAY),i-6))),w=(d.wheel||[]).slice(-1)[0];
+ return`<div class="sm mu" style="margin:4px 0">Read-only copy, updated ${new Date(KS.shared[id].at||Date.now()).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}.</div>
+ ${H.length?`<div class="sm"><b>${nm}’s habits this week</b></div>${H.map(h=>`<div class="sm" style="display:flex;gap:6px;align-items:center"><span style="flex:1">${E(h.n)}</span><span aria-label="Last 7 days">${wk.map(k=>d.hlog&&d.hlog[k]&&d.hlog[k][h.id]?'●':'○').join('')}</span></div>`).join('')}`:''}
+ ${days.length?`<div class="sm" style="margin-top:6px"><b>Recent check-ins</b></div>${days.map(k=>{const x=d.days[k]||{};const gr=(x.gratitude||[]).filter(Boolean);return`<div class="sm" style="border-top:1px solid var(--bd);padding:4px 0"><b>${lbl(k)}</b> ${x.mood?SFM[x.mood-1]||'':''}${x.win?'<br>Win: '+E(x.win):''}${gr.length?'<br>Grateful for: '+E(gr.join(', ')):''}${x.lesson?'<br>Lesson: '+E(x.lesson):''}${x.note?'<br>'+E(x.note):''}</div>`}).join('')}`:''}
+ ${w?`<div class="sm" style="margin-top:6px"><b>Life wheel</b> (${lbl(w.date)}): ${SFA.map(a=>a.i+' '+(w.scores[a.id]??'—')).join(' · ')}</div>`:''}
+ ${d.vision?`<div class="sm" style="margin-top:6px"><b>Vision:</b> ${E(d.vision)}</div>`:''}${(d.values||[]).length?`<div class="sm"><b>Values:</b> ${E(d.values.map(v=>v.n||v).join(', '))}</div>`:''}
+ ${!H.length&&!days.length&&!w?'<div class="sm mu">Nothing in their Self page yet.</div>':''}`}
+{const v0=vSelf;vSelf=function(){const me=typeof kfMe==='function'&&kfMe(),on=typeof kfOk==='function'&&kfOk();if(on&&KS.need&&KS.mid===me)return`<div class="hd"><h2>Self</h2></div>${ksNeedCard()}${ksSharedCard()}`;const h=v0.apply(this,arguments),i=h.indexOf('</div>')+6;return h.slice(0,i)+ksCard()+ksSharedCard()+h.slice(i)}}
 </script></body></html>

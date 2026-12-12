@@ -2,7 +2,6 @@
   "name": "Kinfold: family life planner",
   "short_name": "Kinfold",
   "description": "Plan the family's year, week and day, the home, and each person's growth.",
-  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f4f7f9",

@@ -322,7 +322,55 @@ button.kk{font:inherit;text-align:left;cursor:pointer;width:100%;transition:tran
 .tclg .x{margin-left:auto;font-size:12.5px;text-decoration:underline}
 .hmdots{display:flex;gap:2px;flex-wrap:wrap;margin-top:2px}.hmdots i{min-width:8px;height:8px;border-radius:99px;background:var(--ty);font-size:8px;line-height:8px;color:#fff;font-style:normal;padding:0 1px;text-align:center}
 .hdash{padding:6px 10px}.hdl{display:flex;gap:10px;align-items:flex-start;padding:8px 6px;border-bottom:1px solid var(--bd);border-left:4px solid var(--ty);border-radius:0 8px 8px 0;margin:4px 0}.hdl:last-of-type{border-bottom:0}.hdl .hb{min-width:0;flex:1}
-</style></head><body><header class="kn"><div class="knw"><a class="klg" href="#" onclick="V.tab='dash';V.dp=0;V.dadd=0;kMenu(false);render();return false"><span class="klt"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="14" r="3"/></svg></span><h1 style="font:inherit;margin:0">Kinfold</h1></a><nav id="nav" aria-label="Sections"></nav><div class="kna"><button class="knp" onclick="kNew()" aria-label="New"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="knl">New</span></button><div class="kuw"><button class="kav" id="kav" onclick="kUser()" aria-haspopup="menu" aria-expanded="false" aria-label="Account and appearance"></button><div id="kud" class="kud" role="menu" hidden></div></div><button class="knm" id="knm" onclick="kMenu()" aria-label="Menu" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div></div><div id="kmp" class="kmp" hidden></div></header><div class="wrap">
+.ksb{gap:6px;padding:0 10px}.ksb span{display:none}@media(min-width:768px){.ksb span{display:inline}}
+.shd{max-width:520px}.shl{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mu);margin:4px 0 6px}
+.shw{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.shp{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--bd);background:var(--cs);color:inherit;border-radius:99px;padding:4px 12px 4px 4px;font:inherit;font-size:14px;cursor:pointer;min-height:36px}
+.shp i{width:26px;height:26px;border-radius:50%;color:#fff;font-style:normal;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.shp.on{border-color:var(--primary,var(--ac));box-shadow:0 0 0 2px color-mix(in oklab,var(--primary,var(--ac)) 30%,transparent)}
+.sho{display:grid;gap:6px}.shr{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--bd);border-radius:var(--r-lg,12px);padding:10px 12px;cursor:pointer}
+.shr.on{border-color:var(--primary,var(--ac));background:color-mix(in oklab,var(--primary,var(--ac)) 7%,var(--cs))}.shr.off{opacity:.6;cursor:default}
+.shr input{margin-top:3px}.shr span{display:grid;gap:2px}.shr small{color:var(--mu);font-size:13px}
+.shwarn{display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;padding:8px 10px;border-radius:10px;background:color-mix(in oklab,var(--wa) 14%,var(--cs));font-size:13px}.shwarn svg{flex:none;margin-top:1px}
+.shbt{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}.shbt .btn{display:inline-flex;align-items:center;gap:6px;min-height:42px}
+.shpv{white-space:pre-wrap;font:inherit;font-size:13px;background:var(--bg-subtle,transparent);border:1px solid var(--bd);border-radius:8px;padding:8px;margin:6px 0 0;overflow-wrap:anywhere}
+.shsw{display:flex;gap:12px;align-items:center;justify-content:space-between;border:1px solid var(--bd);border-radius:var(--r-lg,12px);padding:10px 12px;cursor:pointer}.shsw.off{opacity:.65;cursor:default}.shsw>span:first-child{display:grid;gap:2px}.shsw small{color:var(--mu);font-size:13px}
+.shins{margin:10px 0 0;padding:12px;border:1px solid var(--bd);border-radius:var(--r-lg,12px);background:color-mix(in oklab,var(--primary,var(--ac)) 6%,var(--cs));display:grid;gap:8px}.shins b{display:flex;align-items:center;gap:6px}
+.shst{margin:0;padding-left:20px;display:grid;gap:4px;font-size:14px}.shico{display:inline-flex;vertical-align:-2px;padding:1px 4px;border:1px solid var(--bd);border-radius:6px}
+.tlbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.tlppl{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin:0 0 6px;scrollbar-width:none}
+.tlp{display:flex;align-items:center;gap:8px;flex:none;border:1px solid var(--bd);background:var(--cs);color:inherit;border-radius:14px;padding:6px 12px 6px 6px;font:inherit;cursor:pointer;opacity:.55;text-align:left;box-shadow:var(--sh-sm)}
+.tlp.on{opacity:1;border-color:var(--bd-strong,var(--bd))}.tlp span{display:grid;line-height:1.2}.tlp b{font-size:14px}.tlp b small{font-weight:500;color:var(--mu)}.tlp>span>small{font-size:12px;color:var(--mu)}
+.tlav{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;color:#fff;font-style:normal;font-weight:700;flex:none;box-shadow:0 0 0 2px var(--cs)}
+.ty-ev,.ty-act,.ty-rt,.ty-task,.ty-trip,.ty-talk,.ty-home,.ty-idea,.ty-proj,.ty-bill,.ty-meal{--tyb:color-mix(in oklab,var(--ty) 12%,var(--cs))}
+[data-theme=dark] .tlc,[data-theme=dark] .tlb,[data-theme=dark] .tli{--tyb:color-mix(in oklab,var(--ty) 22%,var(--cs))}
+.tlg{display:grid;min-width:min-content;border:1px solid var(--bd);border-radius:var(--r-lg,12px);overflow:hidden;background:var(--cs)}
+.tlh{all:unset;cursor:pointer;display:grid;justify-items:center;padding:8px 4px;border-left:1px solid var(--bd);border-bottom:1px solid var(--bd);background:var(--bg-subtle,var(--cs));position:sticky;top:0}
+.tlh small{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu)}.tlh b{font-size:18px;line-height:1.2;width:32px;height:32px;display:grid;place-items:center;border-radius:50%}
+.tlh.td b{background:var(--primary,var(--ac));color:#fff}.tlc0{border-left:0;cursor:default}
+.tlr{display:flex;gap:8px;align-items:center;padding:10px;border-top:1px solid var(--bd);position:sticky;left:0;background:var(--cs);z-index:1}.tlr span{display:grid;min-width:0;line-height:1.2}.tlr small{color:var(--mu);font-size:12px}
+.tlcell{padding:6px;border-top:1px solid var(--bd);border-left:1px solid var(--bd);min-height:64px;display:grid;align-content:start;gap:4px}.tlcell.td{background:color-mix(in oklab,var(--primary,var(--ac)) 5%,var(--cs))}
+.tlfree{font-size:12px;color:var(--mu);opacity:.6;padding:2px}
+.tlc{display:grid;gap:1px;font-size:12.5px;line-height:1.25;border-left:3px solid var(--ty);background:var(--tyb);border-radius:0 8px 8px 0;padding:4px 7px}
+.tlc .tlt,.tli .tlt{font-size:11px;color:var(--mu);font-variant-numeric:tabular-nums}.tlc.dn,.tli.dn,.tlb.dn{opacity:.5}.tlc.dn .tln,.tli.dn .tln{text-decoration:line-through}
+.tlf{margin-right:3px}
+.tllw{display:none}@media(max-width:760px){.tlgw{display:none}.tllw{display:grid;gap:10px}}
+.tlday{background:var(--cs);border:1px solid var(--bd);border-radius:var(--r-lg,12px);box-shadow:var(--sh-sm);padding:6px 10px 8px}.tlday.td{border-color:var(--primary,var(--ac))}
+.tldh{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;padding:6px 0}.tldh>span:nth-child(2){flex:1;display:grid;font-weight:700}.tldh small{font-weight:400;color:var(--mu);font-size:12.5px}
+.tldn{display:grid;justify-items:center;width:44px;padding:4px 0;border-radius:10px;background:var(--bg-subtle,var(--cs));line-height:1.1}.tldn small{font-size:10px;text-transform:uppercase;color:var(--mu)}.tldn b{font-size:18px}
+.tlday.td .tldn{background:var(--primary,var(--ac));color:#fff}.tlday.td .tldn small{color:#fff}
+.tli{display:flex;align-items:center;gap:10px;padding:8px 10px;margin-top:6px;border-left:3px solid var(--ty);background:var(--tyb);border-radius:0 10px 10px 0}
+.tli .tlt{flex:none;width:58px}.tli .tln{flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere}.tlws{display:flex;flex:none}.tlws .tlav+.tlav{margin-left:-6px}
+.tld{display:grid;min-width:min-content;border:1px solid var(--bd);border-radius:var(--r-lg,12px);background:var(--cs);overflow:hidden}
+.tldp{display:grid;justify-items:center;align-content:start;gap:4px;padding:10px 6px;border-left:1px solid var(--bd);border-bottom:1px solid var(--bd);background:var(--bg-subtle,var(--cs));text-align:center}.tldp .tlc{justify-self:stretch;text-align:left}
+.tldc0{border-bottom:1px solid var(--bd);background:var(--bg-subtle,var(--cs))}
+.tldcol{position:relative;border-left:1px solid var(--bd)}
+.tlb{position:absolute;box-sizing:border-box;border-left:4px solid var(--ty);background:var(--tyb);border-radius:6px;padding:3px 6px;font-size:12px;line-height:1.25;overflow:hidden;box-shadow:0 0 0 1px color-mix(in oklab,var(--ty) 25%,transparent)}
+.tlb b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis}.tlb span{color:var(--mu);font-size:11px}
+.tlnow{position:absolute;left:0;right:0;height:2px;background:var(--bad,#dc2626);z-index:2}.tlnow::before{content:"";position:absolute;left:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--bad,#dc2626)}
+.tllg{display:flex;flex-wrap:wrap;gap:6px 12px;margin:12px 0;font-size:12.5px;color:var(--mu)}.tllg span{display:inline-flex;align-items:center;gap:5px}.tllg i{width:10px;height:10px;border-radius:3px;background:var(--ty)}
+.tltk{justify-self:stretch;text-align:left;font-size:12.5px}.tltk summary{cursor:pointer;color:var(--mu);padding:2px 0;text-align:center}.tltk .tlc{margin-top:4px}
+</style></head><body><header class="kn"><div class="knw"><a class="klg" href="#" onclick="V.tab='dash';V.dp=0;V.dadd=0;kMenu(false);render();return false"><span class="klt"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="14" r="3"/></svg></span><h1 style="font:inherit;margin:0">Kinfold</h1></a><nav id="nav" aria-label="Sections"></nav><div class="kna"><button class="knp" onclick="kNew()" aria-label="New"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="knl">New</span></button><button class="kav ksb" onclick="shareOpen()" aria-label="Share Kinfold"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg><span>Share</span></button><div class="kuw"><button class="kav" id="kav" onclick="kUser()" aria-haspopup="menu" aria-expanded="false" aria-label="Account and appearance"></button><div id="kud" class="kud" role="menu" hidden></div></div><button class="knm" id="knm" onclick="kMenu()" aria-label="Menu" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div></div><div id="kmp" class="kmp" hidden></div></header><div class="wrap">
 <div class="hd kph"><div class="mu sm" id="sub"></div><div class="mu sm" id="clk"></div></div>
 <main id="app"></main>
 <section class="card" id="cap"><div class="f" style="align-items:stretch"><textarea id="ct" rows="2" placeholder="Type or tap the mic: an event, task, goal or idea. Review sorts it out, or save it straight to Ideas." oninput="dsave()" onkeydown="if(event.key==='Enter'&&(event.metaKey||event.ctrlKey)){event.preventDefault();review()}" style="flex:1;min-width:200px"></textarea><div style="display:flex;flex-direction:column;gap:6px"><button class="btn" id="mb" onclick="mic()">🎤 Speak</button><button class="btn pri" onclick="review()">Review</button><button class="btn" onclick="qi()" title="Save the text straight to your Ideas inbox">💡 Idea</button></div></div><div id="cm" class="sm mu" aria-live="polite"></div><div id="drafts"></div></section></div><div id="toast"></div>
@@ -382,8 +430,8 @@ function kfNewCode(){const A='abcdefghjkmnpqrstuvwxyz23456789',b=crypto.getRando
 const kfNorm=c=>(c||'').toLowerCase().replace(/[^a-z0-9]/g,'').replace(/(.{4})(?=.)/g,'$1-');
 async function kfStart(){if(!confirm('Start family sync? This device’s records are copied to your family’s Cloudflare storage, and you get a private code to add other devices.'))return;
  KF={url:KFU,code:kfNewCode(),rev:0,at:0,err:'',st:'',selfBy:{}};KFBASE=null;kfStore();render();await kfSync(1);if(!KF.err)toast('Family sync is on. Add other devices with the code.')}
-async function kfJoin(){const c=kfNorm(g('kfjc'));if(c.replace(/-/g,'').length<24)return toast('That code looks too short. Check it and try again.');
- if(!confirm('Join this family? The family’s records replace what’s on this device. A backup of this device is kept first.'))return;
+async function kfJoin(code,quiet){const c=kfNorm(code||g('kfjc'));if(c.replace(/-/g,'').length<24)return toast('That code looks too short. Check it and try again.');
+ if(!quiet&&!confirm('Join this family? The family’s records replace what’s on this device. A backup of this device is kept first.'))return;
  try{localStorage.setItem('kinfold_prejoin',localStorage.getItem(K)||'')}catch(e){}
  KF={url:KFU,code:c,rev:0,at:0,err:'',st:'Joining…',selfBy:{}};KFBASE=null;render();
  try{const remote=await kfReq('GET');if(!remote.data){KF=null;kfStore();localStorage.removeItem(KFK);render();return toast('No family found for that code. Check it and try again.')}
@@ -397,7 +445,7 @@ function kfCard(){if(!PWA)return`<div class="card"><b>Family sync</b><div class=
  <div class="f"><label>Family code<input id="kfjc" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="xxxx-xxxx-xxxx-xxxx-xxxx-xxxx"></label><button class="btn" onclick="kfJoin()">Join family</button></div></div>`;
  return`<div class="card" id="kfsync"><b>Family sync is on</b><div class="sm ${KF.err?'wa':'mu'}" id="kfst" aria-live="polite">${E(kfLine())}</div>
  <div class="sm" style="margin-top:6px">Family code: <code style="user-select:all">${E(KF.code)}</code></div><div class="sm mu">Keep this code private. Anyone with it can see and change your family’s records. Theme, the selected person and each person’s Self page stay with their own device.</div>
- <div class="f"><button class="btn pri" onclick="kfSync(1)">Sync now</button><button class="btn" onclick="kfCopy()">Copy code</button><button class="btn" onclick="kfOff()">Turn off on this device</button></div></div>`}
+ <div class="f"><button class="btn pri" onclick="kfSync(1)">Sync now</button><button class="btn" onclick="shareOpen()">Invite by text or email</button><button class="btn" onclick="kfCopy()">Copy code</button><button class="btn" onclick="kfOff()">Turn off on this device</button></div></div>`}
 if(PWA){addEventListener('online',()=>kfSync());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')kfSync();else if(KFT){clearTimeout(KFT);kfSync()}});setInterval(()=>{if(document.visibilityState==='visible')kfSync()},60000);setTimeout(()=>kfSync(),300)}
 
 const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -493,7 +541,7 @@ function vYear(){const t=new Date(),rows=[];
  <div class="card"><table class="tbl">${rows.join('')}</table><div class="sm mu"><span class="pill ev" style="color:#fff">booked</span> <span class="pill pl" style="color:#fff">planned work</span></div>${yPeek()}</div>
  <h3>Goals vs. capacity</h3><div class="card">${gs.length?`<table class="tbl"><tr><th>Goal</th><th>Target</th><th>Status</th></tr>${gs.map(x=>{const s=gStat(x);return`<tr><td>${sfA(x.area)?sfA(x.area).i+' ':''}${x.done?'✅ ':''}${E(x.title)}<div class="sm mu">${hr(s.req)} remaining${s.dn?' · '+hr(s.dn)+' done':''}${x.wk?' · '+x.wk+'h/week':''}</div></td><td>${x.target?lbl(x.target):'open'}</td><td>${s.s}</td></tr>`}).join('')}</table>`:'<span class="mu">No goals yet. Add one under Inputs.</span>'}</div>`}
 function nv(){return V.tab==='year'?'':`<div><button class="btn" onclick="go(-1)" aria-label="Previous">‹</button> <button class="btn" onclick="V.date=TODAY;render()">Today</button> <button class="btn" onclick="go(1)" aria-label="Next">›</button></div>`}
-function go(n){const d=pd(V.date);V.date=dk(V.tab==='day'?ad(d,n):V.tab==='week'?ad(d,7*n):V.tab==='time'?ad(d,(V.tlr>=14?14:7)*n):new Date(d.getFullYear(),d.getMonth()+n,1));render()}
+function go(n){const d=pd(V.date);V.date=dk(V.tab==='day'?ad(d,n):V.tab==='week'?ad(d,7*n):V.tab==='time'?ad(d,(V.tlr===1?1:V.tlr>=14?14:7)*n):new Date(d.getFullYear(),d.getMonth()+n,1));render()}
 
 /* ---------- inputs ---------- */
 function vInRaw(){const c=S.cfg,sel=(id,o)=>`<select id="${id}">${o.map(([v,n])=>`<option value="${v}">${n}</option>`).join('')}</select>`,
@@ -809,7 +857,7 @@ function weekViews(days){const v=V.wv,sp=new Set();
  if(v==='agenda')return days.map(d=>{const l=agenda(d).filter(x=>!x.cx);return`<h3><button class="x" style="font-size:inherit;font-weight:700;${pkOn('w',d)?'color:var(--primary);text-decoration:underline':''}" onclick="pkSet('w','${d}')">${lbl(d)}</button></h3>${l.map(x=>agRow(x,d,sp)).join('')||'<div class="sm mu">Nothing scheduled.</div>'}`}).join('');return''}
 
 /* ---------- timeline per person ---------- */
-function pItems(pid,ds){const o=[],has=r=>whoIds(r).includes(pid),fm_=r=>isFam(r)?'👨‍👩‍👧 ':'';
+function pItemsRaw(pid,ds){const o=[],has=r=>whoIds(r).includes(pid),fm_=r=>isFam(r)?'👨‍👩‍👧 ':'';
  occRaw(ds).forEach(e=>{if(!has(e))return;o.push({a:e.allDay?-1:e.s,b:e.allDay?-1:e.e,t:fm_(e)+e.title,col:evcol(e.src),dn:evDone(e,ds)});if(e.trip&&!e.allDay&&!e.note){const p=tripPlan(e,ds);if(p)o.push({a:p.start,b:p.homeBy!=null?p.homeBy:e.e,t:'🚗 Getting to '+e.title,col:'var(--wa)'})}});
  P.blocks.filter(b=>b.ds===ds).forEach(b=>{if(b.it.real){const t=S.tasks.find(x=>x.id===b.id);if(t&&has(t))o.push({a:b.a,b:b.b,t:fm_(t)+t.title,col:'var(--ac)'})}else{const gl=S.goals.find(x=>x.id===b.it.gid);if(gl&&has(gl))o.push({a:b.a,b:b.b,t:fm_(gl)+'Goal: '+gl.title,col:'var(--ac)'})}});
  S.tasks.forEach(t=>{if(!has(t))return;if(t.done&&t.doneOn===ds)o.push({a:9000,b:9000,t:'✓ '+t.title,col:'var(--ac)',dn:1});else if(!t.done&&!t.cx&&t.due===ds&&!P.blocks.some(b=>b.id===t.id&&b.ds===ds))o.push({a:9000,b:9000,t:'Due: '+fm_(t)+t.title,col:'var(--bad)'})});
@@ -818,7 +866,7 @@ function pItems(pid,ds){const o=[],has=r=>whoIds(r).includes(pid),fm_=r=>isFam(r
  return o.sort((x,y)=>x.a-y.a)}
 function cItems(c,ds){const o=[];if(carDown(c,ds))o.push({a:-1,b:-1,t:'Out of service',col:'var(--bad)'});
  S.events.forEach(e=>{if(!e.trip||e.cx)return;occRaw(ds).filter(x=>x.id===e.id).forEach(x=>{const p=tripPlan(x,ds);if(!p)return;const r=tripCar(x,ds,p);if(r.use.includes(c))o.push({a:p.start,b:p.homeBy!=null?p.homeBy:x.e,t:'🚗 '+x.title+' · '+r.n+' people',col:'var(--wa)'})})});return o.sort((x,y)=>x.a-y.a)}
-function vTime(){const n=V.tlr||7,st=n===7?wk0(pd(V.date)):pd(V.date),days=[...Array(n)].map((_,i)=>dk(ad(st,i)));
+function vTimeOld(){const n=V.tlr||7,st=n===7?wk0(pd(V.date)):pd(V.date),days=[...Array(n)].map((_,i)=>dk(ad(st,i)));
  const lanesL=[...S.fam.map(m=>({n:m.n,sub:m.me?'you':m.kid?'child':'',f:d=>pItems(m.id,d)}))];
  const cell=l=>l.map(i=>`<div class="tc ${i.dn?'dn':''}" style="border-left-color:${i.col}"><span class="tmx">${i.a<0?'All day':i.a>=9000?'':fm(i.a)}</span>${E(i.t)}</div>`).join('');
  return`<div class="hd"><h2>Family timeline</h2>${nv()}</div>
@@ -2003,7 +2051,7 @@ function kSetTheme(t){S.theme=t==='dark'?'dark':'light';save();render()}
 const kThemeBtns=()=>{const d=S.theme==='dark';return`<div class="ktl" role="group" aria-label="Appearance"><button aria-pressed="${!d}" onclick="kSetTheme('light')">${IC('sun',15)} Light</button><button aria-pressed="${d}" onclick="kSetTheme('dark')">${IC('moon',15)} Dark</button></div>`};
 function kUser(on){const d=$('#kud'),b=$('#kav');if(!d)return;const o=on===undefined?d.hidden:on;d.hidden=!o;if(b)b.setAttribute('aria-expanded',String(!!o));if(o)kMenu(false)}
 function kUserMenu(){const m=me();if(!m)return'';return`<div class="kudh"><i style="background:${dCol(m.id)}">${E(dIni(m.n))}</i><div><b>${E(m.n)}</b><small>You · ${S.fam.length} in the family</small></div></div>
- <button class="kudi" role="menuitem" onclick="kUser(false);dOpen(me().id)">${IC('grid',16)} My page</button><button class="kudi" role="menuitem" onclick="kUser(false);V.tab='fam';V.dp=0;render()">${IC('users',16)} Family settings</button><button class="kudi" role="menuitem" onclick="kUser(false);V.tab='self';V.dp=0;render()">${IC('target',16)} Self: habits and check-in</button>
+ <button class="kudi" role="menuitem" onclick="kUser(false);dOpen(me().id)">${IC('grid',16)} My page</button><button class="kudi" role="menuitem" onclick="shareOpen()">${IC('share',16)} Share Kinfold</button>${PWA&&!shStand()?`<button class="kudi" role="menuitem" onclick="shInstallOpen()">${IC('plus',16)} Install as an app</button>`:''}<button class="kudi" role="menuitem" onclick="kUser(false);V.tab='fam';V.dp=0;render()">${IC('users',16)} Family settings</button><button class="kudi" role="menuitem" onclick="kUser(false);V.tab='self';V.dp=0;render()">${IC('target',16)} Self: habits and check-in</button>
  <div class="kudt"><span>Appearance</span>${kThemeBtns()}</div>${tcRow()}`}
 document.addEventListener('pointerdown',e=>{const w=document.querySelector('.kuw');if(w&&!w.contains(e.target))kUser(false)},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){kUser(false);kMenu(false)}});
@@ -2365,6 +2413,121 @@ function tcSet(on){S.tcol=on?1:0;save();render()}
 const tcRow=()=>`<div class="kudt"><span>Color by type</span><label class="hsw" title="${S.tcol?'On':'Off'}"><input type="checkbox" role="switch" ${S.tcol?'checked':''} aria-label="Color items by type" onchange="tcSet(this.checked)"><i></i></label></div>`;
 function tcLegend(){if(!S.tcol||!['year','month','week','day','dash'].includes(V.tab))return'';return`<div class="tclg" aria-label="Color key">${TYS.map(([k,n])=>`<span class="ty-${k}"><i></i>${n}</span>`).join('')}<button class="x" onclick="tcSet(0)">Turn off colors</button></div>`}
 function upDayCard(){return''}
+
+/* ---------- Share Kinfold: text, email or share sheet; family invite links ---------- */
+Object.assign(ICP,{share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/>',mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',sms:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/>',copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>'});
+const SHU='https://elijahsmith114.github.io/kinfold/';
+let SH={who:'',mode:'',ph:'',em:''};
+const shCanInvite=()=>PWA&&typeof kfOk==='function'&&kfOk();
+function shLink(){const m=me(),o=SH.who&&SH.who!=='x'?fp(SH.who):null;if(SH.mode!=='inv'||!shCanInvite())return SHU;
+ const q=new URLSearchParams({join:KF.code});if(o&&o.id)q.set('as',o.id);if(m)q.set('from',m.n);return SHU+'#'+q.toString()}
+function shMsg(){const o=SH.who&&SH.who!=='x'?fp(SH.who):null,hi=o&&o.n?'Hi '+o.n+'! ':'Hi! ',m=me(),from=m?m.n:'';
+ return SH.mode==='inv'&&shCanInvite()?`${hi}${from?from+' invited you to':'Join'} our family on Kinfold, our shared family planner. Open this link on your phone and it joins our family and syncs automatically:\n${shLink()}\n\nTo add it as an app on your phone:\n• iPhone: open the link in Safari, tap the Share button (square with an arrow), then Add to Home Screen.\n• Android: open it in Chrome and tap Install app (or ⋮ › Add to Home screen).`
+  :`${hi}Here’s Kinfold, the family planner I use:\n${shLink()}\n\nTo add it as an app on your phone:\n• iPhone: open the link in Safari, tap the Share button (square with an arrow), then Add to Home Screen.\n• Android: open it in Chrome and tap Install app (or ⋮ › Add to Home screen).`}
+function shSave(){const o=SH.who&&SH.who!=='x'?S.fam.find(x=>x.id===SH.who):null;if(!o)return;let ch=0;if(SH.ph&&o.ph!==SH.ph){o.ph=SH.ph;ch=1}if(SH.em&&o.em!==SH.em){o.em=SH.em;ch=1}if(ch)save()}
+const shNum=p=>String(p||'').replace(/[^\d+]/g,'');
+function shRead(){const p=$('#shph'),e=$('#shem');if(p)SH.ph=p.value.trim();if(e)SH.em=e.value.trim()}
+function shGo(how){shRead();const msg=shMsg();
+ if(how==='sms'){if(!shNum(SH.ph))return toast('Add a phone number first');shSave();shOpen(`sms:${shNum(SH.ph)}?&body=${encodeURIComponent(msg)}`)}
+ else if(how==='mail'){if(!/.+@.+\..+/.test(SH.em))return toast('Add an email address first');shSave();shOpen(`mailto:${encodeURIComponent(SH.em)}?subject=${encodeURIComponent(SH.mode==='inv'&&shCanInvite()?'Join our family on Kinfold':'Kinfold family planner')}&body=${encodeURIComponent(msg)}`)}
+ else if(how==='sheet'){shSave();navigator.share({title:'Kinfold',text:msg}).catch(()=>{})}
+ else{const t=msg;try{navigator.clipboard.writeText(t).then(()=>toast('Message and link copied'),()=>prompt('Copy this message',t))}catch(e){prompt('Copy this message',t)}}}
+function shOpen(u){const a=document.createElement('a');a.href=u;a.target=PWA?'_self':'_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
+function shPick(id){shRead();SH.who=id;const o=id&&id!=='x'?fp(id):null;SH.ph=o&&o.ph||'';SH.em=o&&o.em||'';shDraw()}
+function shMode(m){shRead();SH.mode=m;shDraw()}
+async function shInv(on){shRead();if(!on){SH.mode='app';return shDraw()}
+ if(!shCanInvite()){const keep={...SH};shClose();await kfStart();if(!shCanInvite())return;shareOpen(keep.who);SH.ph=keep.ph;SH.em=keep.em}
+ SH.mode='inv';shDraw()}
+function shareOpen(who){kMenu(false);kUser(false);const others=S.fam.filter(x=>!x.me);SH={who:who||(others[0]?others[0].id:'x'),mode:'app',ph:'',em:''};const o=fp(SH.who);if(o&&SH.who!=='x'){SH.ph=o.ph||'';SH.em=o.em||''}
+ let b=$('#shb');if(!b){b=document.createElement('div');b.id='shb';document.body.appendChild(b)}shDraw();setTimeout(()=>{const i=$('#shph');if(i&&!i.value)i.focus()},40)}
+function shClose(){const b=$('#shb');if(b)b.remove()}
+function shDraw(){const b=$('#shb');if(!b)return;const others=S.fam.filter(x=>!x.me),inv=SH.mode==='inv'&&shCanInvite(),o=SH.who&&SH.who!=='x'?fp(SH.who):null;
+ b.innerHTML=`<div class="kmb" onclick="if(event.target===this)shClose()"><div class="kmd shd" role="dialog" aria-modal="true" aria-label="Share Kinfold"><div class="kmh"><b>${IC('share',18)} Share Kinfold</b><button class="kmx" onclick="shClose()" aria-label="Close">${IC('x',18)}</button></div><div class="kmo">
+ <div class="shl">Send to</div><div class="shw">${others.map(m=>`<button class="shp ${SH.who===m.id?'on':''}" aria-pressed="${SH.who===m.id}" onclick="shPick('${m.id}')"><i style="background:${dCol(m.id)}">${E(dIni(m.n))}</i>${E(m.n)}</button>`).join('')}<button class="shp ${SH.who==='x'?'on':''}" aria-pressed="${SH.who==='x'}" onclick="shPick('x')"><i style="background:var(--mu)">+</i>Someone else</button></div>
+ <label class="shsw ${PWA?'':'off'}"><span><b>Include our family code</b><small>${inv?`When ${o?E(o.n):'they'} open${o?'s':''} the link, Kinfold joins your family and syncs your shared records automatically${o?' as '+E(o.n):''}.`:PWA?(shCanInvite()?'Off: they get their own empty Kinfold. Turn on to add them to your family’s records.':'Off: they get their own empty Kinfold. Turning this on starts family sync for you.'):'Family invites work in the Kinfold phone app at elijahsmith114.github.io/kinfold.'}</small></span><span class="hsw"><input type="checkbox" role="switch" ${inv?'checked':''} ${PWA?'':'disabled'} aria-label="Include our family code" onchange="shInv(this.checked)"><i></i></span></label>
+ <div class="f" style="margin-top:12px"><label style="flex:1;min-width:160px">Phone number<input id="shph" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" value="${E(SH.ph)}"></label><label style="flex:1;min-width:180px">Email<input id="shem" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" value="${E(SH.em)}"></label></div>
+ ${o?`<div class="sm mu">Saved to ${E(o.n)}’s details for next time.</div>`:''}
+ ${inv?`<div class="shwarn">${IC('info',16)}<span>The invite link includes your family code. Anyone who has it can see and change your family’s records, so send it only to people you trust.</span></div>`:''}
+ <div class="shbt"><button class="btn pri" onclick="shGo('sms')">${IC('sms',16)} Text message</button><button class="btn pri" onclick="shGo('mail')">${IC('mail',16)} Email</button>${navigator.share?`<button class="btn" onclick="shGo('sheet')">${IC('share',16)} More…</button>`:''}<button class="btn" onclick="shGo('copy')">${IC('copy',16)} Copy</button></div>
+ <details class="dd"><summary>Preview message</summary><pre class="shpv">${E(shMsg())}</pre></details>
+ </div></div></div>`}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#shb'))shClose()});
+/* Opening an invite link */
+let SHJ=null;
+function shJoinCheck(){if(!PWA||!location.hash||location.hash.indexOf('join=')<0)return;const q=new URLSearchParams(location.hash.slice(1)),c=q.get('join');if(!c)return;
+ SHJ={code:kfNorm(c),as:q.get('as')||'',from:q.get('from')||''};try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+ if(typeof kfOk==='function'&&kfOk()&&KF.code===SHJ.code){const j=SHJ;SHJ=null;if(!shStand())shKeep(j);return}
+ if(!(S.tasks.length+S.events.length+S.goals.length+(S.ideas||[]).length)&&!(typeof kfOk==='function'&&kfOk()))return shJoinGo();
+ const b=document.createElement('div');b.id='shj';document.body.appendChild(b);
+ b.innerHTML=`<div class="kmb"><div class="kmd shd" role="dialog" aria-modal="true" aria-label="Join family"><div class="kmh"><b>${IC('users',18)} Join the family</b><button class="kmx" onclick="shJoinClose()" aria-label="Close">${IC('x',18)}</button></div><div class="kmo">
+ <p style="margin:0 0 8px">${SHJ.from?E(SHJ.from)+' invited you':'You’ve been invited'} to share a family planner on Kinfold.</p>
+ <div class="sm mu">Joining copies the family’s calendar, tasks, home and meals to this device and keeps them in sync. ${(S.tasks.length+S.events.length)?'What’s on this device now is replaced; a backup is kept first.':''}</div>
+ <div class="shbt"><button class="btn pri" onclick="shJoinGo()">Join family</button><button class="btn" onclick="shJoinClose()">Not now</button></div></div></div></div>`}
+function shJoinClose(){const b=$('#shj');if(b)b.remove();SHJ=null}
+async function shJoinGo(){const j=SHJ;shJoinClose();if(!j)return;await kfJoin(j.code,1);if(!(typeof kfOk==='function'&&kfOk()))return;
+ if(j.as&&S.fam.some(m=>m.id===j.as)){S.fam.forEach(m=>{if(m.id===j.as)m.me=1;else delete m.me});save();render()}
+ const nm=j.as&&fp(j.as)?fp(j.as).n:'',st=shStand(),b=document.createElement('div');b.id='shj';document.body.appendChild(b);
+ b.innerHTML=`<div class="kmb"><div class="kmd shd" role="dialog" aria-modal="true" aria-label="Joined"><div class="kmh"><b>${IC('check',18)} ${nm?'Welcome, '+E(nm)+'!':'You’re in!'}</b><button class="kmx" onclick="shJoinClose()" aria-label="Close">${IC('x',18)}</button></div><div class="kmo">
+ <p style="margin:0 0 8px">This device now shares ${j.from?E(j.from)+'’s':'the'} family records and keeps them in sync.</p>
+ ${st?'':shInstallHtml()}
+ <div class="shbt"><button class="btn pri" onclick="shJoinClose()">Done</button></div></div></div></div>`;if(!st)shKeep(j)}
+window.addEventListener('hashchange',shJoinCheck);
+setTimeout(shJoinCheck,300);
+
+/* Installing as an app */
+let KIP=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();KIP=e;const b=$('#shib');if(b)b.hidden=false});
+window.addEventListener('appinstalled',()=>{KIP=null;toast('Kinfold is installed. Find it on your Home Screen.')});
+const shStand=()=>matchMedia('(display-mode: standalone)').matches||!!navigator.standalone;
+const shIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+/* In the browser, keep the invite in the address so the app added to the Home Screen opens with it and joins by itself */
+function shKeep(j){try{const q=new URLSearchParams({join:j.code});if(j.as)q.set('as',j.as);if(j.from)q.set('from',j.from);history.replaceState(null,'',location.pathname+'#'+q)}catch(e){}}
+async function shInstall(){if(!KIP)return;KIP.prompt();try{await KIP.userChoice}catch(e){}KIP=null;const b=$('#shib');if(b)b.hidden=true}
+function shInstallHtml(){if(shStand())return'';
+ const ios=shIOS(),safari=ios&&!/CriOS|FxiOS|EdgiOS|GSA|FBAN|Instagram/.test(navigator.userAgent);
+ return`<div class="shins"><b>${IC('plus',16)} Add Kinfold to your Home Screen</b>
+ ${KIP||!ios?`<div class="sm mu">Install it as an app so it opens full screen with its own icon.</div><button class="btn pri" id="shib" ${KIP?'':'hidden'} onclick="shInstall()">Install Kinfold app</button>${KIP?'':'<ol class="shst"><li>Tap the <b>⋮</b> menu in Chrome</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b></li></ol>'}`
+ :`${safari?'':'<div class="sm wa">Open this page in Safari first: tap the share or ⋯ button and choose Open in Safari.</div>'}<ol class="shst"><li>Tap the Share button <span class="shico">${IC('share',14)}</span> ${'at the bottom of Safari (top on iPad)'}</li><li>Scroll down and tap <b>Add to Home Screen</b></li><li>Tap <b>Add</b></li></ol>`}
+ <div class="sm mu">The app opens already signed in to your family and syncs automatically.</div></div>`}
+function shInstallOpen(){kUser(false);kMenu(false);let b=$('#shb');if(!b){b=document.createElement('div');b.id='shb';document.body.appendChild(b)}
+ b.innerHTML=`<div class="kmb" onclick="if(event.target===this)shClose()"><div class="kmd shd" role="dialog" aria-modal="true" aria-label="Install as an app"><div class="kmh"><b>Install Kinfold</b><button class="kmx" onclick="shClose()" aria-label="Close">${IC('x',18)}</button></div><div class="kmo">${shInstallHtml().replace('The app opens already signed in to your family and syncs automatically.',typeof kfOk==='function'&&kfOk()?'The installed app keeps its own storage. Open it once and it joins your family automatically.':'Your records stay on this device. Turn on family sync to share them between devices.')}</div></div></div>`;
+ if(typeof kfOk==='function'&&kfOk())shKeep({code:KF.code,as:kfMe()||'',from:''})}
+
+/* ---------- Family timeline, redesigned ---------- */
+function tlItems(pid,ds){const o=pItemsRaw(pid,ds).filter(i=>!/^💬/.test(i.t)).map(i=>({...i,ty:i.ty||(/^🚗/.test(i.t)?'trip':/^💬/.test(i.t)?'talk':/^💡/.test(i.t)?'idea':i.col==='var(--ac)'||i.col==='var(--bad)'?'task':'ev')}));
+ P.tp.filter(x=>x.ds===ds&&x.pid===pid&&!S.tcx[x.key]).forEach(x=>o.push({a:x.tm,b:x.tm+((x.kind==='talk'&&fp(pid).kid)?5:(CDUR[x.kind]||5)),t:x.t.replace(/[“”"]/g,''),how:x.how,ty:'talk',dn:!!S.tdone[x.key]}));
+ try{hhPlan(ds).forEach(x=>{if(x.kind!=='chore'||!x.c||x.c.who!==pid)return;o.push({a:x.s,b:x.e,t:x.c.n,ty:x.c.kind==='act'?'act':'rt',dn:!!S.hdone[x.key+':'+ds]})})}catch(e){}
+ try{hItems(ds).forEach(x=>{if(x.k==='up'&&x.who===pid)o.push({a:x.dn?9000:-1,b:-1,t:x.t,ty:'home',dn:x.dn})})}catch(e){}
+ return o.sort((x,y)=>x.a-y.a)}
+function pItems(pid,ds){return tlItems(pid,ds)}
+const tlTy=i=>i.ty||'ev';
+const tlAv=(m,s)=>`<i class="tlav" style="background:${dCol(m.id)};width:${s||28}px;height:${s||28}px;font-size:${Math.round((s||28)*.4)}px">${E(dIni(m.n))}</i>`;
+const tlTxt=t=>String(t).replace(/^(👨‍👩‍👧 |🚗 |💬 |💡 |✓ |Due: )+/u,'');
+function tlShown(){const h=V.tlh||[];return S.fam.filter(m=>!h.includes(m.id))}
+function tlTog(id){const h=V.tlh||[];V.tlh=h.includes(id)?h.filter(x=>x!==id):[...h,id];if(tlShown().length===0)V.tlh=[];render()}
+function tlRange(v){V.tlr=v;render()}
+function vTime(){let n=V.tlr||7;if(![1,7,14].includes(n))n=7;const st=n===1?pd(V.date):wk0(pd(V.date)),days=[...Array(n)].map((_,i)=>dk(ad(st,i))),M=tlShown();
+ const per=S.fam.map(m=>{let c=0,min=0;days.forEach(d=>tlItems(m.id,d).forEach(i=>{if(i.dn)return;c++;if(i.a>=0&&i.a<9000)min+=Math.max(0,i.b-i.a)}));return{m,c,min}});
+ const title=n===1?(days[0]===TODAY?'Today':pd(days[0]).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})):lbl(days[0])+' – '+lbl(days[n-1]);
+ return`<div class="hd"><div><h2 style="margin:0">Family timeline</h2><div class="mu sm">${E(title)}</div></div>${nv()}</div>
+ <div class="tlbar"><div class="seg" role="tablist" aria-label="Range">${[[1,'Day'],[7,'Week'],[14,'2 weeks']].map(([v,t])=>`<button role="tab" aria-selected="${n===v}" class="${n===v?'on':''}" onclick="tlRange(${v})">${t}</button>`).join('')}</div></div>
+ <div class="tlppl" role="group" aria-label="Show people">${per.map(({m,c,min})=>{const on=M.includes(m);return`<button class="tlp ${on?'on':''}" aria-pressed="${on}" onclick="tlTog('${m.id}')">${tlAv(m,32)}<span><b>${E(m.n)}${m.me?' <small>you</small>':''}</b><small>${c} item${c===1?'':'s'}${min?' · '+hr(min)+' booked':''}</small></span></button>`}).join('')}</div>
+ ${n===1?tlDay(days[0],M):`<div class="tlgw">${tlGrid(days,M)}</div><div class="tllw">${tlList(days,M)}</div>`}
+ <div class="tllg">${[['ev','Event'],['act','Activity'],['rt','Routine or chore'],['task','Task'],['trip','Travel'],['talk','Talk'],['home','Home'],['idea','Idea']].map(([k,t])=>`<span class="ty-${k}"><i></i>${t}</span>`).join('')}<span>👨‍👩‍👧 whole family</span></div>`}
+function tlChip(i,ds){const tm=i.a<0?'All day':i.a>=9000?(i.dn?'Done':'Due'):fm(i.a)+(i.b>i.a&&i.b<9000?'–'+fm(i.b):'');
+ return`<div class="tlc ty-${tlTy(i)} ${i.dn?'dn':''}"><span class="tlt">${tm}</span><span class="tln">${/^👨‍👩‍👧/u.test(i.t)?'<span class="tlf" title="Whole family">👨‍👩‍👧</span>':''}${E(tlTxt(i.t))}</span></div>`}
+function tlGrid(days,M){if(!M.length)return'';
+ return`<div class="calw"><div class="tlg" style="grid-template-columns:132px repeat(${days.length},minmax(${days.length>7?104:128}px,1fr))"><div class="tlh tlc0"></div>${days.map(d=>{const x=pd(d);return`<button class="tlh ${d===TODAY?'td':''}" onclick="V.tlr=1;V.date='${d}';render()" aria-label="Open ${lbl(d)}"><small>${DN[x.getDay()]}</small><b>${x.getDate()}</b></button>`}).join('')}
+ ${M.map(m=>`<div class="tlr">${tlAv(m,30)}<span><b>${E(m.n)}</b><small>${m.me?'you':m.kid?'child':''}</small></span></div>${days.map(d=>{const it=tlItems(m.id,d);return`<div class="tlcell ${d===TODAY?'td':''}">${it.map(i=>tlChip(i,d)).join('')||'<span class="tlfree">Free</span>'}</div>`}).join('')}`).join('')}</div></div>`}
+function tlList(days,M){return days.map(d=>{const map=new Map();M.forEach(m=>tlItems(m.id,d).forEach(i=>{const k=i.a+'|'+tlTxt(i.t);if(!map.has(k))map.set(k,{i,w:[]});map.get(k).w.push(m)}));const L=[...map.values()].sort((x,y)=>x.i.a-y.i.a),x=pd(d);
+ return`<section class="tlday ${d===TODAY?'td':''}"><button class="tldh" onclick="V.tlr=1;V.date='${d}';render()"><span class="tldn"><small>${DN[x.getDay()]}</small><b>${x.getDate()}</b></span><span>${d===TODAY?'Today':x.toLocaleDateString(undefined,{weekday:'long'})}<small>${L.length?L.length+' item'+(L.length===1?'':'s'):'Nothing planned'}</small></span>${IC('chev',16)}</button>
+ ${L.map(({i,w})=>`<div class="tli ty-${tlTy(i)} ${i.dn?'dn':''}"><span class="tlt">${i.a<0?'All day':i.a>=9000?(i.dn?'Done':'Due'):fm(i.a)}</span><span class="tln">${E(tlTxt(i.t))}</span><span class="tlws">${w.map(m=>tlAv(m,22)).join('')}</span></div>`).join('')}</section>`}).join('')}
+function tlDay(ds,M){if(!M.length)return'';const lists=M.map(m=>tlItems(m.id,ds)),timed=lists.map(l=>l.filter(i=>i.a>=0&&i.a<9000&&i.ty!=='talk')),other=lists.map(l=>l.filter(i=>!(i.a>=0&&i.a<9000))),talks=lists.map(l=>l.filter(i=>i.ty==='talk'));
+ let[a0,b0]=calRange(timed.flat());a0=Math.min(a0,420);b0=Math.max(b0,1260);const px=1.1,H=(b0-a0)*px,hs=[];for(let m=a0;m<b0;m+=60)hs.push(m);const nm=dNowM(),now=ds===TODAY&&nm>=a0&&nm<=b0;
+ return`<div class="calw"><div class="tld" style="grid-template-columns:44px repeat(${M.length},minmax(${M.length>3?96:110}px,1fr))">
+ <div class="tldc0"></div>${M.map((m,j)=>`<div class="tldp">${tlAv(m,30)}<b>${E(m.n)}</b>${other[j].map(i=>tlChip(i,ds)).join('')}${talks[j].length?`<details class="tltk"><summary>💬 ${talks[j].length} talk${talks[j].length===1?'':'s'}</summary>${talks[j].map(i=>tlChip(i,ds)).join('')}</details>`:''}</div>`).join('')}
+ <div class="hc" style="height:${H}px">${hs.map(m=>`<span style="top:${(m-a0)*px}px">${fm(m)}</span>`).join('')}</div>
+ ${timed.map(l=>`<div class="dc tldcol ${ds===TODAY?'td':''}" style="height:${H}px;background-size:100% ${60*px}px">${now?`<i class="tlnow" style="top:${(nm-a0)*px}px"></i>`:''}${lanes(l.map(x=>({...x,b:x.b>x.a?x.b:x.a+30}))).map(c=>`<div class="tlb ty-${tlTy(c)} ${c.dn?'dn':''}" style="top:${(c.a-a0)*px}px;height:${Math.max(24,(Math.min(c.b,b0)-c.a)*px)}px;left:calc(${c.l/c.n*100}% + 2px);width:calc(${100/c.n}% - 4px)" title="${E(tlTxt(c.t))} ${fm(c.a)}–${fm(c.b)}"><b>${E(tlTxt(c.t))}</b><span>${fm(c.a)}–${fm(c.b)}</span></div>`).join('')}</div>`).join('')}
+ </div></div>${timed.flat().length?'':'<div class="card mu" style="margin-top:10px">Nothing with a time on it today. Pick another day with the arrows.</div>'}`}
 
 function render(){HHC={};document.body.classList.toggle('tcol',!!S.tcol);P=plan();P.tp=tps();document.body.style.setProperty('--w',WARM[V.tab]);document.body.dataset.h=V.tab;
  $('#nav').innerHTML=TABS.map(([k,n])=>`<button class="${V.tab===k?'on':''}" ${V.tab===k?'aria-current="page"':''} onclick="V.tab='${k}';V.dp=0;V.dadd=0;kMenu(false);render()">${n}</button>`).join('');$('#kmp').innerHTML='<div class="kmtabs">'+$('#nav').innerHTML+'</div>'+kTheme()+tcRow();document.documentElement.dataset.theme=S.theme==='dark'?'dark':'light';document.documentElement.style.colorScheme=S.theme==='dark'?'dark':'light';{const m=me();$('#kav').innerHTML=m?`<i style="background:${dCol(m.id)}">${E(dIni(m.n))}</i><span>${E(m.n)}</span>${IC('down',14)}`:''};$('#kud').innerHTML=kUserMenu();$('#cap').hidden=V.tab==='dash'

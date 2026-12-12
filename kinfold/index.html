@@ -202,8 +202,74 @@ let S={events:[],goals:[],tasks:[],ideas:[],cfg:{s:8,e:18,buf:20,days:[1,2,3,4,5
 try{const r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 S.cfg=Object.assign({tk:1200,kd:1050,br:450,ab:10,gt:10,pk:10,wr:10},S.cfg);S.cfg.tf=Object.assign({am:1.4,pm:1.5,we:1.15},S.cfg.tf||{});S.places=S.places&&S.places.length?S.places:[{id:'home',n:'Home',a:''}];S.legs=S.legs||{};S.tdone=S.tdone||{};S.log=S.log||[];S.tmove=S.tmove||{};S.tcx=S.tcx||{};
 let SYDIRTY=0,SYQ=0;let SV={ok:null,at:0};try{localStorage.setItem('horizon_probe','1');localStorage.removeItem('horizon_probe');SV.ok=1}catch(e){SV.ok=0}
-const save=()=>{if(!SYQ)SYDIRTY=1;try{localStorage.setItem(K,JSON.stringify(S));SV.ok=1;SV.at=Date.now()}catch(e){SV.ok=0}};
+const save=()=>{if(!SYQ)SYDIRTY=1;try{localStorage.setItem(K,JSON.stringify(S));SV.ok=1;SV.at=Date.now()}catch(e){SV.ok=0}try{kfSoon()}catch(e){}};
 const $=s=>document.querySelector(s),g=id=>document.getElementById(id).value,uid=()=>Math.random().toString(36).slice(2,9);
+/* ---------- family sync through the Kinfold Cloudflare Worker ---------- */
+const KFU='https://kinfold-sync.elijah-h-smith114.workers.dev',KFK='kinfold_sync',KFB='kinfold_sync_base';
+const KFLOCAL=['theme','focus','sy','self'];
+let KF=(()=>{try{return JSON.parse(localStorage.getItem(KFK))||null}catch(e){return null}})(),KFBASE=(()=>{try{return JSON.parse(localStorage.getItem(KFB))}catch(e){return null}})();
+let KFT=null,KFBUSY=0,KFAGAIN=0,KFAPPLY=0;
+const kfOk=()=>PWA&&KF&&KF.code;
+const kfStore=()=>{try{localStorage.setItem(KFK,JSON.stringify(KF));localStorage.setItem(KFB,JSON.stringify(KFBASE))}catch(e){}};
+const kfCanon=v=>Array.isArray(v)?'['+v.map(kfCanon).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>JSON.stringify(k)+':'+kfCanon(v[k])).join(',')+'}':JSON.stringify(v===undefined?null:v);
+const kfEq=(a,b)=>a===b||kfCanon(a)===kfCanon(b);
+const kfMe=()=>{const m=(S.fam||[]).find(x=>x.me);return m?m.id:null};
+// What gets shared: everything except device settings; each person's Self page is filed under their own name.
+function kfOut(){const d={};Object.keys(S).forEach(k=>{if(!KFLOCAL.includes(k))d[k]=JSON.parse(JSON.stringify(S[k]))});
+ if(Array.isArray(d.fam))d.fam.forEach(m=>delete m.me);
+ const me=kfMe(),prev=KFBASE&&KFBASE.selfBy||{};d.selfBy=Object.assign({},KF&&KF.selfBy||prev);if(me&&S.self)d.selfBy[me]=JSON.parse(JSON.stringify(S.self));return d}
+function kfIn(d){const me=kfMe();KFAPPLY=1;
+ Object.keys(S).forEach(k=>{if(!KFLOCAL.includes(k)&&!(k in d))delete S[k]});
+ Object.keys(d).forEach(k=>{if(k!=='selfBy'&&!KFLOCAL.includes(k))S[k]=JSON.parse(JSON.stringify(d[k]))});
+ if(Array.isArray(S.fam))S.fam.forEach(m=>{if(m.id===me)m.me=1;else delete m.me});
+ if(me&&d.selfBy&&d.selfBy[me])S.self=JSON.parse(JSON.stringify(d.selfBy[me]));
+ KF.selfBy=d.selfBy||{};try{save()}catch(e){}KFAPPLY=0}
+// Three-way merge: keep both devices' changes; lists of items with ids merge item by item.
+const kfIds=a=>Array.isArray(a)&&a.every(x=>x&&typeof x==='object'&&!Array.isArray(x)&&x.id!=null);
+const kfObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
+function kfMerge(b,l,r){
+ if(kfEq(l,r))return l;if(kfEq(l,b))return r;if(kfEq(r,b))return l;
+ if(l===undefined)return r;if(r===undefined)return l;
+ if(kfObj(l)&&kfObj(r)){const bb=kfObj(b)?b:{},o={};new Set([...Object.keys(r),...Object.keys(l)]).forEach(k=>{const v=kfMerge(bb[k],l[k],r[k]);if(v!==undefined)o[k]=v});return o}
+ if(kfIds(l)&&kfIds(r)){const bm=new Map((kfIds(b)?b:[]).map(x=>[String(x.id),x])),lm=new Map(l.map(x=>[String(x.id),x])),rm=new Map(r.map(x=>[String(x.id),x])),out=[];
+  [...r.map(x=>String(x.id)),...l.map(x=>String(x.id)).filter(id=>!rm.has(id))].forEach(id=>{const v=kfMerge(bm.get(id),lm.get(id),rm.get(id));if(v!==undefined)out.push(v)});return out}
+ return l}
+async function kfReq(m,body){const r=await fetch(KF.url+'/v1/data',{method:m,headers:{Authorization:'Bearer '+KF.code,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,cache:'no-store'});
+ let j={};try{j=await r.json()}catch(e){}if(r.status===409)return{conflict:1,...j};if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j}
+function kfTake(remote){const mine=kfOut(),merged=KFBASE?kfMerge(KFBASE,mine,remote.data):remote.data;
+ KF.rev=remote.rev;KFBASE=remote.data;if(!kfEq(merged,mine))kfIn(merged);kfStore();return!kfEq(merged,remote.data)}
+async function kfSync(force){if(!kfOk())return;if(KFBUSY){KFAGAIN=1;return}KFBUSY=1;KF.st='Syncing…';kfShow();
+ try{for(let i=0;i<4;i++){const remote=await kfReq('GET');let dirty;
+   if(remote.rev!==KF.rev||!KFBASE)dirty=remote.data?kfTake(remote):true;else dirty=!kfEq(kfOut(),KFBASE);
+   if(!dirty&&!force)break;force=0;const data=kfOut(),put=await kfReq('PUT',{rev:KF.rev||0,data});
+   if(put.conflict){kfTake(put);continue}KF.rev=put.rev;KFBASE=data;kfStore();break}
+  KF.at=Date.now();KF.err='';KF.st=''}catch(e){KF.err=navigator.onLine===false?'Offline. Changes are saved on this device and will sync when you’re back online.':'Couldn’t reach family sync ('+(e.message||e)+'). Changes are safe on this device; it will try again.';KF.st=''}
+ kfStore();KFBUSY=0;if(V.tab==='in'||V.tab==='dash')render();else kfShow();if(KFAGAIN){KFAGAIN=0;kfSoon()}}
+function kfSoon(){if(!kfOk()||KFAPPLY)return;clearTimeout(KFT);KFT=setTimeout(()=>kfSync(),2500)}
+function kfShow(){const e=document.getElementById('kfst');if(e)e.textContent=kfLine()}
+function kfLine(){if(!KF)return'';if(KF.st)return KF.st;if(KF.err)return KF.err;if(!KF.at)return'Not synced yet.';const m=Math.round((Date.now()-KF.at)/60000);return'Synced '+(m<1?'just now':m<60?m+' min ago':new Date(KF.at).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+'.'}
+function kfNewCode(){const A='abcdefghjkmnpqrstuvwxyz23456789',b=crypto.getRandomValues(new Uint8Array(24));let s='';b.forEach((x,i)=>{s+=A[x%A.length];if(i%4===3&&i<23)s+='-'});return s}
+const kfNorm=c=>(c||'').toLowerCase().replace(/[^a-z0-9]/g,'').replace(/(.{4})(?=.)/g,'$1-');
+async function kfStart(){if(!confirm('Start family sync? This device’s records are copied to your family’s Cloudflare storage, and you get a private code to add other devices.'))return;
+ KF={url:KFU,code:kfNewCode(),rev:0,at:0,err:'',st:'',selfBy:{}};KFBASE=null;kfStore();render();await kfSync(1);if(!KF.err)toast('Family sync is on. Add other devices with the code.')}
+async function kfJoin(){const c=kfNorm(g('kfjc'));if(c.replace(/-/g,'').length<24)return toast('That code looks too short. Check it and try again.');
+ if(!confirm('Join this family? The family’s records replace what’s on this device. A backup of this device is kept first.'))return;
+ try{localStorage.setItem('kinfold_prejoin',localStorage.getItem(K)||'')}catch(e){}
+ KF={url:KFU,code:c,rev:0,at:0,err:'',st:'Joining…',selfBy:{}};KFBASE=null;render();
+ try{const remote=await kfReq('GET');if(!remote.data){KF=null;kfStore();localStorage.removeItem(KFK);render();return toast('No family found for that code. Check it and try again.')}
+  KF.rev=remote.rev;KFBASE=remote.data;kfIn(remote.data);KF.at=Date.now();KF.st='';kfStore();render();toast('Joined. This device now shares the family’s records.')}
+ catch(e){KF=null;try{localStorage.removeItem(KFK)}catch(x){}render();toast('Couldn’t reach family sync. Check your connection and try again.')}}
+function kfOff(){if(!confirm('Turn off family sync on this device? Your records stay here; they just stop syncing.'))return;KF=null;KFBASE=null;try{localStorage.removeItem(KFK);localStorage.removeItem(KFB)}catch(e){}render()}
+function kfCopy(){const t=KF.code;try{navigator.clipboard.writeText(t).then(()=>toast('Family code copied'),()=>prompt('Copy this family code',t))}catch(e){prompt('Copy this family code',t)}}
+function kfCard(){if(!PWA)return`<div class="card"><b>Family sync</b><div class="sm mu">Family sync runs in the Kinfold phone app (elijahsmith114.github.io/kinfold). To move records from here, use Backup below.</div></div>`;
+ if(!kfOk())return`<div class="card" id="kfsync"><b>Family sync</b><div class="sm mu">Keep your records safe online in your Cloudflare storage and shared across the family’s phones and computers. Start it on one device, then join on the others with the family code.</div>
+ <div class="f"><button class="btn pri" onclick="kfStart()">Start family sync</button></div>
+ <div class="f"><label>Family code<input id="kfjc" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="xxxx-xxxx-xxxx-xxxx-xxxx-xxxx"></label><button class="btn" onclick="kfJoin()">Join family</button></div></div>`;
+ return`<div class="card" id="kfsync"><b>Family sync is on</b><div class="sm ${KF.err?'wa':'mu'}" id="kfst" aria-live="polite">${E(kfLine())}</div>
+ <div class="sm" style="margin-top:6px">Family code: <code style="user-select:all">${E(KF.code)}</code></div><div class="sm mu">Keep this code private. Anyone with it can see and change your family’s records. Theme, the selected person and each person’s Self page stay with their own device.</div>
+ <div class="f"><button class="btn pri" onclick="kfSync(1)">Sync now</button><button class="btn" onclick="kfCopy()">Copy code</button><button class="btn" onclick="kfOff()">Turn off on this device</button></div></div>`}
+if(PWA){addEventListener('online',()=>kfSync());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')kfSync();else if(KFT){clearTimeout(KFT);kfSync()}});setInterval(()=>{if(document.visibilityState==='visible')kfSync()},60000);setTimeout(()=>kfSync(),300)}
+
 const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const dk=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
@@ -317,6 +383,7 @@ ${reminderCard()}${googleCard()}
  ${S.tasks.map(x=>`<div class="sm ${x.done?'mu':''}">${x.done?'✓ ':x.cx?'✕ ':''}${E(x.title)} <span class="mu">${x.est}m ${x.due?'due '+lbl(x.due):''}</span> <button class="x" onclick="del('tasks','${x.id}')" aria-label="Delete">×</button></div>`).join('')}</div>
  <div class="card"><b>Ideas</b>${S.ideas.map(x=>`<div class="sm">${E(x.t)} <button class="btn" onclick="idea2t('${x.id}')">Make task</button> <button class="x" onclick="del('ideas','${x.id}')" aria-label="Delete">×</button></div>`).join('')||'<div class="sm mu">Capture ideas from the Day view; promote the good ones to tasks.</div>'}</div>
  <div class="card"><b>Events</b>${[...S.events].sort((a,b)=>a.date<b.date?-1:1).slice(0,60).map(x=>`<div class="sm"><span class="pill">${x.src}</span> ${E(x.title)} <span class="mu">${lbl(x.date)} ${x.allDay?'':fm(x.s)}${x.rep?' · '+x.rep:''}${x.loc?' · '+E(x.loc):''}${x.trip?' · trip planned':''}</span> <button class="x" onclick="del('events','${x.id}')" aria-label="Delete">×</button></div>`).join('')||'<div class="sm mu">No events yet.</div>'}</div>
+ ${kfCard()}
  <div class="card"><b>Backup and moving devices</b><div class="sm mu">Copy your backup and paste it into Kinfold on another device (for example from Claude to the phone app), or keep it somewhere safe. Paste it back, or choose a backup file, then tap Restore. Restoring replaces what’s on this device.</div><div class="f"><button class="btn" onclick="bk()">Show backup</button><button class="btn" onclick="bkCopy()">Copy backup</button>${PWA?'<button class="btn" onclick="bkFile()">Download backup file</button>':''}<label>Backup file<input type="file" accept=".json,.txt,application/json,text/plain" onchange="bkLoad(this)"></label><button class="btn" id="bkr" style="display:none" onclick="rs()">Restore from text</button></div><textarea id="bkt" rows="4" style="width:100%;display:none"></textarea></div>
  <div class="card"><b>Capture history</b>${S.log.map(x=>`<div class="sm">${new Date(x.at).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})} · ${x.ok?'✓ '+x.n+' saved':'<span class="bad">not confirmed</span>'} <span class="mu">${E((x.raw||'').slice(0,90))}</span></div>`).join('')||'<div class="sm mu">Nothing captured yet.</div>'}</div>`}
 function travCards(){const c=S.cfg,n=(id,v,w)=>`<input id="${id}" type="number" min="0" step="any" value="${v}" style="width:${w||64}px">`;

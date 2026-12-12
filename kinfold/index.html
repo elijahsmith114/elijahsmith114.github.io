@@ -404,6 +404,20 @@ button.kk{font:inherit;text-align:left;cursor:pointer;width:100%;transition:tran
 .ldsec{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mu);margin:14px 0 6px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .ldsch{display:grid;grid-template-columns:1fr auto;gap:3px 12px;font-size:13.5px}.ldsch b{text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:520px){.ldpref{grid-template-columns:minmax(0,1fr) 96px 96px;gap:6px 6px}.ldpref select{max-width:96px;font-size:13px;padding-left:6px;padding-right:2px}}
+/* phone-safe modals and fields */
+.kmb{padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+.kmd{max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-width:0}
+.kmo{flex:1 1 auto;min-height:0;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.rmd{max-height:calc(100dvh - 24px)}
+.f>label,.f>div{min-width:0;max-width:100%}
+.f label>input:not([type=checkbox]):not([type=radio]),.f label>select,.f label>textarea{box-sizing:border-box;min-width:0;max-width:100%}
+.kmo .f label>input:not([type=checkbox]):not([type=radio]),.kmo .f label>select,.kmo .f label>textarea{width:100%!important}
+input[type=date],input[type=time],input[type=datetime-local],input[type=month]{-webkit-appearance:none;appearance:none;display:block;min-width:0;box-sizing:border-box;line-height:1.25;text-align:left}
+input::-webkit-date-and-time-value{text-align:left;min-height:1.25em}
+input::-webkit-datetime-edit{padding:0}
+@media(max-width:520px){.kmo{padding:14px 16px}.kmh,.kmft{padding-left:16px;padding-right:16px}.kmo .f{gap:10px}.kmo .f label{flex:1 1 130px}input,select,textarea{font-size:16px}}
+@media(max-width:380px){.knw{gap:8px;padding:0 10px}.kna{gap:6px}.knp{min-width:40px;padding:0 10px}.knm{width:40px}.knw>:first-child{min-width:0}.knw b,.knw h1{font-size:18px}}
+@media(max-width:350px){.klg h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 </style></head><body><header class="kn"><div class="knw"><a class="klg" href="#" onclick="V.tab='dash';V.dp=0;V.dadd=0;kMenu(false);render();return false"><span class="klt"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="14" r="3"/></svg></span><h1 style="font:inherit;margin:0">Kinfold</h1></a><nav id="nav" aria-label="Sections"></nav><div class="kna"><button class="knp" onclick="kNew()" aria-label="New"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="knl">New</span></button><button class="kav ksb" onclick="shareOpen()" aria-label="Share Kinfold"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg><span>Share</span></button><div class="kuw"><button class="kav" id="kav" onclick="kUser()" aria-haspopup="menu" aria-expanded="false" aria-label="Account and appearance"></button><div id="kud" class="kud" role="menu" hidden></div></div><button class="knm" id="knm" onclick="kMenu()" aria-label="Menu" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div></div><div id="kmp" class="kmp" hidden></div></header><div class="wrap">
 <div class="hd kph"><div class="mu sm" id="sub"></div><div class="mu sm" id="clk"></div></div>
 <main id="app"></main>

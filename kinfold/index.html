@@ -192,6 +192,57 @@ tr.kyr{cursor:pointer}tr.kyr:hover td{background:var(--bg-subtle)}tr.kyr.on td{b
 .kmc,.kdh,.ktb,.card,.kk{border-color:var(--bd)}.kmc{border-width:1px;box-shadow:var(--sh-sm)}
 :root[data-theme=dark] .card,:root[data-theme=dark] .kmc,:root[data-theme=dark] .kdh,:root[data-theme=dark] .ktb{box-shadow:0 1px 3px rgb(0 0 0/.5)}
 #cap{margin-top:18px}@media(max-width:600px){#cap .f>div{flex-direction:row!important;width:100%}#cap .f>div .btn{flex:1;padding-left:6px;padding-right:6px}}
+.kih{margin:4px 0 16px}.kih h2{margin:0}.kih p{margin:4px 0 0;font-size:14px}
+button.kk{font:inherit;text-align:left;cursor:pointer;width:100%;transition:transform .12s,box-shadow .12s}button.kk:hover{transform:translateY(-1px);box-shadow:var(--sh-sm)}button.kk:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.kin{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px;align-items:start}
+.kinv{position:sticky;top:84px;display:flex;flex-direction:column;gap:2px;background:var(--cs);border:1px solid var(--bd);border-radius:var(--r-lg);padding:6px;box-shadow:var(--sh-sm)}
+.kinv button{all:unset;cursor:pointer;display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;font-size:14px;font-weight:500;color:var(--tx)}
+.kinv button svg{color:var(--mu);flex:none}.kinv button:hover{background:var(--bg-subtle)}
+.kinv button[aria-current=page]{background:color-mix(in oklab,var(--primary) 13%,var(--cs));color:var(--primary);font-weight:600}.kinv button[aria-current=page] svg{color:var(--primary)}
+.kinv button:focus-visible{outline:2px solid var(--primary)}
+.kib{min-width:0}
+.kio{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.kio>button{all:unset;cursor:pointer;display:flex;gap:12px;align-items:center;background:var(--cs);border:1px solid var(--bd);border-radius:var(--r-lg);padding:16px;box-shadow:var(--sh-sm);transition:border-color .12s,transform .12s}
+.kio>button:hover{border-color:var(--primary);transform:translateY(-1px)}.kio>button:focus-visible{outline:2px solid var(--primary)}
+.kio .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:color-mix(in oklab,var(--primary) 13%,var(--cs));color:var(--primary);flex:none}
+.kio b{display:block;font-size:15px;color:var(--tx)}.kio .d{display:block;font-size:13px;color:var(--mu);margin-top:2px}.kio .st{display:inline-block;font-size:12px;font-weight:600;color:var(--primary);margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.kio>button>svg:last-child{color:var(--mu);flex:none}
+.kinb{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border-radius:var(--r-lg);padding:16px;margin-bottom:14px;background:color-mix(in oklab,var(--primary) 10%,var(--cs));border:1px solid color-mix(in oklab,var(--primary) 35%,var(--cs))}
+.kinb>div:first-child{color:var(--primary)}
+.kish{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}.kish h3{margin:0;font-size:20px}.kish p{margin:2px 0 0;color:var(--mu);font-size:14px}
+.kish .btn{display:inline-flex;gap:4px;align-items:center;flex:none}
+.kib .card{padding:18px 20px}.kib .card>b:first-child{display:block;font-size:16px;margin-bottom:4px}.kib .card .f{gap:12px;margin-top:10px}
+.khs{display:flex;overflow-x:auto;gap:4px;background:var(--cs);border:1px solid var(--bd);border-radius:var(--r-lg);padding:4px;margin-bottom:16px;scrollbar-width:none;box-shadow:var(--sh-sm)}.khs::-webkit-scrollbar{display:none}
+.khs button{all:unset;cursor:pointer;padding:9px 14px;border-radius:10px;font-size:14px;font-weight:500;color:var(--mu);white-space:nowrap}
+.khs button:hover{color:var(--tx);background:var(--bg-subtle)}.khs button[aria-selected=true]{background:var(--primary);color:#fff}.khs button:focus-visible{outline:2px solid var(--primary)}
+:root[data-theme=dark] .khs button[aria-selected=true],:root[data-theme=dark] .kmds button.on{color:#0b1419}
+.kmhd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.kmhd b{font-size:16px}.kmhd>div:first-child{flex:1 1 280px}
+.kmn{display:flex;gap:6px}.kmn .btn{min-width:44px}
+.kmds{display:none}
+.kmw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.hmd{background:var(--cs);border:1px solid var(--bd);border-radius:var(--r-lg);padding:8px;display:flex;flex-direction:column;gap:6px;box-shadow:var(--sh-sm);min-width:0}
+.hmd.td{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+.kmdh{font-weight:700;font-size:13px;padding:2px 2px 0}.kmdh span{color:var(--mu);font-weight:500}
+.kml{border-radius:10px;background:color-mix(in oklab,var(--bg-subtle) 75%,var(--cs));padding:7px 8px;min-height:74px;display:flex;flex-direction:column;gap:3px;border:1px solid transparent}
+.kml small{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);font-weight:700}
+.kml.pl{background:color-mix(in oklab,var(--primary) 11%,var(--cs))}.kml.op{border-color:var(--primary)}
+.kmlb{all:unset;cursor:pointer;font-size:13px;font-weight:600;line-height:1.3;color:var(--tx);overflow-wrap:anywhere}
+.kml:not(.pl) .kmlb{color:var(--primary);font-weight:500}.kmlb:focus-visible{outline:2px solid var(--primary);border-radius:4px}
+.kml.dn .kmlb{text-decoration:line-through;color:var(--mu)}
+.kmck{display:inline-flex!important;flex-direction:row!important;gap:5px;align-items:center;font-size:12px;color:var(--mu);margin-top:auto}
+.kmpk{border-color:var(--primary)}
+.hmg{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.hmg b{display:inline-flex;gap:6px;align-items:center}
+@media(max-width:900px){
+ .kmds{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;scrollbar-width:none}
+ .kmds button{all:unset;cursor:pointer;flex:1 0 46px;text-align:center;padding:8px 0 6px;border-radius:12px;background:var(--cs);border:1px solid var(--bd)}
+ .kmds button.td{border-color:var(--primary)}.kmds button.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+ .kmds small{display:block;font-size:11px;opacity:.85}.kmds b{display:block;font-size:18px;line-height:1.2}
+ .kmds i{display:flex;justify-content:center;gap:3px;margin-top:3px}.kmds i span{width:5px;height:5px;border-radius:50%;background:var(--bd-strong)}.kmds i span.on{background:var(--ok,#16a34a)}.kmds button.on i span{background:rgb(255 255 255/.45)}.kmds button.on i span.on{background:#fff}
+ .kmw{grid-template-columns:1fr}.hmd{display:none}.hmd.sel{display:flex;padding:10px}
+ .kml{min-height:0;display:grid;grid-template-columns:78px 1fr auto;align-items:center;gap:10px;padding:12px}
+ .kmlb{font-size:15px}.kmck{margin-top:0}
+}
+@media(max-width:860px){.kin{grid-template-columns:1fr;gap:12px}.kinv{position:static;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.kinv::-webkit-scrollbar{display:none}.kinv button{flex:none;padding:8px 12px}.kio{grid-template-columns:1fr}.kib .card{padding:16px}}
 </style></head><body><header class="kn"><div class="knw"><a class="klg" href="#" onclick="V.tab='dash';V.dp=0;V.dadd=0;kMenu(false);render();return false"><span class="klt"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="14" r="3"/></svg></span><h1 style="font:inherit;margin:0">Kinfold</h1></a><nav id="nav" aria-label="Sections"></nav><div class="kna"><button class="knp" onclick="kNew()" aria-label="New"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="knl">New</span></button><div class="kuw"><button class="kav" id="kav" onclick="kUser()" aria-haspopup="menu" aria-expanded="false" aria-label="Account and appearance"></button><div id="kud" class="kud" role="menu" hidden></div></div><button class="knm" id="knm" onclick="kMenu()" aria-label="Menu" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div></div><div id="kmp" class="kmp" hidden></div></header><div class="wrap">
 <div class="hd kph"><div class="mu sm" id="sub"></div><div class="mu sm" id="clk"></div></div>
 <main id="app"></main>
@@ -366,7 +417,7 @@ function nv(){return V.tab==='year'?'':`<div><button class="btn" onclick="go(-1)
 function go(n){const d=pd(V.date);V.date=dk(V.tab==='day'?ad(d,n):V.tab==='week'?ad(d,7*n):V.tab==='time'?ad(d,(V.tlr>=14?14:7)*n):new Date(d.getFullYear(),d.getMonth()+n,1));render()}
 
 /* ---------- inputs ---------- */
-function vIn(){const c=S.cfg,sel=(id,o)=>`<select id="${id}">${o.map(([v,n])=>`<option value="${v}">${n}</option>`).join('')}</select>`,
+function vInRaw(){const c=S.cfg,sel=(id,o)=>`<select id="${id}">${o.map(([v,n])=>`<option value="${v}">${n}</option>`).join('')}</select>`,
  src=[['personal','Personal'],['work','Work'],['family','Family']],pr=[[1,'High'],[2,'Normal'],[3,'Low']];
  return`<h2>Inputs</h2>
  <div class="card"><b>Working window</b><div class="f"><label>Start hour<input id="cs" type="number" min="0" max="23" value="${c.s}" style="width:70px"></label><label>End hour<input id="ce" type="number" min="1" max="24" value="${c.e}" style="width:70px"></label><label>Buffer %<input id="cb" type="number" min="0" max="60" value="${c.buf}" style="width:70px"></label>
@@ -1140,10 +1191,10 @@ function hhRow(x,ds){const s=x.seg,key=x.id+':'+ds,dn=!!S.hdone[key],tx=fm(s.s)+
 
 /* recipes, pantry, grocery, chores screens */
 const hmTabs=[['meals','Meals'],['recipes','Recipes'],['pantry','Pantry'],['groc','Grocery'],['orders','Orders'],['chores','Routines'],['out','Takeout and services'],['budget','Budget'],['sync','Drive sync'],['set','Times']];
-function vHome(){V.hs=V.hs||'meals';const hs=V.hs;
+function vHomeOld(){V.hs=V.hs||'meals';const hs=V.hs;
  return`<div class="hd"><h2>Home</h2></div><div class="seg" role="tablist">${hmTabs.map(([k,n])=>`<button role="tab" aria-selected="${hs===k}" class="${hs===k?'on':''}" onclick="V.hs='${k}';render()">${n}</button>`).join('')}</div>
  ${V.hn?`<div class="sm" role="status"><b>${E(V.hn)}</b></div>`:''}${({meals:hmMeals,recipes:hmRecipes,pantry:hmPantry,groc:hmGroc,orders:hmOrders,chores:hmChores,out:hmOut,budget:hmBudget,sync:hmSync,set:hmSet})[hs]()}`}
-function hmMeals(){const d0=V.hd||TODAY,days=[...Array(7)].map((_,i)=>dk(ad(pd(d0),i)));
+function hmMealsOld(){const d0=V.hd||TODAY,days=[...Array(7)].map((_,i)=>dk(ad(pd(d0),i)));
  const need=planNeeds(days);
  return`<div class="card"><div class="hd"><b>Meal plan</b><span><button class="btn" onclick="V.hd='${dk(ad(pd(d0),-7))}';render()">‹ Week</button> <button class="btn" onclick="V.hd=TODAY;render()">Today</button> <button class="btn" onclick="V.hd='${dk(ad(pd(d0),7))}';render()">Week ›</button></span></div>
  <div class="sm mu">Each meal reserves its make and eat time on that day, so capacity and totals stay realistic. Tick a meal when it’s made and its ingredients come out of the pantry.</div></div>
@@ -1490,7 +1541,7 @@ async function fdMic(btn){const el=btn._f;if(!el||!el.isConnected)return;if(rec)
  r.onerror=ev=>{if(ev.error==='aborted')return;toast(ev.error==='not-allowed'||ev.error==='service-not-allowed'?'The microphone is blocked here. Allow it in your browser or open the page in its own tab. The keyboard dictation key works in the field.':ev.error==='no-speech'?'Didn’t hear anything. Try again closer to the mic.':'Voice input stopped ('+ev.error+').')};
  r.onend=()=>{if(DF&&DF.sr===r)fdEnd()};
  try{r.start();on()}catch(e){fail('Couldn’t start the microphone. Use the keyboard dictation key in the field.')}}
-function fdAttach(){DF=DF&&DF.el.isConnected?DF:(DF&&fdEnd(),null);
+function fdAttach(){DF=DF&&DF.el.isConnected?DF:(DF&&fdEnd(),null);if(!DC&&NOSR)return;
  document.querySelectorAll('#app input,#app textarea').forEach(el=>{if(el.id==='ct'||el.readOnly||el.disabled)return;if(el.tagName==='INPUT'&&!['text','search','',null].includes(el.getAttribute('type')))return;
   const b=document.createElement('button');b.type='button';b.className='fdm';b.setAttribute('aria-label','Speak into this field');b.title='Speak into this field';b.textContent=DF&&DF.el===el?'■':'🎤';if(DF&&DF.el===el){b.classList.add('on');DF.btn=b}b._f=el;b.onclick=()=>fdMic(b);if(el.parentElement&&el.parentElement.tagName==='LABEL'&&el.parentElement.children.length<=3){const w=document.createElement('span');w.style.cssText='display:flex;gap:4px;align-items:center';el.replaceWith(w);w.append(el,b)}else el.insertAdjacentElement('afterend',b)})}
 
@@ -1899,6 +1950,60 @@ function wPeek(days){if(!V.pk||V.pk.k!=='w'||!days.includes(V.pk.v))return`<div 
  return`<button class="kmc" id="pk" style="margin-top:14px" onclick="V.tab='day';V.date='${ds}';V.pk=null;render();window.scrollTo(0,0)" aria-label="Open ${nm} in the day view"><div class="kmt"><div><h3>${nm}</h3><p>${open.length} still to do · ${A.length-open.length} done${l==null?' · rest day':' · '+Math.round(l*100)+'% booked'}</p></div><span class="kbg on" style="flex:none">Day</span></div>
  <div>${M.slice(0,8).map(x=>pkLine(x.k==='task'?'check':x.k==='goal'?'target':x.k==='hh'?'repeat':'cal',(x.dn?'✓ ':'')+x.t,(x.a<0?'all day':x.a>=9999?'done':fm(x.a))+' · '+kind(x))).join('')}${M.length>8?`<p>and ${M.length-8} more</p>`:''}${R?`<p>plus ${R} meal${R===1?'':'s'} and chore${R===1?'':'s'}</p>`:''}${A.length?'':'<p>Nothing scheduled.</p>'}</div>
  <div class="kmf"><span>${IC('sun',14)} Open the day view</span><span class="ka">${IC('chev',16)}</span></div></button>`}
+/* ---------- Inputs and Home: friendlier layouts ---------- */
+Object.assign(ICP,{
+ cloud:'<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
+ clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+ car:'<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9L18 10l-2.7-3.6A2 2 0 0 0 13.7 6H8.3a2 2 0 0 0-1.6.8L4 10l-1.5.6C1.7 10.9 1 11.7 1 12.6V16c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M9 17h6"/>',
+ meal:'<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+ cart:'<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
+ box:'<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/>',
+ book:'<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>',
+ hist:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/>'
+});
+const hk=(h,ic,l,v,s,go)=>`<button class="kk ${h}" onclick="${go}"><div style="min-width:0"><small>${l}</small><b>${v}</b><em>${s}</em></div>${IC(ic,28)}</button>`;
+
+/* Inputs */
+const INS=[['over','Overview','grid','Everything Kinfold uses, at a glance'],['sync','Sync and backup','cloud','Keep your records safe and on every device'],['sched','Schedule and reminders','clock','When Kinfold plans your time and nudges you'],['travel','Cars and places','car','Used to plan trips, seats and fuel'],['cal','Calendars','cal','Bring in calendars or add an event'],['lists','Goals, tasks and ideas','list','Add and tidy up what you’re working toward'],['hist','Capture history','hist','What you typed or said, and what was saved']];
+function inSec(t){t=(t||'').toLowerCase();if(/sync|backup/.test(t))return'sync';if(/working window|remind/.test(t))return'sched';if(/calendar|google|drive/.test(t))return'cal';if(/\bcars?\b|travel|place/.test(t))return'travel';if(/goal|task|idea|event/.test(t))return'lists';if(/history/.test(t))return'hist';return'sched'}
+function inGo(k){V.ins=k;render();window.scrollTo(0,0)}
+function inStat(k){const c=S.cfg,open=S.tasks.filter(t=>!t.done&&!t.cx).length;
+ return{sync:PWA?(kfOk()?'On · '+kfLine():'Off · records live only on this device'):'Backup and restore',
+  sched:`${c.s}:00 to ${c.e}:00 · ${c.days.map(i=>DN[i]).join(' ')}`,
+  travel:`${(S.cars||[]).length} car${(S.cars||[]).length===1?'':'s'} · ${(S.places||[]).length} place${(S.places||[]).length===1?'':'s'}`,
+  cal:`${S.events.length} event${S.events.length===1?'':'s'} · import or add`,
+  lists:`${S.goals.length} goals · ${open} open tasks · ${S.ideas.length} ideas`,
+  hist:S.log.length?`${S.log.length} capture${S.log.length===1?'':'s'}, latest ${new Date(S.log[0].at).toLocaleDateString(undefined,{month:'short',day:'numeric'})}`:'Nothing captured yet'}[k]}
+function vIn(){const k=INS.some(x=>x[0]===V.ins)?V.ins:'over',t=document.createElement('template');t.innerHTML=vInRaw();const G={};
+ [...t.content.children].forEach(el=>{if(/^H\d$/.test(el.tagName))return;const b=el.querySelector('b');const s=inSec(b?b.textContent:'');(G[s]=G[s]||[]).push(el.outerHTML)});
+ const nav=`<div class="kinv" role="navigation" aria-label="Inputs sections">${INS.map(([id,n,ic])=>`<button ${id===k?'aria-current="page"':''} onclick="inGo('${id}')">${IC(ic,18)}<span>${n}</span></button>`).join('')}</div>`;
+ const cur=INS.find(x=>x[0]===k);let body;
+ if(k==='over'){const nudge=PWA&&!kfOk()?`<div class="kinb"><div>${IC('cloud',22)}</div><div style="flex:1"><b>Keep your records safe</b><div class="sm">Right now everything lives only on this device. Turn on family sync to back it up to your Cloudflare storage and share it with the family.</div></div><button class="btn pri" onclick="inGo('sync')">Set up sync</button></div>`:'';
+  body=`${nudge}<div class="kio">${INS.slice(1).map(([id,n,ic,d])=>`<button onclick="inGo('${id}')"><span class="ic">${IC(ic,20)}</span><span style="flex:1;min-width:0"><b>${n}</b><span class="d">${d}</span><span class="st">${E(inStat(id))}</span></span>${IC('chev',16)}</button>`).join('')}</div>`}
+ else body=`<div class="kish"><div><h3>${cur[1]}</h3><p>${cur[3]}</p></div><button class="btn" onclick="inGo('over')">${IC('back',16)} Overview</button></div>${(G[k]||[]).join('')||'<div class="card mu">Nothing here yet.</div>'}`;
+ return`<div class="kih"><h2>Inputs</h2></div><div class="kin">${nav}<div class="kib">${body}</div></div>`}
+
+/* Home */
+function vHome(){V.hs=V.hs||'meals';const hs=V.hs,d0=V.hd||TODAY,days=[...Array(7)].map((_,i)=>dk(ad(pd(TODAY),i)));
+ let pl=0,mk=0;days.forEach(ds=>MEALS.forEach(([m])=>{if(mealSeg(ds,m).planned)pl++;if(S.hdone['m:'+m+':'+ds])mk++}));
+ const groc=(S.groc||[]).filter(g=>!g.done).length,low=(S.pantry||[]).filter(p=>(p.q!==''&&+p.q<=(+p.low||0))||(p.exp&&p.exp<TODAY)).length,fav=(S.recipes||[]).filter(r=>r.fav).length;
+ return`<div class="kih"><h2>Home</h2></div>
+ <div class="kks">${hk('b','meal','Meals next 7 days',pl+' of 21',mk?mk+' made so far':'planned','V.hs=\'meals\';render()')}${hk('a','cart','Grocery list',groc,groc?'items to buy':'all stocked up','V.hs=\'groc\';render()')}${hk('p','box','Pantry',(S.pantry||[]).length,low?low+' running low or past use-by':'nothing running low','V.hs=\'pantry\';render()')}${hk('g','book','Recipes',(S.recipes||[]).length,fav?fav+' favorites':'add your go-tos','V.hs=\'recipes\';render()')}</div>
+ <div class="khs" role="tablist" aria-label="Home sections">${hmTabs.map(([k,n])=>`<button role="tab" aria-selected="${hs===k}" onclick="V.hs='${k}';V.hp=null;render()">${n}</button>`).join('')}</div>
+ ${V.hn?`<div class="sm" role="status"><b>${E(V.hn)}</b></div>`:''}${({meals:hmMeals,recipes:hmRecipes,pantry:hmPantry,groc:hmGroc,orders:hmOrders,chores:hmChores,out:hmOut,budget:hmBudget,sync:hmSync,set:hmSet})[hs]()}`}
+function hmNeedAdd(){const days=V.hmDays||[];chg(()=>{let n=0;planNeeds(days).forEach(x=>{if(addGroc(x.n,x.q,x.u,'for planned meals'))n++});toast(n+' added to grocery')})}
+function hmMeals(){const d0=V.hd||TODAY,days=[...Array(7)].map((_,i)=>dk(ad(pd(d0),i)));V.hmDays=days;
+ const sel=days.includes(V.hmDay)?V.hmDay:days.includes(TODAY)?TODAY:days[0],need=planNeeds(days);let pl=0;
+ const cell=(ds,m,n)=>{const s=mealSeg(ds,m),dn=S.hdone['m:'+m+':'+ds],op=V.hp===ds+'|'+m;if(s.planned)pl++;
+  return`<div class="kml ${s.planned?'pl':''} ${dn?'dn':''} ${op?'op':''}"><small>${n}</small><button class="kmlb" aria-expanded="${op}" onclick="V.hmDay='${ds}';mpTog('${ds}','${m}')">${s.planned?E(s.title.replace(/^[^:]*:\s*/,'')):'+ Plan'}</button>${s.planned||dn?`<label class="kmck"><input type="checkbox" ${dn?'checked':''} onchange="hhTog('m:${m}','${ds}',this.checked)"> Made</label>`:''}</div>`};
+ const cols=days.map(ds=>{const d=pd(ds);return`<div class="hmd ${ds===sel?'sel':''} ${ds===TODAY?'td':''}"><div class="kmdh">${ds===TODAY?'Today':DN[d.getDay()]} <span>${d.toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span></div>${MEALS.map(([m,n])=>cell(ds,m,n)).join('')}</div>`}).join('');
+ const strip=`<div class="kmds" role="tablist" aria-label="Pick a day">${days.map(ds=>{const d=pd(ds),dots=MEALS.map(([m])=>`<span class="${mealSeg(ds,m).planned?'on':''}"></span>`).join('');return`<button role="tab" aria-selected="${ds===sel}" class="${ds===sel?'on':''} ${ds===TODAY?'td':''}" onclick="V.hmDay='${ds}';V.hp=null;render()"><small>${ds===TODAY?'Today':DN[d.getDay()]}</small><b>${d.getDate()}</b><i>${dots}</i></button>`}).join('')}</div>`;
+ const [pds,pm]=(V.hp||'').split('|'),pick=pds&&days.includes(pds)?`<div class="card kmpk"><div class="hd"><b>${MLN[pm]} · ${pds===TODAY?'Today, ':''}${lbl(pds)}</b><button class="btn" onclick="V.hp=null;render()">Close</button></div>${mpPicker(pds,pm)}</div>`:'';
+ return`<div class="card kmhd"><div><b>Meal plan</b><div class="sm mu">${lbl(days[0])} to ${lbl(days[6])} · ${pl} of 21 planned. Tap a meal to plan it or get a suggestion, and tick Made when it’s cooked so the pantry updates.</div></div><div class="kmn"><button class="btn" aria-label="Previous week" onclick="V.hd='${dk(ad(pd(d0),-7))}';V.hp=null;render()">‹</button><button class="btn" onclick="V.hd=TODAY;V.hmDay=TODAY;V.hp=null;render()">Today</button><button class="btn" aria-label="Next week" onclick="V.hd='${dk(ad(pd(d0),7))}';V.hp=null;render()">›</button></div></div>
+ ${strip}<div class="kmw">${cols}</div>${pick}
+ <div class="card hmg"><div style="flex:1;min-width:0"><b>${IC('cart',16)} Groceries for these 7 days</b><div class="sm mu">${need.length?'Short on: '+E(need.map(n=>n.q>0?n.n+' ('+n.q+(n.u?' '+n.u:'')+')':n.n).join(', ')):'Nothing missing for the meals you’ve planned.'}</div></div><button class="btn ${need.length?'pri':''}" ${need.length?'':'disabled'} onclick="hmNeedAdd()">Add to grocery list</button></div>
+ ${S.mlog.length?`<details class="dd"><summary>Recently made (${Math.min(S.mlog.length,12)})</summary>${S.mlog.slice(0,12).map(x=>`<div class="sm">${lbl(x.ds)} · ${MLN[x.m]}: ${E(x.t)}</div>`).join('')}</details>`:''}`}
+
 const TABS=[['dash','Dashboard'],['year','Year'],['month','Month'],['week','Week'],['day','Day'],['fam','Family'],['time','Timeline'],['home','Home'],['self','Self'],['scan','Scan'],['in','Inputs']],WARM={dash:.5,year:0,month:.3,week:.6,day:1,fam:.8,time:.8,home:.7,self:.9,scan:.5,in:.5};
 function render(){HHC={};P=plan();P.tp=tps();document.body.style.setProperty('--w',WARM[V.tab]);document.body.dataset.h=V.tab;
  $('#nav').innerHTML=TABS.map(([k,n])=>`<button class="${V.tab===k?'on':''}" ${V.tab===k?'aria-current="page"':''} onclick="V.tab='${k}';V.dp=0;V.dadd=0;kMenu(false);render()">${n}</button>`).join('');$('#kmp').innerHTML='<div class="kmtabs">'+$('#nav').innerHTML+'</div>'+kTheme();document.documentElement.dataset.theme=S.theme==='dark'?'dark':'light';document.documentElement.style.colorScheme=S.theme==='dark'?'dark':'light';{const m=me();$('#kav').innerHTML=m?`<i style="background:${dCol(m.id)}">${E(dIni(m.n))}</i><span>${E(m.n)}</span>${IC('down',14)}`:''};$('#kud').innerHTML=kUserMenu();$('#cap').hidden=V.tab==='dash'

@@ -987,7 +987,7 @@ function agendaRaw(ds){const r=[],evr=e=>({k:'ev',id:e.id,a:e.allDay?-1:e.s,b:e.
  S.ideas.filter(i=>i.pin&&i.pin.ds===ds).forEach(i=>r.push({k:'idea',id:i.id,a:i.pin.s,b:i.pin.e>i.pin.s?i.pin.e:i.pin.s+60,t:i.t,rec:i}));S.ideas.filter(i=>!i.pin&&i.on===ds).forEach(i=>r.push({k:'idea',id:i.id,a:-1,t:i.t,rec:i}));
  S.tasks.filter(t=>!t.done&&!t.cx&&t.due===ds&&!P.blocks.some(b=>b.id===t.id&&b.ds===ds)).forEach(t=>{const nb=P.blocks.filter(b=>b.id===t.id).sort((x,y)=>x.ds<y.ds?-1:x.ds>y.ds?1:x.a-y.a)[0];r.push({k:'task',id:t.id,a:9000,t:t.title,rec:t,dueOnly:1,sched:nb?lbl(nb.ds)+' '+fm(nb.a):''})});
  return r.sort((x,y)=>x.a-y.a)}
-const rsPanel=(x,ds)=>`<div class="rsp"><div class="sm"><b>Move to</b></div><div class="ctl"><button class="ab" onclick="agMq('${x.k}','${x.id}','${ds}',1)">${ds===TODAY?'Tomorrow':'Next day'}</button><button class="ab" onclick="agMq('${x.k}','${x.id}','${ds}',2)">In 2 days</button><button class="ab" onclick="agMq('${x.k}','${x.id}','${ds}',7)">Next week</button></div><div class="f"><label>Date<input type="date" id="rd" min="${TODAY}" value="${dk(ad(pd(ds),1))}"></label><label>Time (optional)<input type="time" id="rt"></label><button class="btn pri" onclick="agMv('${x.k}','${x.id}','${ds}',g('rd'),g('rt'))">Move</button></div></div>`;
+const rsPanel=(x,ds)=>`<div class="rsp"><div class="sm"><b>Change the date or time</b></div><div class="ctl"><button class="ab" onclick="agMq('${x.k}','${x.id}','${ds}',1)">${ds===TODAY?'Tomorrow':'Next day'}</button><button class="ab" onclick="agMq('${x.k}','${x.id}','${ds}',2)">In 2 days</button><button class="ab" onclick="agMq('${x.k}','${x.id}','${ds}',7)">Next week</button></div><div class="f"><label>Date<input type="date" id="rd" min="${TODAY}" value="${ds<TODAY?TODAY:ds}"></label><label>Starts${x.k==='talk'?'':' (optional)'}<input type="time" id="rt" value="${x.a>=0&&x.a<9000?tv(x.a):''}"></label>${x.k==='talk'?'':`<label>Ends (optional)<input type="time" id="re" value="${x.a>=0&&x.a<9000&&x.b>x.a?tv(Math.min(x.b,1439)):''}"></label>`}<button class="btn pri" onclick="agMv('${x.k}','${x.id}','${ds}',g('rd'),g('rt'),g('re'))">Save</button></div></div>`;
 function agRowRaw(x,ds,sp){if(x.k==='trip')return trRow(x,ds);if(x.k==='hh')return hhRow(x,ds);const key=x.k+':'+x.id,r=x.rec,plain=x.k==='goal'||x.note,
  col=x.k==='ev'?({personal:'var(--per)',work:'var(--wrk)',family:'var(--fam)'}[x.src]||'var(--bd)'):x.k==='task'?'var(--ac)':x.k==='talk'?'var(--wa)':'var(--bd)',
  tx=x.a>=9000?'':x.a<0?'All day':fm(x.a)+(x.b&&x.b>x.a?'–'+fm(x.b):'');
@@ -1030,13 +1030,13 @@ function vDay(){const ds=V.date,isT=ds===TODAY,lv=S.en[TODAY],A=agenda(ds),openL
 function agDoneRaw(k,id,ds,on){chg(()=>{if(k==='task'){const t=S.tasks.find(x=>x.id===id);if(t){t.done=on?1:0;t.doneOn=on?ds:'';if(on)t.cx=0}}else if(k==='ev'){const e=S.events.find(x=>x.id===id);if(e){const a=(e.dn||[]).filter(d=>d!==ds),nd=(e.nd||[]).filter(d=>d!==ds);e.dn=on?[...a,ds]:a;e.nd=on?nd:[...nd,ds]}}else if(k==='talk')S.tdone[id]=on?1:0;else if(k==='trip')S.tdone['trip:'+id+':'+ds]=on?1:0})}
 function agCx(k,id,ds){chg(()=>{V.rs=null;if(k==='task'){const t=S.tasks.find(x=>x.id===id);if(t){t.cx=1;t.cxOn=ds;t.done=0}}else if(k==='ev'){const e=S.events.find(x=>x.id===id);if(e){if(e.rep)e.skip=[...new Set([...(e.skip||[]),ds])];else e.cx=1}}else if(k==='talk')S.tcx[id]=1});toast('Cancelled. You can restore it below.')}
 function agRestore(k,id,ds){chg(()=>{if(k==='task'){const t=S.tasks.find(x=>x.id===id);if(t){t.cx=0;t.cxOn=''}}else if(k==='ev'){const e=S.events.find(x=>x.id===id);if(e){if(e.rep)e.skip=(e.skip||[]).filter(d=>d!==ds);else e.cx=0}}else if(k==='talk')delete S.tcx[id]})}
-function agMvRaw(k,id,ds,nd,time){if(!nd)return toast('Pick a date');if(nd<TODAY)nd=TODAY;
+function agMvRaw(k,id,ds,nd,time,end){const eL=s0=>{if(!end||s0==null)return null;const e0=tm(end);return e0>s0?e0-s0:1440-s0};if(!nd)return toast('Pick a date');if(nd<TODAY)nd=TODAY;
  chg(()=>{V.rs=null;
-  if(k==='task'){const t=S.tasks.find(x=>x.id===id);if(!t)return;t.nb=nd>TODAY?nd:'';t.pin=time?{ds:nd,s:tm(time)}:null;t.done=0}
-  else if(k==='ev'){const e=S.events.find(x=>x.id===id);if(!e)return;const len=e.allDay?0:e.e-e.s;let s=e.s,en=e.e;if(time&&!e.allDay){s=tm(time);en=s+len}
+  if(k==='task'){const t=S.tasks.find(x=>x.id===id);if(!t)return;t.nb=nd>TODAY?nd:'';t.pin=time?{ds:nd,s:tm(time)}:null;if(time&&eL(tm(time)))t.est=eL(tm(time));if(!time)t.due=nd;t.done=0}
+  else if(k==='ev'){const e=S.events.find(x=>x.id===id);if(!e)return;const len=e.allDay?0:e.e-e.s;let s=e.s,en=e.e;if(time&&!e.allDay){s=tm(time);en=s+len}else if(time&&e.allDay){s=tm(time);en=s+60;e.allDay=false;e.note=false}if(time&&eL(s))en=s+eL(s);
    if(e.rep){e.skip=[...new Set([...(e.skip||[]),ds])];S.events.push({...e,id:uid(),date:nd,s,e:en,rep:'',until:'',skip:[],dn:[],cx:0})}else{e.date=nd;e.s=s;e.e=en}}
-  else if(k==='idea'){const i=S.ideas.find(x=>x.id===id);if(!i)return;if(time||i.pin){const L=i.pin&&i.pin.e>i.pin.s?i.pin.e-i.pin.s:60,s0=time?tm(time):i.pin.s;i.pin={ds:nd,s:s0,e:s0+L};delete i.on}else i.on=nd}
-  else if(k==='talk')S.tmove[id]=nd});toast('Moved to '+lbl(nd)+(time?' at '+fm(tm(time)):''))}
+  else if(k==='idea'){const i=S.ideas.find(x=>x.id===id);if(!i)return;if(time||i.pin){const s0=time?tm(time):i.pin.s,L=eL(s0)||(i.pin&&i.pin.e>i.pin.s?i.pin.e-i.pin.s:60);i.pin={ds:nd,s:s0,e:s0+L};delete i.on}else i.on=nd}
+  else if(k==='talk')S.tmove[id]=nd});toast((nd===ds?'Saved for ':'Moved to ')+lbl(nd)+(time?' at '+fm(tm(time))+(end?'–'+fm(tm(end)||1440):''):''))}
 const agMq=(k,id,ds,n)=>agMv(k,id,ds,dk(ad(pd(ds),n)),'');
 
 /* ---------- Google Calendar and Drive (through your connectors) ---------- */
@@ -2080,7 +2080,7 @@ function dSoon(){const o=[];for(let i=1;i<=14;i++){const ds=dk(ad(pd(TODAY),i));
  return o.sort((a,b)=>a.ds<b.ds?-1:a.ds>b.ds?1:a.a-b.a)}
 const dDone=(id,on)=>sfStep(id,on);
 function dForm(){const f=dFoc(),q=V.dq||'task',nm=gName(f),T=[['task','Task'],['event','Event'],['goal','Goal'],['routine','Routine']];
- const fl={task:`<label style="flex:2;min-width:180px">Task<input id="dqt" placeholder="Book the dentist"></label><label>Due<input id="dqd" type="date"></label><label>Minutes<input id="dqm" type="number" min="5" step="5" value="30" style="width:80px"></label>`,
+ const fl={task:`<label style="flex:2;min-width:180px">Task<input id="dqt" placeholder="Book the dentist"></label><label>Date or due<input id="dqd" type="date"></label><label>Starts (optional)<input id="dqs" type="time" oninput="tkLen()"></label><label>Ends (optional)<input id="dqe" type="time" oninput="tkLen()"></label><label>Minutes<input id="dqm" type="number" min="5" step="5" value="30" style="width:80px"></label><div class="sm mu" style="flex-basis:100%">Add a start time to hold that exact time. An end time sets how long it takes.</div>`,
   event:`<label style="flex:2;min-width:180px">Event<input id="dqt" placeholder="Soccer practice"></label><label>Date<input id="dqd" type="date" value="${TODAY}"></label><label>Starts<input id="dqs" type="time"></label><label>Ends<input id="dqe" type="time"></label><label>Repeats<select id="dqr">${op([['','No'],['weekly','Weekly'],['daily','Daily']],'')}</select></label>`,
   goal:`<label style="flex:2;min-width:180px">Goal<input id="dqt" placeholder="Learn to ride a bike"></label><label>Target date<input id="dqd" type="date"></label><label>Hours per week<input id="dqw" type="number" min="0" step="0.5" style="width:80px"></label><label>Area<select id="dqa"><option value="">None</option>${SFA.map(a=>`<option value="${a.id}">${a.i} ${a.n}</option>`).join('')}</select></label>`,
   routine:rtFields(false)}[q];
@@ -2088,7 +2088,7 @@ function dForm(){const f=dFoc(),q=V.dq||'task',nm=gName(f),T=[['task','Task'],['
  <div class="seg" role="tablist">${T.map(([k,n])=>`<button role="tab" aria-selected="${q===k}" class="${q===k?'on':''}" onclick="V.dq='${k}';render()">${n}</button>`).join('')}</div>
  <div class="f">${fl}</div><div class="ctl"><button class="btn pri" onclick="dAddM()">Add ${T.find(t=>t[0]===q)[1].toLowerCase()}</button></div></div>`}
 function dAdd(){if((V.dq||'task')==='routine'){const s_=dWhoSel();return rtAdd(s_.length===S.fam.length?'':s_.length===1?s_[0]:gKey(s_))}const q=V.dq||'task',t=g('dqt').trim(),who=dWhoSel(),f=dFoc(),tm=id=>{const v=g(id);if(!v)return null;const[h,m]=v.split(':').map(Number);return h*60+m};if(!t)return toast('Give it a name');
- if(q==='task')chg(()=>S.tasks.push({id:uid(),title:t.slice(0,160),est:Math.max(5,+g('dqm')||30),due:g('dqd'),pr:2,gid:'',deep:false,who,done:0,doneOn:''}));
+ if(q==='task'){const s=tm('dqs'),e=tm('dqe'),d=g('dqd')||(s!=null?dDay():''),est=s!=null&&e!=null?(e>s?e-s:1440-s):Math.max(5,+g('dqm')||30);chg(()=>S.tasks.push({id:uid(),title:t.slice(0,160),est,due:d,pr:2,gid:'',deep:false,who,done:0,doneOn:'',pin:s!=null?{ds:d,s}:null}))}
  else if(q==='event'){const d=g('dqd')||TODAY,s=tm('dqs'),e=tm('dqe'),al=s==null;chg(()=>S.events.push({id:uid(),title:t.slice(0,160),src:f==='fam'||who.length>1?'family':'personal',date:d,s:al?0:s,e:al?0:(e!=null&&e>s?e:e!=null&&e<s?1440:s+60),allDay:al,note:al,rep:g('dqr'),who}))}
  else if(q==='goal')chg(()=>S.goals.push({id:uid(),title:t.slice(0,160),target:g('dqd'),wk:Math.max(0,+g('dqw')||0),pr:2,deep:false,area:g('dqa'),why:'',who}));
 
@@ -2462,7 +2462,7 @@ function kpCard(){const sup=kpSup(),perm=typeof Notification!=='undefined'?Notif
  <div class="f">${KP.on?`<button class="btn" onclick="kpTest(0)">Test now</button><button class="btn pri" onclick="kpTest(1)">Test with the app closed</button><button class="btn" onclick="kpOff()">Turn off</button>`:`<button class="btn pri" onclick="kpOn()">Turn on phone notifications</button><button class="btn" onclick="kpTest(0)">Test in the app</button>`}</div>
  ${KP.on?'<div class="sm mu">“Test with the app closed”: tap it, then close Kinfold or lock your phone. The notification comes within about a minute.</div>':''}`:PWA?'':`<div class="f"><button class="btn" onclick="kpTest(0)">Preview the reminder window</button></div>`}
  ${!S.rm||!S.rm.on?'<div class="sm wa">Reminders are off in the Reminders card, so only tests and change alerts will come through.</div>':''}</div>`}
-function agMv(k,id,ds,nd,time){const t=rmName(k,id);agMvRaw(k,id,ds,nd,time);if(nd)kpTellOthers(k,id,t,nd<TODAY?TODAY:nd,time)}
+function agMv(k,id,ds,nd,time,end){const t=rmName(k,id);agMvRaw(k,id,ds,nd,time,end);if(nd)kpTellOthers(k,id,t,nd<TODAY?TODAY:nd,time)}
 
 const TABS=[['dash','Dashboard'],['year','Year'],['month','Month'],['week','Week'],['day','Day'],['fam','Family'],['time','Timeline'],['load','Balance'],['home','Home'],['self','Self'],['scan','Scan'],['in','Inputs']],WARM={dash:.5,year:0,month:.3,week:.6,day:1,fam:.8,time:.8,load:.8,home:.7,self:.9,scan:.5,in:.5};
 /* ---------- Home items on the calendar + color by type ---------- */
@@ -2940,4 +2940,6 @@ function idWhen(rec,text,r){r=r||one(text||rec.t||'');delete rec.pin;delete rec.
 function idDate(i){return i.pin?i.pin.ds:i.on||''}
 (function idMig(){if(S.idm)return;let n=0;(S.ideas||[]).forEach(i=>{if(i.pin||i.on)return;try{const r=one(i.t||'');const explicit=/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2}\b|\b\d{1,2}\/\d{1,2}\b/i.test(i.t||'');
  const d=explicit&&r.d?r.d:(i.ds&&i.ds>TODAY?i.ds:'');if(!d)return;if(r.s!=null)i.pin={ds:d,s:r.s,e:r.e!=null&&r.e>r.s?r.e:r.s+60};else i.on=d;n++}catch(e){}});S.idm=1;if(n)save()})();
+
+function tkLen(){const a=g('dqs'),b=g('dqe'),m=document.getElementById('dqm');if(!a||!b||!m)return;const s=tm(a),e=tm(b);m.value=e>s?e-s:1440-s}
 </script></body></html>

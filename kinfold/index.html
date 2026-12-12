@@ -423,18 +423,22 @@ function commit(){if(!DR.length)return;const ids=[],notes=[],sv=[],M={event:'eve
  else{S.log[0]&&(S.log[0].ok=false);cm('Couldn’t confirm the save in this browser’s storage. Your text is still in the box, so copy it somewhere safe. The items exist for this session only.')}
  render();LS=ok?sv:[];drawD()}
 const savedCard=()=>`<div style="margin-top:8px;border-top:1px solid var(--bd);padding-top:8px"><b class="ok">Saved</b>${LS.map(x=>{const b=x.ty==='task'?P.blocks.find(k=>k.id===x.id):0,ds=x.ty==='task'?(b?b.ds:x.d||TODAY):x.d,tab=x.ty==='goal'?'year':'day',lab=x.ty==='goal'?'Open Year':x.ty==='idea'?'Open Ideas inbox':'Open '+lbl(ds);return`<div class="sm" style="margin-top:6px">${{event:'Event',task:'Task',goal:'Goal',idea:'Idea'}[x.ty]}: ${E(x.t)} <button class="btn" onclick="V.tab='${tab}';V.date='${x.ty==='idea'?TODAY:ds}';render();goSec('${x.ty==='idea'?'ideasec':''}')">${lab}</button></div>`}).join('')}<div class="f"><button class="btn" onclick="LS=[];drawD()">Dismiss</button></div></div>`;
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const NOSR=(()=>{let fr=0;try{fr=window.top!==window}catch(e){fr=1}const st=navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);return IOS&&(fr||st)})();
+function kbDict(el,say){el.focus();try{const n=el.value.length;el.setSelectionRange(n,n)}catch(e){}say('Tap the 🎤 on your keyboard and speak. Your words go straight into the box'+(el.id==='ct'?', then tap Review.':'.'))}
 async function mic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition,b=$('#mb');
  if(rec){stopMic();return}
  if(DF&&DF.main){fdStop();return}
+ if(!DC&&(!SR||NOSR))return kbDict($('#ct'),cm);
  if(DC){if(DF){fdStop();await new Promise(r=>setTimeout(r,700))}const el=$('#ct');DF={el,btn:b,base:el.value,fin:'',part:'',cap:1,sr:null,main:1};
   try{const pr=DC.start();b.textContent='■ Stop';b.classList.add('pri');cm('Listening. Your words appear in the box as you speak; tap Stop when done.');await pr;return}
   catch(e){DF=null;b.textContent='🎤 Speak';b.classList.remove('pri');const c=e&&e.code;if(c==='not_granted'||c==='dismissed')return cm('Microphone not allowed. The keyboard dictation key works in the box.');if(!SR)return cm('Voice input couldn’t start here. The keyboard dictation key works in the box.')}}
  if(!SR)return cm('Voice input isn’t supported in this browser. Use the dictation key on your keyboard in the box; typed and dictated text are captured the same way.');
  const base=$('#ct').value,r=new SR();let err=0,done=false;rec=r;stopping=false;r.continuous=true;r.interimResults=true;r.lang=navigator.language||'en-US';
  const finish=()=>{if(done)return;done=true;if(rec===r)rec=null;b.textContent='🎤 Speak';b.classList.remove('pri');if(!err||stopping)review()};fin=finish;
- let got=0;setTimeout(()=>{if(rec===r&&!got)cm('Still listening, but no words have come through yet. If nothing appears, tap Stop and use the dictation key on your keyboard in the box.')},6000);
+ let got=0;setTimeout(()=>{if(rec===r&&!got){stopping=false;err=1;try{r.abort()}catch(e){}finish();kbDict($('#ct'),cm)}},6000);
  r.onresult=ev=>{got=1;let t='';for(let k=0;k<ev.results.length;k++)t+=ev.results[k][0].transcript+' ';t=t.trim();const el=$('#ct');el.value=base+(base&&t&&!/\s$/.test(base)?' ':'')+t;el.scrollTop=el.scrollHeight;dsave()};
- r.onerror=ev=>{if(ev.error==='aborted')return;err=1;cm(ev.error==='not-allowed'||ev.error==='service-not-allowed'?'The microphone is blocked here. Allow it in your browser, or open this page in its own tab. The keyboard dictation key works in the box meanwhile.':ev.error==='no-speech'?'Didn’t hear anything. Try again closer to the mic.':'Voice input stopped ('+ev.error+'). What was captured is still in the box.')};
+ r.onerror=ev=>{if(ev.error==='aborted')return;err=1;if(ev.error==='not-allowed'||ev.error==='service-not-allowed')return kbDict($('#ct'),cm);cm(ev.error==='not-allowed'||ev.error==='service-not-allowed'?'The microphone is blocked here. Allow it in your browser, or open this page in its own tab. The keyboard dictation key works in the box meanwhile.':ev.error==='no-speech'?'Didn’t hear anything. Try again closer to the mic.':'Voice input stopped ('+ev.error+'). What was captured is still in the box.')};
  r.onend=finish;
  try{r.start();b.textContent='■ Stop';b.classList.add('pri');cm('Listening. Speak naturally; tap Stop when done.')}catch(e){rec=null;cm('Couldn’t start the microphone. Use the keyboard dictation key instead.')}}
 function stopMic(){const r=rec,f=fin;stopping=true;$('#mb').textContent='Stopping…';try{r.stop()}catch(e){}setTimeout(()=>{try{r.abort()}catch(e){}},500);setTimeout(()=>f&&f(),800)}
@@ -1408,6 +1412,7 @@ function fdEnd(){const f=DF;if(!f)return;DF=null;if(f.sr){try{f.sr.abort()}catch
  if(f.el.isConnected&&f.el.value!==f.base)f.el.dispatchEvent(new Event('change',{bubbles:true}))}
 function fdStop(){const f=DF;if(!f)return;if(f.cap&&DC){DC.stop().then(fdEnd,fdEnd);setTimeout(fdEnd,1500)}else if(f.sr){try{f.sr.stop()}catch(e){}setTimeout(fdEnd,600)}else fdEnd()}
 async function fdMic(btn){const el=btn._f;if(!el||!el.isConnected)return;if(rec){stopMic();return}
+ if(!DC&&!DF&&(NOSR||!(window.SpeechRecognition||window.webkitSpeechRecognition)))return kbDict(el,toast);
  if(DF){const same=DF.el===el;fdStop();if(same)return;await new Promise(r=>setTimeout(r,700))}
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;DF={el,btn,base:el.value,fin:'',part:'',cap:0,sr:null};
  const fail=m=>{DF=null;toast(m)},on=()=>{btn.textContent='■';btn.classList.add('on')};

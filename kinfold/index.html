@@ -1710,7 +1710,7 @@ async function sySync(why){const a=S.sy;if(SYB||!GM||!a.on)return;SYB=1;SYDIRTY=
   a.idx={};Object.keys(by).forEach(k=>{by[k].ids.sort();a.idx[k]=by[k].ids});
   const todo=syDirty();Object.keys(by).forEach(title=>{const{t,ids}=by[title];if(syWin(t.dom,t.key)&&(a.seen[title]||'')!==ids.join(','))todo.add(t.dom+'|'+t.key)});SYMISS=new Set();a.wrote=a.wrote||{};Object.keys(SYD).forEach(dom=>{try{syCur(dom).forEach(c=>{const t=syTitle(dom,c.shard);if(!by[t]&&syWin(dom,c.shard)&&!(Date.now()-(a.wrote[t]||0)<9e5)){SYMISS.add(t);todo.add(dom+'|'+c.shard)}})}catch(e){}});
   for(const k of todo){const[dom,key]=k.split('|'),title=syTitle(dom,key);await syShard(dom,key,by[title]?by[title].ids:[],st)}
-  hmDef();a.at=Date.now();a.last=Object.assign({at:a.at,why,shards:todo.size},st);SYQ=1;save();SYQ=0}
+  hmDef();a.at=Date.now();a.last=Object.assign({at:a.at,why,shards:todo.size},st);setTimeout(()=>{try{tdQuick()}catch(e){}},500);SYQ=1;save();SYQ=0}
  catch(e){a.err=(e&&e.code?gerr(e):'Sync stopped: '+(e&&e.message||'error')+'. Nothing was deleted by the failed step; it retries in a few minutes.');SYQ=1;save();SYQ=0}
  SYB=0;a.msg='';render()}
 function syWatch(){const a=S.sy;if(!a||!a.on||!GM||SYB)return;
@@ -3569,11 +3569,22 @@ async function syMkGuard(title,parent){if(++SYMK>1+SYSUB.length){S.sy.on=0;throw
 let SYEP=null;
 // one lookup at a time: sync and the daily snapshots share it instead of each making folders
 function syEnsure(){if(!SYEP)SYEP=syEnsure1().finally(()=>{SYEP=null});return SYEP}
+// The one Horizon folder Kinfold uses carries a small marker file. Every device and window follows the marker, so all of
+// them use the same folder; with several markers (two devices starting at once) the oldest wins.
+const SYMARK='kinfold-main.json';
+async function syMarked(){const ms=(await sySearch("title = '"+SYMARK+"' and trashed = false",null,1)).filter(x=>x.title===SYMARK&&x.parent).sort((a,b)=>a.made<b.made?-1:a.made>b.made?1:0);
+ for(const x of ms){const pm=await syMeta(x.parent);if(pm&&!pm.trashed&&(pm.title||pm.name)==='Horizon'&&(!pm.mimeType||pm.mimeType===FOLD))return x.parent}return''}
+async function syMark(root){await gcall(GDR,'create_file',{title:SYMARK,textContent:JSON.stringify({app:'Kinfold',note:'This is the one Horizon folder Kinfold uses. Keep this file here; Kinfold finds the folder by it.',at:new Date().toISOString()}),contentMimeType:'text/plain',disableConversionToGoogleType:true,parentId:root})}
 async function syEnsure1(){const f=S.sy.f;
+ const mk=await syMarked();if(mk){if(f.root!==mk){f.root=mk;f.subs={};S.sy.seen={};S.sy.idx={}}}
+ else{await syPick(f);await syMark(f.root);const again=await syMarked();if(again&&again!==f.root){f.root=again;f.subs={};S.sy.seen={};S.sy.idx={}}}
+ await sySubs(f)}
+async function syPick(f){
  if(f.root){const m=await syMeta(f.root);if(!m||m.trashed||(m.mimeType&&m.mimeType!==FOLD)){f.root='';f.subs={}}}
  if(!f.root){const id=await syFindRoot();if(id){f.root=id;f.subs={}}
   else{if(f.made)throw new Error('the Horizon folder Kinfold made in Drive earlier can’t be found, so it didn’t make another. Check Drive (and its trash), then turn sync off and on to start fresh');
-   f.root=await syMkGuard('Horizon','');f.made=Date.now();f.subs={};SYQ=1;save();SYQ=0}}
+   f.root=await syMkGuard('Horizon','');f.made=Date.now();f.subs={};SYQ=1;save();SYQ=0}}}
+async function sySubs(f){
  const kids=await sySearch("parentId = '"+f.root+"' and mimeType = '"+FOLD+"' and trashed = false",null,1),subs={};
  kids.forEach(k=>{if(SYSUB.includes(k.title)&&!subs[k.title])subs[k.title]=k.id});
  for(const n of SYSUB){if(subs[n])continue;if(f.subs&&f.subs[n]){const m=await syMeta(f.subs[n]);if(m&&!m.trashed){subs[n]=f.subs[n];continue}}subs[n]=await syMkGuard(n,f.root)}
@@ -3588,9 +3599,9 @@ async function tdCount(){const f=S.sy.f;if(!f.root)return null;const km=await sy
  const hz=(await sySearch("title = 'Horizon' and mimeType = '"+FOLD+"' and trashed = false",null,25)).filter(x=>x.title==='Horizon'&&x.mime===FOLD&&x.id!==f.root&&x.parent===kp),seen=new Set();return hz.filter(x=>!seen.has(x.id)&&seen.add(x.id))}
 // A copy may be moved only if everything in it is Kinfold's own: its subfolders, and its sync files and snapshots in the right subfolder
 async function tdInspect(c){const why=[],kids=await sySearch("parentId = '"+c.id+"' and trashed = false",null,3),sub={};
- for(const k of kids){if(k.mime!==FOLD||!SYSUB.includes(k.title)||Object.values(sub).includes(k.title))why.push(k.mime===FOLD?(k.title||'a folder')+' (folder)':(k.title||'a file'));else sub[k.id]=k.title}
+ for(const k of kids){if(k.mime!==FOLD&&k.title===SYMARK)continue;if(k.mime!==FOLD||!SYSUB.includes(k.title)||Object.values(sub).includes(k.title))why.push(k.mime===FOLD?(k.title||'a folder')+' (folder)':(k.title||'a file'));else sub[k.id]=k.title}
  const all=await sySearch("'"+c.id+"' in ancestors and trashed = false",null,6);if(all.length>=600)why.push('more items than can be checked');
- const files=[];for(const x of all){if(x.mime===FOLD){if(!sub[x.id])why.push((x.title||'a folder')+' (folder)');continue}
+ const files=[];for(const x of all){if(x.mime!==FOLD&&x.title===SYMARK&&x.parent===c.id)continue;if(x.mime===FOLD){if(!sub[x.id])why.push((x.title||'a folder')+' (folder)');continue}
   const st=sub[x.parent],p=syParse(x.title);
   if(st&&p&&SYD[p.dom].sub===st)files.push({fl:x,p});else if(st==='history'&&/^Horizon (pantry|spending) \d{4}-\d{2}-\d{2}\.json$/.test(x.title))files.push({fl:x,snap:1});else why.push(x.title||'a file')}
  return{why:[...new Set(why)],files}}
@@ -3617,7 +3628,7 @@ async function tdRun(){if(!GM||!V.td||V.td.busy)return;if(!confirm('Move the dup
 async function tdMoveKept(){const T=V.td;if(!T||!T.kept||!T.kept.length)return;if(!confirm('Move the '+T.kept.length+' folder'+(T.kept.length===1?'':'s')+' listed here to the Drive trash too? They can be restored from the trash for 30 days.'))return;
  T.busy='Moving the rest…';render();try{for(const k of T.kept.slice()){if(k.id===S.sy.f.root)continue;const ins=await tdInspect({id:k.id});if(ins.why.length){T.foreign.push({id:k.id,items:ins.why.slice(0,6),more:0});T.kept=T.kept.filter(x=>x!==k);continue}await gcall(GDR,'trash_file',{fileId:k.id});T.moved++;T.kept=T.kept.filter(x=>x!==k);render()}T.busy=''}catch(e){T.busy='';T.err='Stopped: '+String(e&&e.message||e)}render()}
 function tdCard(){if(!GM||!S.sy.on)return'';const T=V.td||{};
- return`<div class="card"><b>Tidy up Drive</b><div class="sm mu">On Dec 12 a sync problem (now fixed) made many copies of the “Horizon” folder in your Drive. This keeps the folder Kinfold uses now (it syncs first, so that folder is complete) and moves the other copies to the Drive trash, where they can be restored for 30 days. It only moves folders named “Horizon” at the top of My Drive that hold nothing but Kinfold’s own subfolders and sync files; anything else in your Drive is never touched. A copy holding a record Kinfold doesn’t have is left alone and listed, and older pantry and spending snapshots are copied over before their copy goes.</div>
+ if(V.tdx===0&&!V.td)return'';return`<div class="card"><b>Tidy up Drive</b>${V.tdx&&!T.busy&&!T.done?`<div class="sm wa"><b>Drive has ${V.tdx} extra Horizon folder${V.tdx===1?'':'s'}.</b> Kinfold uses only one; the extras are left from the Dec 12 sync problem.</div>`:''}<div class="sm mu">On Dec 12 a sync problem (now fixed) made many copies of the “Horizon” folder in your Drive. This keeps the folder Kinfold uses now (it syncs first, so that folder is complete) and moves the other copies to the Drive trash, where they can be restored for 30 days. It only moves folders named “Horizon” at the top of My Drive that hold nothing but Kinfold’s own subfolders and sync files; anything else in your Drive is never touched. A copy holding a record Kinfold doesn’t have is left alone and listed, and older pantry and spending snapshots are copied over before their copy goes.</div>
  ${T.busy?`<div class="sm" role="status"><b>${E(T.busy)}</b>${T.n?` Moved ${T.moved||0} of ${T.n}.`:''}</div><div class="ctl"><button class="ab" onclick="V.td.stop=1">Stop</button></div>`:''}
  ${T.err?`<div class="sm bad">${E(T.err)}</div>`:''}
  ${!T.busy&&T.checked&&!T.done?(T.n?`<div class="sm"><b>${T.n} extra cop${T.n===1?'y':'ies'}</b> of the Horizon folder found.</div><div class="ctl"><button class="ab pr" onclick="tdRun()">Move ${T.n} to the Drive trash</button></div>`:'<div class="sm"><b>No extra copies.</b> Drive has just the one Horizon folder.</div>'):''}
@@ -3626,6 +3637,9 @@ function tdCard(){if(!GM||!S.sy.on)return'';const T=V.td||{};
  ${T.kept&&T.kept.length?`<div class="sm wa" style="margin-top:6px"><b>Left alone: ${T.kept.length} cop${T.kept.length===1?'y':'ies'}</b> holding records Kinfold doesn’t have now (often things deleted since Dec 12).</div>${T.kept.slice(0,20).map(k=>`<div class="sm mu">• ${E(k.items.join('; '))}${k.more?' and '+k.more+' more':''} <a href="https://drive.google.com/drive/folders/${encodeURIComponent(k.id)}" target="_blank" rel="noopener">open</a></div>`).join('')}${T.kept.length>20?`<div class="sm mu">…and ${T.kept.length-20} more.</div>`:''}<div class="ctl"><button class="ab" ${T.busy?'disabled':''} onclick="tdMoveKept()">Move these to the trash too</button></div>`:''}
 ${T.foreign&&T.foreign.length?`<div class="sm wa" style="margin-top:6px"><b>Not touched: ${T.foreign.length} Horizon folder${T.foreign.length===1?'':'s'}</b> holding something Kinfold didn’t make. Check ${T.foreign.length===1?'it':'them'} yourself.</div>${T.foreign.slice(0,20).map(k=>`<div class="sm mu">• ${E(k.items.join('; '))}${k.more?' and '+k.more+' more':''} <a href="https://drive.google.com/drive/folders/${encodeURIComponent(k.id)}" target="_blank" rel="noopener">open</a></div>`).join('')}`:''}
  </div>`}
+
+let TDQ=0;
+async function tdQuick(){if(TDQ||!GM||!S.sy.on||!S.sy.f.root)return;TDQ=1;try{const hz=await tdCount();V.tdx=hz?hz.length:0;if(V.tdx&&!(V.td&&(V.td.busy||V.td.done)))render()}catch(e){TDQ=0}}
 /* ---------- Drive file text: the connector can return it under "fileContent" and with markdown-style escapes (\[ \] \*),
    which break JSON. Undo those escapes only when the text doesn't parse as it is. ---------- */
 function drFix(t){if(typeof t!=='string')return t;const s=t.trim();if(!/^[{\[]/.test(s))return t;try{JSON.parse(s);return t}catch(e){}

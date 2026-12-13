@@ -596,7 +596,7 @@ const toast=t=>{const x=$('#toast');x.textContent=t;x.style.display='block';setT
 let V={tab:'dash',date:TODAY,dv:S.cfg.dv||'agenda',wv:S.cfg.wv||'cols',tlr:7},P;
 
 /* ---------- calendar merge ---------- */
-function occ(ds){const d=pd(ds);return S.events.filter(e=>{if(e.cx||(e.skip||[]).includes(ds))return false;if(e.date===ds)return true;if(ds<e.date||(e.until&&ds>e.until))return false;return e.rep==='daily'||(e.rep==='weekly'&&pd(e.date).getDay()===d.getDay())})}
+function occ(ds){const d=pd(ds);return S.events.filter(e=>{if(e.cx||(e.skip||[]).includes(ds))return false;if(spanOn(e))return ds>=e.date&&ds<=e.end;if(e.date===ds)return true;if(ds<e.date||(e.until&&ds>e.until))return false;return e.rep==='daily'||(e.rep==='weekly'&&pd(e.date).getDay()===d.getDay())}).map(e=>evSpan(e,ds))}
 function free(ds,clip){if(!S.cfg.days.includes(pd(ds).getDay()))return[];let sl=[[S.cfg.s*60,S.cfg.e*60]];
  if(clip&&ds===TODAY){const n=new Date(),m=Math.ceil((n.getHours()*60+n.getMinutes())/15)*15;sl=sl.map(([a,b])=>[Math.max(a,m),b]).filter(([a,b])=>b-a>=15)}
  for(const e of occ(ds)){if(e.note)continue;const x=e.allDay?0:e.s,y=e.allDay?1440:e.e;
@@ -696,7 +696,7 @@ ${reminderCard()}${kpCard()}${googleCard()}
  <div class="card"><b>Tasks</b><div class="f"><label>Task<input id="tt"></label><label>Minutes<input id="te" type="number" min="5" step="5" value="60" style="width:80px"></label><label>Due<input id="td" type="date"></label><label>Priority${sel('tp',pr).replace('<option value="2"','<option selected value="2"')}</label><label>Goal<select id="tg"><option value="">None</option>${S.goals.map(x=>`<option value="${x.id}">${E(x.title)}</option>`).join('')}</select></label><label style="align-items:center">Deep focus<input id="tf" type="checkbox"></label></div><div class="f">${wb('t')}<button class="btn" onclick="addT()">Add task</button></div>
  ${S.tasks.map(x=>`<div class="sm ${x.done?'mu':''}">${x.done?'✓ ':x.cx?'✕ ':''}${E(x.title)} <span class="mu">${x.est}m ${x.due?'due '+lbl(x.due):''}</span> <button class="x" onclick="kEdit('task','${x.id}')" aria-label="Edit">✎</button><button class="x" onclick="del('tasks','${x.id}')" aria-label="Delete">×</button></div>`).join('')}</div>
  <div class="card"><b>Ideas</b>${S.ideas.map(x=>`<div class="sm">${E(x.t)} <button class="btn" onclick="idea2t('${x.id}')">Make task</button> <button class="x" onclick="kEdit('idea','${x.id}')" aria-label="Edit">✎</button><button class="x" onclick="del('ideas','${x.id}')" aria-label="Delete">×</button></div>`).join('')||'<div class="sm mu">Capture ideas from the Day view; promote the good ones to tasks.</div>'}</div>
- <div class="card"><b>Events</b>${[...S.events].sort((a,b)=>a.date<b.date?-1:1).slice(0,60).map(x=>`<div class="sm"><span class="pill">${x.src}</span> ${E(x.title)} <span class="mu">${lbl(x.date)} ${x.allDay?'':fm(x.s)}${x.rep?' · '+x.rep:''}${x.loc?' · '+E(x.loc):''}${x.trip?' · trip planned':''}</span> <button class="x" onclick="kEdit('ev','${x.id}')" aria-label="Edit">✎</button><button class="x" onclick="del('events','${x.id}')" aria-label="Delete">×</button></div>`).join('')||'<div class="sm mu">No events yet.</div>'}</div>
+ <div class="card"><b>Events</b>${[...S.events].sort((a,b)=>a.date<b.date?-1:1).slice(0,60).map(x=>`<div class="sm"><span class="pill">${x.src}</span> ${E(x.title)} <span class="mu">${spanOn(x)?spanLbl(x):lbl(x.date)} ${x.allDay?'':fm(x.s)}${x.rep?' · '+x.rep:''}${x.loc?' · '+E(x.loc):''}${x.trip?' · trip planned':''}</span> <button class="x" onclick="kEdit('ev','${x.id}')" aria-label="Edit">✎</button><button class="x" onclick="del('events','${x.id}')" aria-label="Delete">×</button></div>`).join('')||'<div class="sm mu">No events yet.</div>'}</div>
  ${kfCard()}${hiCard()}
  <div class="card"><b>Backup and moving devices</b><div class="sm mu">Copy your backup and paste it into Kinfold on another device (for example from Claude to the phone app), or keep it somewhere safe. Paste it back, or choose a backup file, then tap Restore. Restoring replaces what’s on this device.</div><div class="f"><button class="btn" onclick="bk()">Show backup</button><button class="btn" onclick="bkCopy()">Copy backup</button>${PWA?'<button class="btn" onclick="bkFile()">Download backup file</button>':''}<label>Backup file<input type="file" accept=".json,.txt,application/json,text/plain" onchange="bkLoad(this)"></label><button class="btn" id="bkr" style="display:none" onclick="rs()">Restore from text</button></div><textarea id="bkt" rows="4" style="width:100%;display:none"></textarea></div>
  <div class="card"><b>Capture history</b>${S.log.map(x=>`<div class="sm">${new Date(x.at).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})} · ${x.ok?'✓ '+x.n+' saved':'<span class="bad">not confirmed</span>'} <span class="mu">${E((x.raw||'').slice(0,90))}</span></div>`).join('')||'<div class="sm mu">Nothing captured yet.</div>'}</div>`}
@@ -1071,7 +1071,7 @@ function agMvRaw(k,id,ds,nd,time,end){const eL=s0=>{if(!end||s0==null)return nul
  chg(()=>{V.rs=null;
   if(k==='task'){const t=S.tasks.find(x=>x.id===id);if(!t)return;t.nb=nd>TODAY?nd:'';t.pin=time?{ds:nd,s:tm(time)}:null;if(time&&eL(tm(time)))t.est=eL(tm(time));if(!time)t.due=nd;t.done=0}
   else if(k==='ev'){const e=S.events.find(x=>x.id===id);if(!e)return;const len=e.allDay?0:e.e-e.s;let s=e.s,en=e.e;if(time&&!e.allDay){s=tm(time);en=s+len}else if(time&&e.allDay){s=tm(time);en=s+60;e.allDay=false;e.note=false}if(time&&eL(s))en=s+eL(s);
-   if(e.rep){e.skip=[...new Set([...(e.skip||[]),ds])];S.events.push({...e,id:uid(),date:nd,s,e:en,rep:'',until:'',skip:[],dn:[],cx:0})}else{e.date=nd;e.s=s;e.e=en}}
+   if(e.rep){e.skip=[...new Set([...(e.skip||[]),ds])];S.events.push({...e,id:uid(),date:nd,s,e:en,rep:'',until:'',skip:[],dn:[],cx:0})}else if(spanOn(e)){const dd=Math.round((pd(nd)-pd(ds))/864e5);e.date=dk(ad(pd(e.date),dd));e.end=dk(ad(pd(e.end),dd));if(time&&!e.allDay)e.s=tm(time)}else{e.date=nd;e.s=s;e.e=en}}
   else if(k==='idea'){const i=S.ideas.find(x=>x.id===id);if(!i)return;if(time||i.pin){const s0=time?tm(time):i.pin.s,L=eL(s0)||(i.pin&&i.pin.e>i.pin.s?i.pin.e-i.pin.s:60);i.pin={ds:nd,s:s0,e:s0+L};delete i.on}else i.on=nd}
   else if(k==='talk')S.tmove[id]=nd});toast((nd===ds?'Saved for ':'Moved to ')+lbl(nd)+(time?' at '+fm(tm(time))+(end?'–'+fm(tm(end)||1440):''):''))}
 const agMq=(k,id,ds,n)=>agMv(k,id,ds,dk(ad(pd(ds),n)),'');
@@ -1089,10 +1089,10 @@ function gT(v){if(!v)return null;if(typeof v==='object')v=v.dateTime||v.date||''
 function gNorm(o){if(!o||o.status==='cancelled')return null;const st=gT(o.start!==undefined?o.start:o.startTime),en=gT(o.end!==undefined?o.end:o.endTime),id=o.id||o.eventId;if(!st||!id)return null;let e=1440;if(!st.ad){e=en?(en.ds!==st.ds?1440:en.m):st.m+60;if(e<=st.m)e=st.m+60}
  return{gid:String(id),title:String(o.summary||o.title||'(no title)').slice(0,200),date:st.ds,s:st.m,e,allDay:!!st.ad,loc:String(o.location||'').slice(0,200)}}
 const gBusy=async(msg,f)=>{if(GS.busy||!GM)return;GS.busy=1;GS.msg=msg;render();try{await f()}catch(e){GS.msg=gerr(e)}GS.busy=0;render()};
-const gSig=e=>{const p=e.trip?tripPlan(e,e.date):null;return[e.title,e.date,e.s,e.e,e.allDay?1:0,e.addr||e.loc||'',p?p.start+'/'+p.homeBy:''].join('|')};
+const gSig=e=>{const p=e.trip?tripPlan(e,e.date):null;return[e.title,e.date+(spanOn(e)?'~'+e.end:''),e.s,e.e,e.allDay?1:0,e.addr||e.loc||'',p?p.start+'/'+p.homeBy:''].join('|')};
 const gLinked=()=>S.events.filter(e=>e.gid&&!e.fromG&&!e.cx);const gDirty=()=>gLinked().filter(e=>e.gsig!==gSig(e));
 function gBody(e){const p=e.trip?tripPlan(e,e.date):null;let d='Planned in Kinfold.';if(p)d+='\n'+tripLine(e,e.date)+'\n'+p.segs.map(s=>fm(s.a)+'–'+fm(s.b)+' '+s.t).join('\n');
- return cl({summary:e.title,startTime:e.allDay?e.date+'T00:00:00':iso(e.date,e.s),endTime:e.allDay?dk(ad(pd(e.date),1))+'T00:00:00':iso(e.date,e.e),location:e.addr||e.loc||undefined,description:d,overrideReminders:S.g.rem>0?[{method:'popup',minutes:+S.g.rem}]:[],notificationLevel:'NONE'})}
+ return cl({summary:e.title,startTime:e.allDay?e.date+'T00:00:00':iso(e.date,e.s),endTime:e.allDay?dk(ad(pd(spanOn(e)?e.end:e.date),1))+'T00:00:00':iso(spanOn(e)?e.end:e.date,e.e),location:e.addr||e.loc||undefined,description:d,overrideReminders:S.g.rem>0?[{method:'popup',minutes:+S.g.rem}]:[],notificationLevel:'NONE'})}
 async function gFind(title,ds,s,cal){const p=await gcall(GC,'list_events',cl({calendarId:cal||undefined,startTime:ds+'T00:00:00',endTime:dk(ad(pd(ds),1))+'T00:00:00',fullText:title,pageSize:10})),l=ga(p,['events','items'])||[];
  const m=l.map(gNorm).find(n=>n&&n.title===title&&n.date===ds&&(s==null||n.s===s));return m?m.gid:''}
 async function gPut(cur,body,cal,ds,s){let id=cur;
@@ -2114,7 +2114,7 @@ function dSoon(){const o=[];for(let i=1;i<=14;i++){const ds=dk(ad(pd(TODAY),i));
 const dDone=(id,on)=>sfStep(id,on);
 function dForm(){const f=dFoc(),q=V.dq||'task',nm=gName(f),T=[['task','Task'],['event','Event'],['goal','Goal'],['routine','Routine']];
  const fl={task:`<label style="flex:2;min-width:180px">Task<input id="dqt" placeholder="Book the dentist"></label><label>Date or due<input id="dqd" type="date"></label><label>Starts (optional)<input id="dqs" type="time" oninput="tkLen()"></label><label>Ends (optional)<input id="dqe" type="time" oninput="tkLen()"></label><label>Minutes<input id="dqm" type="number" min="5" step="5" value="30" style="width:80px"></label><div class="sm mu" style="flex-basis:100%">Add a start time to hold that exact time. An end time sets how long it takes.</div>`,
-  event:`<label style="flex:2;min-width:180px">Event<input id="dqt" placeholder="Soccer practice"></label><label>Date<input id="dqd" type="date" value="${TODAY}"></label><label>Starts<input id="dqs" type="time"></label><label>Ends<input id="dqe" type="time"></label><label>Repeats<select id="dqr">${op([['','No'],['weekly','Weekly'],['daily','Daily']],'')}</select></label>`,
+  event:`<label style="flex:2;min-width:180px">Event<input id="dqt" placeholder="Soccer practice"></label><label>Date<input id="dqd" type="date" value="${TODAY}"></label><label>Ends on <span class="mu">(optional)</span><input id="dqd2" type="date"></label><label>Starts<input id="dqs" type="time"></label><label>Ends<input id="dqe" type="time"></label><label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="dqbl">Blocks the whole day</label><div class="sm mu" style="flex-basis:100%">For something that runs several days, like a school break or a trip, set “Ends on”. Without times it’s an all-day note that doesn’t use planning time, unless you tick Blocks the whole day.</div><label>Repeats<select id="dqr">${op([['','No'],['weekly','Weekly'],['daily','Daily']],'')}</select></label>`,
   goal:`<label style="flex:2;min-width:180px">Goal<input id="dqt" placeholder="Learn to ride a bike"></label><label>Starts<input id="dqs0" type="date"></label><label>Ends<input id="dqd" type="date"></label><label>Budget ($)<input id="dqb" inputmode="decimal" placeholder="none" style="width:90px"></label><label>Hours per week<input id="dqw" type="number" min="0" step="0.5" style="width:80px"></label><label>Area<select id="dqa"><option value="">None</option>${SFA.map(a=>`<option value="${a.id}">${a.i} ${a.n}</option>`).join('')}</select></label>`,
   routine:rtFields(false)}[q];
  return`<div class="card"><b>Add for ${E(nm)}</b>${dWhoRow()}
@@ -2122,7 +2122,7 @@ function dForm(){const f=dFoc(),q=V.dq||'task',nm=gName(f),T=[['task','Task'],['
  <div class="f">${fl}</div><div class="ctl"><button class="btn pri" onclick="dAddM()">Add ${T.find(t=>t[0]===q)[1].toLowerCase()}</button></div></div>`}
 function dAdd(){if((V.dq||'task')==='routine'){const s_=dWhoSel();return rtAdd(s_.length===S.fam.length?'':s_.length===1?s_[0]:gKey(s_))}const q=V.dq||'task',t=g('dqt').trim(),who=dWhoSel(),f=dFoc(),tm=id=>{const v=g(id);if(!v)return null;const[h,m]=v.split(':').map(Number);return h*60+m};if(!t)return toast('Give it a name');
  if(q==='task'){const s=tm('dqs'),e=tm('dqe'),d=g('dqd')||(s!=null?dDay():''),est=s!=null&&e!=null?(e>s?e-s:1440-s):Math.max(5,+g('dqm')||30);chg(()=>S.tasks.push({id:uid(),title:t.slice(0,160),est,due:d,pr:2,gid:'',deep:false,who,done:0,doneOn:'',pin:s!=null?{ds:d,s}:null}))}
- else if(q==='event'){const d=g('dqd')||TODAY,s=tm('dqs'),e=tm('dqe'),al=s==null;chg(()=>S.events.push({id:uid(),title:t.slice(0,160),src:f==='fam'||who.length>1?'family':'personal',date:d,s:al?0:s,e:al?0:(e!=null&&e>s?e:e!=null&&e<s?1440:s+60),allDay:al,note:al,rep:g('dqr'),who}))}
+ else if(q==='event'){const d=g('dqd')||TODAY,d2=g('dqd2'),s=tm('dqs'),e=tm('dqe'),al=s==null,md=!!(d2&&d2>d),bl=!!($('#dqbl')||{}).checked;if(d2&&d2<d)return toast('The end date is before the start date');chg(()=>S.events.push({id:uid(),title:t.slice(0,160),src:f==='fam'||who.length>1?'family':'personal',date:d,end:md?d2:'',s:al?0:s,e:al?0:md?(e!=null&&e>0?e:1440):(e!=null&&e>s?e:e!=null&&e<s?1440:s+60),allDay:al,note:al&&!bl,rep:md?'':g('dqr'),who}))}
  else if(q==='goal')chg(()=>S.goals.push({id:uid(),title:t.slice(0,160),start:g('dqs0'),target:g('dqd'),budget:gBud(g('dqb')),wk:Math.max(0,+g('dqw')||0),pr:2,deep:false,area:g('dqa'),why:'',who}));
 
  toast('Added for '+(who.length===S.fam.length?'the family':gName(who.length===1?who[0]:gKey(who))))}
@@ -3158,7 +3158,7 @@ function kedForm(k,r){const PR=[[1,'High'],[2,'Normal'],[3,'Low']];
   <div class="f">${kF('Note','note',r.note,'wide')}</div><div class="f">${kC('Deep focus','deep',r.deep)}${kC('Done','done',r.done)}${kWho(r)}</div>
   <div class="sm mu">With a start time the task is held at that exact time. Without one, the planner finds a slot on or before the date.</div>`}
  if(k==='ev')return`<div class="f">${kF('Event','title',r.title,'wide')}${kS('Type','src',[['personal','Personal'],['work','Work'],['family','Family']],r.src||'personal')}</div>
-  <div class="f">${kF('Date','date',r.date,'date')}${kF('Starts','s',r.allDay?'':kT(r.s),'time')}${kF('Ends','e',r.allDay?'':kT(r.e>=1440?0:r.e),'time')}${kC('All day','allDay',r.allDay)}</div>
+  <div class="f">${kF('Date','date',r.date,'date')}${kF('Ends on (optional)','end',spanOn(r)?r.end:'','date')}${kF('Starts','s',r.allDay?'':kT(r.s),'time')}${kF('Ends','e',r.allDay?'':kT(r.e>=1440?0:r.e),'time')}${kC('All day','allDay',r.allDay)}${kC('Blocks the whole day','blk',r.allDay&&!r.note)}</div>
   <div class="f">${kS('Repeats','rep',[['','No'],['daily','Daily'],['weekly','Weekly']],r.rep||'')}${kF('Repeat until','until',r.until,'date')}${kF('Where','loc',r.loc,'')}</div>
   <div class="f">${kF('Note','memo',r.memo,'wide')}</div><div class="f">${kWho(r)}</div>${r.rep?'<div class="sm mu">This event repeats. Changes apply to every repeat.</div>':''}${r.gid?'<div class="sm mu">Linked to Google Calendar. Use “Update in Google” afterwards to send the change.</div>':''}`;
  if(k==='idea'){const p=r.pin||{};return`<div class="f">${kF('Idea','t',r.t,'wide')}</div>
@@ -3174,7 +3174,7 @@ function kedForm(k,r){const PR=[[1,'High'],[2,'Normal'],[3,'Low']];
  return''}
 function kedSave(){const A=V.ed;if(!A)return;const k=A.k,r=kedRec(k,A.id);if(!r)return kedClose();const t=s=>String(s||'').trim(),n=s=>{const x=parseFloat(s);return isFinite(x)?x:0},m=s=>s?rtP(s):null;
  const name=t(kv(k==='idea'?'t':k==='h:bills'?'n':k==='h:debts'?'cred':'title'));if(k!=='h:exp'&&!name)return toast('Give it a name');
- if(k==='ev'){const s=m(kv('s')),e=m(kv('e')),al=kv('allDay')||s==null;if(!kv('date'))return toast('Pick a date')}
+ if(k==='ev'){const s=m(kv('s')),e=m(kv('e')),al=kv('allDay')||s==null;if(!kv('date'))return toast('Pick a date');if(kv('end')&&kv('end')<kv('date'))return toast('The end date is before the start date')}
  chg(()=>{
   if(k==='goal'){Object.assign(r,{title:name.slice(0,160),area:kv('area'),pr:+kv('pr')||2,why:t(kv('why')),start:kv('start'),target:kv('target'),wk:Math.max(0,n(kv('wk'))),budget:gBud(kv('budget')),deep:!!kv('deep'),who:kWhoV(r)});if(r.start&&r.target&&r.target<r.start)r.target=r.start;
    if(!!kv('done')!==!!r.done){if(kv('done')){r.done=1;r.wk0=r.wk;r.wk=0}else{r.done=0;r.wk=r.wk||r.wk0||0;delete r.wk0}}}
@@ -3182,8 +3182,8 @@ function kedSave(){const A=V.ed;if(!A)return;const k=A.k,r=kedRec(k,A.id);if(!r)
    Object.assign(r,{title:name.slice(0,160),pr:+kv('pr')||2,est,gid:kv('gid'),cost:gBud(kv('cost')),loc:t(kv('loc')),note:t(kv('note')),deep:!!kv('deep'),who:kWhoV(r)});
    if(s!=null){const ds=d||r.due||TODAY;r.pin={ds,s};r.due=ds;delete r.on}else{r.pin=null;r.due=d||'';if(r.on&&d)r.on=d}
    const dn=!!kv('done');if(dn!==!!r.done){r.done=dn?1:0;r.doneOn=dn?TODAY:'';if(dn)r.cx=0}}
-  else if(k==='ev'){let s=m(kv('s')),e=m(kv('e'));const al=!!kv('allDay')||s==null;if(!al){if(e==null)e=s+60;else if(e===0)e=1440;else if(e<=s)e=Math.min(1440,s+60)}
-   Object.assign(r,{title:name.slice(0,160),src:kv('src'),date:kv('date'),s:al?0:s,e:al?0:e,allDay:al,note:al,rep:kv('rep'),until:kv('rep')?kv('until'):'',loc:t(kv('loc')),memo:t(kv('memo')),who:kWhoV(r)})}
+  else if(k==='ev'){let s=m(kv('s')),e=m(kv('e'));const al=!!kv('allDay')||s==null,en=kv('end')||'',md=!!(en&&en>kv('date'));if(!al){if(md){if(e==null||e===0)e=1440}else if(e==null)e=s+60;else if(e===0)e=1440;else if(e<=s)e=Math.min(1440,s+60)}
+   Object.assign(r,{title:name.slice(0,160),src:kv('src'),date:kv('date'),end:md?en:'',s:al?0:s,e:al?0:e,allDay:al,note:al&&!kv('blk'),rep:md?'':kv('rep'),until:kv('rep')?kv('until'):'',loc:t(kv('loc')),memo:t(kv('memo')),who:kWhoV(r)})}
   else if(k==='idea'){const ds=kv('ds'),s=m(kv('s')),e=m(kv('e'));Object.assign(r,{t:name.slice(0,200),loc:t(kv('loc')),cost:t(kv('cost')),who:kWhoV(r)});
    if(ds&&s!=null){r.pin={ds,s,e:e!=null&&e>s?e:s+60};delete r.on}else{r.pin=null;if(ds)r.on=ds;else delete r.on}}
   else if(k==='h:bills')Object.assign(r,{n:name,amt:n(kv('amt')),freq:kv('freq'),next:kv('next')||r.next,cat:t(kv('cat')),merchant:t(kv('merchant')),on:kv('on')?1:0});
@@ -3876,4 +3876,14 @@ function ibImportAll(){ibDef();const ok=o=>/^\d{4}-\d{2}-\d{2}$/.test(o.ds)&&o.d
  ibAck(ids)}
 // pantry line: what was last bought, where, how big and for how much
 const paFrom=p=>[p.prod&&nn(p.prod)!==nn(p.n)?p.prod:'',p.szl||'',p.cost>0?'$'+(+p.cost).toFixed(2):'',p.store?'at '+p.store:''].filter(Boolean).map(E).join(' · ');
+
+/* ---------- Multi-day events: one event with a start date and an end date (winter break, a trip, a conference) ----------
+   It shows on every day from its date to its end date. All-day ranges are notes that use no planning time, unless
+   "Blocks the whole day" is ticked. A timed range runs from the start time on the first day to the end time on the last,
+   and blocks the days in between. Each day shows as "Title (3/16)". */
+const spanOn=e=>!!(e&&e.end&&e.end>e.date&&!e.rep);
+const spanDays=e=>Math.round((pd(e.end)-pd(e.date))/864e5)+1;
+function evSpan(e,ds){if(!spanOn(e))return e;const n=spanDays(e),i=Math.round((pd(ds)-pd(e.date))/864e5),c=Object.assign({},e,{title:e.title+' ('+(i+1)+'/'+n+')',spanI:i,spanN:n});
+ if(!e.allDay){if(i>0&&i<n-1){c.allDay=true;c.note=false;c.s=0;c.e=1440}else{c.s=i===0?e.s:0;c.e=i===n-1?e.e:1440}}return c}
+const spanLbl=e=>spanOn(e)?lbl(e.date)+' – '+lbl(e.end):'';
 </script></body></html>

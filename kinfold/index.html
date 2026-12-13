@@ -1667,7 +1667,7 @@ function drArr(p){if(typeof p==='string'){if(!p.trim()||/\bno\b.*\b(files?|resul
 const FOLD='application/vnd.google-apps.folder';
 async function syMk(title,parent){let r;try{r=await gcall(GDR,'create_file',Object.assign({title,contentMimeType:FOLD},parent?{parentId:parent}:{}))}catch(e){if(e&&e.code)throw e;r=await gcall(GDR,'create_file',Object.assign({title,mimeType:FOLD},parent?{parentId:parent}:{}))}
  const o=icJ(r)||r,id=o&&(o.id||o.fileId||(o.file&&o.file.id));if(!id)throw new Error('couldn’t create folder '+title);return id}
-async function syEnsure(){const f=S.sy.f;let r=drArr(await gcall(GDR,'search_files',{query:"title = 'Horizon' and mimeType = '"+FOLD+"' and parentId = 'root'",pageSize:10,excludeContentSnippets:true}));
+async function syEnsureOld(){const f=S.sy.f;let r=drArr(await gcall(GDR,'search_files',{query:"title = 'Horizon' and mimeType = '"+FOLD+"' and parentId = 'root'",pageSize:10,excludeContentSnippets:true}));
  f.root=r.length?r[0].id:await syMk('Horizon','');f.subs={};const kids=drArr(await gcall(GDR,'search_files',{query:"parentId = '"+f.root+"' and mimeType = '"+FOLD+"'",pageSize:50,excludeContentSnippets:true}));
  kids.forEach(k=>{if(SYSUB.includes(k.title)&&!f.subs[k.title])f.subs[k.title]=k.id});for(const n of SYSUB){if(!f.subs[n])f.subs[n]=await syMk(n,f.root)}}
 async function syHistId(){try{if(!GM)return'';if(!S.sy.f.subs||!S.sy.f.subs.history)await syEnsure();return S.sy.f.subs.history||''}catch(e){return''}}
@@ -1704,7 +1704,7 @@ function syWatch(){const a=S.sy;if(!a||!a.on||!GM||SYB)return;
  if(!SYVIS){SYVIS=1;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.sy&&S.sy.on&&Date.now()-(S.sy.at||0)>60000)sySync('focus')})}
  if(!SYI)SYI=setInterval(()=>{if(document.visibilityState!=='hidden')sySync('timer')},180000);
  if(SYT)return;if(!a.at&&!a.err){SYT=setTimeout(()=>{SYT=null;sySync('start')},3000)}else if(SYDIRTY&&!a.err){SYT=setTimeout(()=>{SYT=null;sySync('change')},20000)}}
-const syOpt=(k,v)=>{S.sy[k]=v;if(k==='on'&&v)S.sy.err='';SYQ=1;save();SYQ=0;render()};
+const syOpt=(k,v)=>{S.sy[k]=v;if(k==='on'&&v){S.sy.err='';S.sy.f=Object.assign({},S.sy.f,{made:0});SYMK=0}SYQ=1;save();SYQ=0;render()};
 const syOlder=()=>{S.sy.back=(+S.sy.back||0)+12;SYQ=1;save();SYQ=0;S.sy.seen={};return sySync('older')};
 function hmSync(){const a=S.sy,L=a.last,cnt=dom=>{try{return SYD[dom].get().length}catch(e){return 0}},lo=syMo(TODAY,-(2+(+a.back||0))),lo2=syMo(TODAY,-(12+(+a.back||0)));
  return`<div class="card"><label class="sm"><input type="checkbox" ${a.on?'checked':''} onchange="syOpt('on',this.checked)"> Keep everything synced with Google Drive</label>
@@ -3535,4 +3535,34 @@ async function ordRead(){const ds=g('od'),store=g('os').trim(),all=[...(($('#of'
   items.forEach(it=>{delete it.th;delete it.fi;delete it.st});await resolvePics(items)}
  if(!items||!items.length){V.oi={ds,store,err:(note||'No items found.')+' Try pasting the order text.'};return render()}
  V.oi={ds:ds||mds||'',store:store||mst||S.hm.lastStore||S.hm.retailer||'',items,note,ai:how==='ai',mds,tot:mtot};V.ods='';V.oss=null;V.ot='';ordDraft();render()}
+
+/* ---------- Drive sync: find the existing Horizon folder instead of making a new one each time ----------
+   Drive's search doesn't match parentId = 'root', so the old lookup always came back empty and every sync made a new
+   folder set. Now: reuse the folder this device used last, otherwise find the existing one, and make one only when
+   there is truly none. If anything would make folders again and again, sync stops and says why. */
+let SYMK=0;
+
+const syO=r=>{const o=icJ(r)||r;return o&&typeof o==='object'?(o.file&&o.file.id?o.file:o):null};
+async function syMeta(id){if(!id)return null;try{const o=syO(await gcall(GDR,'get_file_metadata',{fileId:id,excludeContentSnippets:true}));return o&&(o.id||o.fileId)?o:null}catch(e){return null}}
+function syFiles(p){if(!p||typeof p!=='object')return[];const a=Array.isArray(p)?p:(p.files||p.results||p.items||[]);return Array.isArray(a)?a.filter(x=>x&&(x.id||x.fileId)).map(x=>({id:x.id||x.fileId,title:x.title||x.name||'',mime:x.mimeType||'',parent:x.parentId||(Array.isArray(x.parents)&&x.parents[0])||'',made:x.createdTime||'',trashed:!!x.trashed})):[]}
+async function sySearch(query,extra,pages){const out=[];let tok='';for(let i=0;i<(pages||1);i++){const p=await gcall(GDR,'search_files',Object.assign({query,pageSize:100,excludeContentSnippets:true},extra||{},tok?{pageToken:tok}:{}));out.push(...syFiles(p));tok=p&&typeof p==='object'&&p.nextPageToken;if(!tok)break}return out}
+// The Horizon folder that holds the newest Kinfold data; with no data anywhere, the oldest Horizon folder
+async function syFindRoot(){const hz=(await sySearch("title = 'Horizon' and mimeType = '"+FOLD+"' and trashed = false",null,20)).filter(x=>x.title==='Horizon'&&!x.trashed);
+ if(!hz.length)return'';if(hz.length===1)return hz[0].id;const ids=new Set(hz.map(x=>x.id)),subOf={};
+ try{const recent=(await sySearch("mimeType = 'text/plain' and trashed = false",{orderBy:'modifiedTime desc'},1)).filter(x=>syParse(x.title));
+  for(const f of recent.slice(0,15)){if(!f.parent)continue;if(subOf[f.parent]===undefined){const m=await syMeta(f.parent);subOf[f.parent]=m?(m.parentId||(Array.isArray(m.parents)&&m.parents[0])||''):''}if(ids.has(subOf[f.parent]))return subOf[f.parent]}}catch(e){}
+ hz.sort((a,b)=>a.made<b.made?-1:a.made>b.made?1:0);return hz[0].id}
+async function syMkGuard(title,parent){if(++SYMK>1+SYSUB.length){S.sy.on=0;throw new Error('Kinfold was about to keep making new Drive folders, so it turned Drive sync off. Turn it back on once Drive looks right')}return syMk(title,parent)}
+let SYEP=null;
+// one lookup at a time: sync and the daily snapshots share it instead of each making folders
+function syEnsure(){if(!SYEP)SYEP=syEnsure1().finally(()=>{SYEP=null});return SYEP}
+async function syEnsure1(){const f=S.sy.f;
+ if(f.root){const m=await syMeta(f.root);if(!m||m.trashed||(m.mimeType&&m.mimeType!==FOLD)){f.root='';f.subs={}}}
+ if(!f.root){const id=await syFindRoot();if(id){f.root=id;f.subs={}}
+  else{if(f.made)throw new Error('the Horizon folder Kinfold made in Drive earlier can’t be found, so it didn’t make another. Check Drive (and its trash), then turn sync off and on to start fresh');
+   f.root=await syMkGuard('Horizon','');f.made=Date.now();f.subs={};SYQ=1;save();SYQ=0}}
+ const kids=await sySearch("parentId = '"+f.root+"' and mimeType = '"+FOLD+"' and trashed = false",null,1),subs={};
+ kids.forEach(k=>{if(SYSUB.includes(k.title)&&!subs[k.title])subs[k.title]=k.id});
+ for(const n of SYSUB){if(subs[n])continue;if(f.subs&&f.subs[n]){const m=await syMeta(f.subs[n]);if(m&&!m.trashed){subs[n]=f.subs[n];continue}}subs[n]=await syMkGuard(n,f.root)}
+ f.subs=subs}
 </script></body></html>

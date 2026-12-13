@@ -491,6 +491,19 @@ input::-webkit-datetime-edit{padding:0}
 .rsn{flex:none;width:26px;height:26px;margin-top:6px;border-radius:50%;background:var(--primary,#2b5876);color:#fff;font:700 12px/1 system-ui;display:grid;place-items:center;border:0;padding:0}
 .rsq{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
 .rsthumb{width:100%;max-height:220px;object-fit:cover;border-radius:12px;border:1px solid var(--bd);margin:0 0 10px;display:block}
+#si{position:fixed;inset:0;z-index:850;background:var(--bg,#f3f2ee);overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:max(24px,env(safe-area-inset-top)) 16px 32px}
+#si .sibox{width:100%;max-width:560px;text-align:center;margin-top:4vh}
+#si .silogo{display:flex;align-items:center;justify-content:center;gap:8px;font-size:18px;margin-bottom:18px;color:var(--tx,#1d2a33)}
+#si h1{font-size:24px;margin:6px 0 6px}
+#si p{margin:6px auto 14px;max-width:440px}
+#si .sipg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin:16px 0}
+#si .sip{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 10px;border:1px solid var(--bd,#d9d6cf);border-radius:16px;background:var(--card,#fff);cursor:pointer;font:inherit;color:inherit;min-height:44px}
+#si .sip:hover,#si .sip:focus-visible{border-color:var(--pr,#2e6a8a);box-shadow:0 0 0 3px rgba(46,106,138,.15)}
+#si .sip.pre{border-color:var(--pr,#2e6a8a)}
+#si .sip small{color:var(--mu,#6b7378);font-size:12px}
+#si .siav{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;color:#fff;font-style:normal;font-weight:700}
+#si .sihd{display:flex;flex-direction:column;align-items:center;gap:8px}
+#si .sipin{display:block;margin:10px auto;width:12em;max-width:100%;font-size:24px;letter-spacing:.4em;text-align:center;padding:10px;border-radius:12px;border:1px solid var(--bd,#d9d6cf);background:var(--card,#fff);color:inherit}
 </style></head><body><header class="kn"><div class="knw"><a class="klg" href="#" onclick="V.tab='dash';V.dp=0;V.dadd=0;kMenu(false);render();return false"><span class="klt"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="14" r="3"/></svg></span><h1 style="font:inherit;margin:0">Kinfold</h1></a><nav id="nav" aria-label="Sections"></nav><div class="kna"><button class="knp" onclick="kNew()" aria-label="New"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="knl">New</span></button><button class="kav ksb" onclick="shareOpen()" aria-label="Share Kinfold"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg><span>Share</span></button><div class="kuw"><button class="kav" id="kav" onclick="kUser()" aria-haspopup="menu" aria-expanded="false" aria-label="Account and appearance"></button><div id="kud" class="kud" role="menu" hidden></div></div><button class="knm" id="knm" onclick="kMenu()" aria-label="Menu: pages, share and settings" aria-haspopup="true" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div></div><div id="kmp" class="kmp" hidden></div></header><div class="wrap">
 <div class="hd kph"><div class="mu sm" id="sub"></div><div class="mu sm" id="clk"></div></div>
 <main id="app"></main>
@@ -2584,8 +2597,8 @@ function shJoinCheck(){if(!PWA||!location.hash||location.hash.indexOf('join=')<0
  <div class="shbt"><button class="btn pri" onclick="shJoinGo()">Join family</button><button class="btn" onclick="shJoinClose()">Not now</button></div></div></div></div>`}
 function shJoinClose(){const b=$('#shj');if(b)b.remove();SHJ=null}
 async function shJoinGo(){const j=SHJ;shJoinClose();if(!j)return;await kfJoin(j.code,1);if(!(typeof kfOk==='function'&&kfOk()))return;
- if(j.as&&S.fam.some(m=>m.id===j.as)){S.fam.forEach(m=>{if(m.id===j.as)m.me=1;else delete m.me});save();render()}
- const nm=j.as&&fp(j.as)?fp(j.as).n:'',st=shStand(),b=document.createElement('div');b.id='shj';document.body.appendChild(b);
+ if(j.as&&S.fam.some(m=>m.id===j.as)){V.si={open:1,step:'pick',pre:j.as};render()}
+ const nm='',st=shStand(),b=document.createElement('div');b.id='shj';document.body.appendChild(b);
  b.innerHTML=`<div class="kmb"><div class="kmd shd" role="dialog" aria-modal="true" aria-label="Joined"><div class="kmh"><b>${IC('check',18)} ${nm?'Welcome, '+E(nm)+'!':'You’re in!'}</b><button class="kmx" onclick="shJoinClose()" aria-label="Close">${IC('x',18)}</button></div><div class="kmo">
  <p style="margin:0 0 8px">This device now shares ${j.from?E(j.from)+'’s':'the'} family records and keeps them in sync.</p>
  ${st?'':shInstallHtml()}
@@ -3602,4 +3615,72 @@ function tdCard(){if(!GM||!S.sy.on)return'';const T=V.td||{};
  ${T.done||(!T.busy&&T.moved)?`<div class="sm" role="status"><b>Moved ${T.moved} cop${T.moved===1?'y':'ies'} to the Drive trash.</b>${T.copied?' Copied '+T.copied+' older snapshot'+(T.copied===1?'':'s')+' into the kept folder first.':''}${T.stop?' Stopped early; run it again to carry on.':''}</div>`:''}
  ${T.kept&&T.kept.length?`<div class="sm wa" style="margin-top:6px"><b>Left alone: ${T.kept.length} cop${T.kept.length===1?'y':'ies'}</b> holding records Kinfold doesn’t have now (often things deleted since Dec 12).</div>${T.kept.slice(0,20).map(k=>`<div class="sm mu">• ${E(k.items.join('; '))}${k.more?' and '+k.more+' more':''} <a href="https://drive.google.com/drive/folders/${encodeURIComponent(k.id)}" target="_blank" rel="noopener">open</a></div>`).join('')}${T.kept.length>20?`<div class="sm mu">…and ${T.kept.length-20} more.</div>`:''}<div class="ctl"><button class="ab" ${T.busy?'disabled':''} onclick="tdMoveKept()">Move these to the trash too</button></div>`:''}
  </div>`}
+
+/* ---------- Sign in: who is using Kinfold on this device ----------
+   The signed-in person is kept on this device only (never shared). Each person can add a PIN, stored in the family data as a
+   salted hash, so nobody picks the wrong person by accident. It's a family lock, not bank-grade security. */
+const SIK='kinfold_who';
+const siWho=()=>{try{return localStorage.getItem(SIK)||''}catch(e){return''}};
+const siPin=id=>S.pins&&S.pins[id]&&S.pins[id].h?S.pins[id]:null;
+async function siHash(id,pin,salt){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('kinfold-pin|'+salt+'|'+id+'|'+pin));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function siNeed(){const fam=S.fam||[];if(fam.length<2)return false;if(V.si&&V.si.open)return true;const w=siWho();return!w||!fam.some(m=>m.id===w)||w!==kfMe()}
+function siOpen(){V.si={open:1,step:'pick'};siPaint(1)}
+function siClose(){if(!siWho()||siWho()!==kfMe())return;V.si=null;siPaint(1)}
+function siPick(id){const p=fp(id);if(!p)return;const S2=V.si=Object.assign({},V.si||{},{id,err:'',pin:''});
+ if(siPin(id)){S2.step='pin'}else{S2.step=siSelfQ(id)?'self':'done';if(S2.step==='done')return siFinish(id,true)}siPaint(1);if(S2.step==='pin')setTimeout(()=>{const i=$('#sipin');if(i)i.focus()},50)}
+// Self entries saved on this device belong to whoever was signed in; ask before handing them to someone else
+const siSelfQ=id=>{const old=kfMe();return!!(old&&old!==id&&typeof ksEmpty==='function'&&!ksEmpty(S.self))};
+async function siCheck(){const s=V.si,p=siPin(s.id),pin=String((($('#sipin')||{}).value)||'').trim();if(!p)return;
+ if((s.lock||0)>Date.now()){s.err='Too many tries. Wait a moment and try again.';return siPaint(1)}
+ if(!/^\d{4,8}$/.test(pin)){s.err='Enter the PIN (4 to 8 digits).';return siPaint(1)}
+ if(await siHash(s.id,pin,p.s)!==p.h){s.tries=(s.tries||0)+1;if(s.tries>=5){s.lock=Date.now()+30000;s.tries=0}s.err='That PIN isn’t right.';return siPaint(1)}
+ s.step=siSelfQ(s.id)?'self':'done';if(s.step==='done')return siFinish(s.id,true);siPaint(1)}
+function siFinish(id,keepSelf){const old=kfMe();
+ if(old!==id){
+  // park the old person's device-only things, bring back the new person's
+  try{const emp=typeof ksEmpty==='function'&&ksEmpty(S.self);if(!keepSelf||emp){if(old&&!emp)localStorage.setItem('kinfold_self:'+old,JSON.stringify(S.self||{}));const st=localStorage.getItem('kinfold_self:'+id);S.self=st?JSON.parse(st):{};if(st)localStorage.removeItem('kinfold_self:'+id);if(typeof selfDef==='function')selfDef()}}catch(e){}
+  try{if(old&&typeof KSK!=='undefined'){const k=localStorage.getItem(KSK);if(k)localStorage.setItem(KSK+':'+old,k);const b=localStorage.getItem(KSBK);if(b)localStorage.setItem(KSBK+':'+old,b);const nb=localStorage.getItem(KSBK+':'+id);if(nb)localStorage.setItem(KSBK,nb);else localStorage.removeItem(KSBK);KSBASE=nb?JSON.parse(nb):null}}catch(e){}
+  if(typeof KS!=='undefined'){KS.mid=null;KS.cache=null;KS.sig='';KS.shared={};KS.need=0;KS.err=''}
+  S.fam.forEach(m=>{if(m.id===id)m.me=1;else delete m.me})}
+ try{localStorage.setItem(SIK,id)}catch(e){}
+ const p=fp(id);V.si=siPin(id)?null:{open:1,step:'offer',id};save();render();
+ if(typeof kfSync==='function'&&typeof kfOk==='function'&&kfOk())setTimeout(()=>kfSync(1),300);
+ toast('Signed in as '+(p?p.n:'you'))}
+async function siSetPin(){const s=V.si,a=String((($('#sinew')||{}).value)||'').trim(),b=String((($('#sinew2')||{}).value)||'').trim();
+ if(!/^\d{4,8}$/.test(a)){s.err='Use 4 to 8 digits.';return siPaint(1)}if(a!==b){s.err='The two PINs don’t match.';return siPaint(1)}
+ const salt=ksB?ksB(crypto.getRandomValues(new Uint8Array(12))):String(Math.random()).slice(2),h=await siHash(s.id,a,salt);
+ chg(()=>{S.pins=S.pins||{};S.pins[s.id]={s:salt,h,at:Date.now()}});V.si=null;siPaint(1);toast('PIN saved')}
+function siPinOpen(){const id=kfMe();if(!id)return;V.si={open:1,step:'setpin',id};siPaint(1);setTimeout(()=>{const i=$('#sinew');if(i)i.focus()},50)}
+function siPinOff(){const id=kfMe();if(!id||!siPin(id))return;if(!confirm('Remove your PIN? Anyone on a device could then pick you when signing in.'))return;chg(()=>{delete S.pins[id]});V.si=null;siPaint(1)}
+let SIKEY='';
+function siPaint(force){let el=$('#si');if(!siNeed()&&!(V.si&&V.si.open)){if(el)el.remove();SIKEY='';return}
+ if(!V.si)V.si={step:'pick'};const s=V.si,key=JSON.stringify([s.step,s.id,s.err,s.pre,kfMe(),siWho(),(S.fam||[]).map(m=>m.id+m.n),Object.keys(S.pins||{})]);
+ if(el&&!force&&key===SIKEY)return;SIKEY=key;if(!el){el=document.createElement('div');el.id='si';document.body.appendChild(el)}
+ const fam=[...(S.fam||[])].sort((a,b)=>(a.kid?1:0)-(b.kid?1:0)),cur=kfMe(),w=siWho(),p=s.id&&fp(s.id),canX=w&&w===cur;
+ const av=(m,sz)=>`<i class="siav" style="background:${dCol(m.id)};width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.4)}px">${E(dIni(m.n))}</i>`;
+ let body='';
+ if(s.step==='pick')body=`<h1>Who’s using Kinfold?</h1><p class="sm mu">Pick yourself. This device remembers you until you switch.${cur&&!w?` Kinfold had this device down as <b>${E((fp(cur)||{}).n||'')}</b>, so please check.`:''}</p>
+  <div class="sipg">${fam.map(m=>`<button class="sip${m.id===(s.pre||'')?' pre':''}" onclick="siPick('${m.id}')">${av(m,56)}<b>${E(m.n)}</b><small>${m.id===cur&&w?'Signed in now':m.kid?'Child':'Adult'}${siPin(m.id)?' · 🔒 PIN':''}</small></button>`).join('')}</div>
+  ${canX?`<div class="ctl" style="justify-content:center"><button class="btn" onclick="siClose()">Cancel</button></div>`:''}`;
+ else if(s.step==='pin')body=`<div class="sihd">${av(p,64)}<h1>Hi, ${E(p.n)}</h1></div><p class="sm mu">Enter your PIN.</p>
+  <form onsubmit="event.preventDefault();siCheck()"><input id="sipin" class="sipin" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="8" aria-label="PIN">
+  ${s.err?`<div class="sm bad" role="alert">${E(s.err)}</div>`:''}<div class="ctl" style="justify-content:center"><button class="btn pri" type="submit">Sign in</button><button class="btn" type="button" onclick="V.si.step='pick';V.si.err='';siPaint(1)">Back</button></div></form>
+  <p class="sm mu">Forgot it? Someone signed in as ${E(p.n)} can remove it on another device (menu › Remove my PIN).</p>`;
+ else if(s.step==='self'){const o=fp(cur);body=`<div class="sihd">${av(p,64)}<h1>One question, ${E(p.n)}</h1></div>
+  <p>This device has a Self page (habits, check-ins, vision) that was saved while it was signed in as <b>${E(o?o.n:'someone else')}</b>. Whose is it?</p>
+  <div class="ctl" style="justify-content:center;flex-direction:column;align-items:stretch;max-width:360px;margin:0 auto"><button class="btn pri" onclick="siFinish('${s.id}',true)">It’s mine: keep it as ${E(p.n)}’s</button><button class="btn" onclick="siFinish('${s.id}',false)">It’s ${E(o?o.n:'theirs')}’s: set it aside for them</button></div>
+  <p class="sm mu">Set aside means it stays on this device for ${E(o?o.n:'them')} and comes back if they sign in here.</p>`}
+ else if(s.step==='offer')body=`<div class="sihd">${av(p,64)}<h1>You’re in, ${E(p.n)}</h1></div><p>Add a PIN so nobody signs in as you by mistake? It works on every family device.</p>
+  <div class="ctl" style="justify-content:center"><button class="btn pri" onclick="V.si.step='setpin';siPaint(1);setTimeout(()=>{const i=$('#sinew');if(i)i.focus()},50)">Add a PIN</button><button class="btn" onclick="V.si=null;siPaint(1)">Not now</button></div>`;
+ else if(s.step==='setpin')body=`<div class="sihd">${av(p||fp(kfMe()),64)}<h1>${siPin(s.id)?'Change':'Add'} your PIN</h1></div><p class="sm mu">4 to 8 digits. You’ll enter it when signing in on a device. It’s a family lock to prevent mix-ups, not bank-grade security, so don’t reuse your bank PIN.</p>
+  <form onsubmit="event.preventDefault();siSetPin()"><input id="sinew" class="sipin" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="new-password" maxlength="8" aria-label="New PIN"><input id="sinew2" class="sipin" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="new-password" maxlength="8" aria-label="New PIN again" placeholder="again">
+  ${s.err?`<div class="sm bad" role="alert">${E(s.err)}</div>`:''}<div class="ctl" style="justify-content:center"><button class="btn pri" type="submit">Save PIN</button><button class="btn" type="button" onclick="V.si=null;siPaint(1)">Cancel</button></div></form>`;
+ el.innerHTML=`<div class="sibox" role="dialog" aria-modal="true" aria-label="Sign in"><div class="silogo">${typeof IC==='function'?IC('home',22):''}<b>Kinfold</b></div>${body}</div>`}
+{const r0=render;render=function(){const x=r0.apply(this,arguments);try{siPaint()}catch(e){}return x}}
+{const u0=kUserMenu;kUserMenu=function(){const h=u0.apply(this,arguments),i=h.indexOf('</div></div>');if(i<0)return h;const id=kfMe(),n=(fp(id)||{}).n||'';
+ return h.slice(0,i+12)+`<button class="kudi" role="menuitem" onclick="kUser(false);siOpen()">${IC('users',16)} Not ${E(n)}? Switch person</button><button class="kudi" role="menuitem" onclick="kUser(false);siPinOpen()">${IC('check',16)} ${siPin(id)?'Change my PIN':'Add a PIN'}</button>${siPin(id)?`<button class="kudi" role="menuitem" onclick="kUser(false);siPinOff()">${IC('check',16)} Remove my PIN</button>`:''}`+h.slice(i+12)}}
+// keep the personal Self key per person, so switching people on one device doesn't lose anyone's key
+if(typeof ksLoad==='function'){const l0=ksLoad;ksLoad=function(mid){let o=null;try{o=JSON.parse(localStorage.getItem(KSK+':'+mid))}catch(e){}return o&&o.mid===mid?o:l0(mid)};
+ const s0=ksSaveKey;ksSaveKey=function(){s0();try{if(KS.mid)localStorage.setItem(KSK+':'+KS.mid,localStorage.getItem(KSK))}catch(e){}}}
+setTimeout(()=>{try{siPaint()}catch(e){}},0);
 </script></body></html>

@@ -1480,7 +1480,7 @@ function hmPantry(){
  return`${paCard()}<div class="card"><b>What’s in the house</b><div class="sm mu">Quantities drop when you tick a planned meal as made, and anything that runs low lands on the grocery list.</div>
  <div class="f"><label>Item<input id="pn"></label><label>Amount<input id="pq" type="number" min="0" step="any"></label><label>Unit<input id="pu" placeholder="cup, lb, g, can…" style="width:7em"></label><label>Low at<input id="pl" type="number" min="0" step="any" style="width:5em"></label><label>Use by<input id="pe" type="date"></label><button class="btn pri" onclick="pnAdd()">Add</button></div>
  <label class="sm">Or paste a list (one per line, like “2 lb chicken thighs”)<textarea id="pp" rows="3" style="width:100%"></textarea></label><div class="ctl"><button class="btn" onclick="pnPaste()">Add pasted items</button></div></div>
- ${S.pantry.length?S.pantry.slice().sort((a,b)=>a.n.localeCompare(b.n)).map(p=>{const lo=p.q!==''&&+p.q<=(+p.low||0),ex=p.exp&&p.exp<TODAY;return`<div class="rec" style="border-left:4px solid ${lo||ex?'var(--wa)':'var(--bd)'}"><div class="rb"><div class="rt"><b>${E(p.n)}</b>${lo?' <span class="wa sm">low</span>':''}${ex?' <span class="bad sm">past use-by</span>':''}${p.from?` <span class="mu sm">from orders, last bought ${lbl(p.buy)}</span>`:''}</div>${thumbBox(p)}<div class="f"><label>Amount<input type="number" min="0" step="any" value="${E(p.q)}" style="width:6em" onchange="pnSet('${p.id}','q',this.value)"></label><label>Unit<input value="${E(p.u)}" style="width:6em" onchange="pnSet('${p.id}','u',this.value)"></label><label>Low at<input type="number" min="0" step="any" value="${E(p.low)}" style="width:5em" onchange="pnSet('${p.id}','low',this.value)"></label><label>Use by<input type="date" value="${E(p.exp||'')}" onchange="pnSet('${p.id}','exp',this.value)"></label><button class="ab" onclick="del('pantry','${p.id}')">Remove</button></div></div></div>`}).join(''):'<div class="card mu">Nothing recorded yet. Add what you have so suggestions and “used up” tracking are real. A blank amount means “have it, not counting”.</div>'}`}
+ ${S.pantry.length?S.pantry.slice().sort((a,b)=>a.n.localeCompare(b.n)).map(p=>{const lo=p.q!==''&&+p.q<=(+p.low||0),ex=p.exp&&p.exp<TODAY;return`<div class="rec" style="border-left:4px solid ${lo||ex?'var(--wa)':'var(--bd)'}"><div class="rb"><div class="rt"><b>${E(p.n)}</b>${lo?' <span class="wa sm">low</span>':''}${ex?' <span class="bad sm">past use-by</span>':''}${p.from?` <span class="mu sm">from orders, last bought ${lbl(p.buy)}</span>`:''}</div>${p.from&&paFrom(p)?`<div class="sm mu">${p.bq>1?p.bq+' × ':''}${paFrom(p)}</div>`:''}${thumbBox(p)}<div class="f"><label>Amount<input type="number" min="0" step="any" value="${E(p.q)}" style="width:6em" onchange="pnSet('${p.id}','q',this.value)"></label><label>Unit<input value="${E(p.u)}" style="width:6em" onchange="pnSet('${p.id}','u',this.value)"></label><label>Low at<input type="number" min="0" step="any" value="${E(p.low)}" style="width:5em" onchange="pnSet('${p.id}','low',this.value)"></label><label>Use by<input type="date" value="${E(p.exp||'')}" onchange="pnSet('${p.id}','exp',this.value)"></label><button class="ab" onclick="del('pantry','${p.id}')">Remove</button></div></div></div>`}).join(''):'<div class="card mu">Nothing recorded yet. Add what you have so suggestions and “used up” tracking are real. A blank amount means “have it, not counting”.</div>'}`}
 
 const thumbBox=p=>`<div class="sm" style="margin:4px 0">${(p.img||p.iu)?`<img src="${E(p.img||p.iu)}" alt="${E(p.n)}" width="48" height="48" referrerpolicy="no-referrer" onerror="this.remove()" style="border-radius:8px;object-fit:cover;vertical-align:middle"> `:''}<label class="mu">${(p.img||p.iu)?'Change photo':'Add a photo'} <input type="file" accept="image/*" style="max-width:9em" onchange="pnImg('${p.id}',this)"></label>${(p.img||p.iu)?` <button class="ab" onclick="chg(()=>{const q=S.pantry.find(x=>x.id==='${p.id}');q.img='';q.iu='';q.imgSrc='user'})">Remove photo</button>`:''}</div>`;
 function pnImg(id,inp){const f=inp.files&&inp.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{try{const c=document.createElement('canvas'),z=Math.min(1,96/Math.min(im.width,im.height)),w=Math.round(im.width*z),h=Math.round(im.height*z),sz=96,cx=c.getContext('2d');c.width=sz;c.height=sz;const sc=Math.max(sz/im.width,sz/im.height);cx.drawImage(im,(sz-im.width*sc)/2,(sz-im.height*sc)/2,im.width*sc,im.height*sc);const d=c.toDataURL('image/jpeg',.72);URL.revokeObjectURL(u);chg(()=>{const p=S.pantry.find(x=>x.id===id);if(p){p.img=d;p.iu='';p.imgSrc='user'}})}catch(e){toast('Couldn’t use that photo')}};im.onerror=()=>toast('Couldn’t read that photo');im.src=u}
@@ -1862,17 +1862,18 @@ async function ordLookup(){const I=V.oi;if(!I||!I.items||I.lkb)return;let sm=nul
  I.lkb=0;set((found.length?'Filled '+found.length+': '+found.join(', ')+'. ':'Nothing could be filled in. ')+(blank.length?'Left blank (no readable label and the size varies by brand): '+blank.join(', ')+'. Type those in if you know them. ':'')+((I.skipped||[]).length?'The picture couldn’t be sent for: '+I.skipped.join(', ')+'. ':'')+fail);ordDraft()}
 function ordSet(i,k,v){const x=V.oi&&V.oi.items[i];if(!x)return;x[k]=k==='q'?Math.max(1,Math.min(99,Math.round(+v)||1)):k==='inc'?(v?1:0):v;if(k==='sz')x.ss=v?'you':'';ordDraft();if(k==='n'||k==='inc')render()}
 function ordCommit(){const I=V.oi;if(!I||!I.items)return;const ds=g('od2')||I.ds,store=(g('os2')||I.store||'').trim();if(!/^\d{4}-\d{2}-\d{2}$/.test(ds)||ds>TODAY)return toast('Set the delivery date (it can’t be in the future)');
- const it=I.items.filter(x=>x.inc&&x.n.trim()).map(x=>({id:uid(),n:x.n.trim().toLowerCase(),p:x.p,q:x.q,sz:parseSize(x.sz),szs:x.ss||'',img:x.img||'',iu:x.iu||'',c:x.c>0?+x.c:''}));if(!it.length)return toast('Tick at least one item');
+ const it=I.items.filter(x=>x.inc&&x.n.trim()).map(x=>({id:uid(),n:x.n.trim().toLowerCase(),p:x.p,q:x.q,sz:parseSize(x.sz),szs:x.ss||'',szl:x.sz||'',img:x.img||'',iu:x.iu||'',c:x.c>0?+x.c:''}));if(!it.length)return toast('Tick at least one item');
  const sig=o=>o.ds+'|'+o.store.toLowerCase()+'|'+o.items.map(i=>nn(i.n)+i.q).sort().join(',');const tot=Math.max(0,+g('ot2')||0),o={id:uid(),ds,store,items:it,total:tot},dup=S.orders.find(x=>sig(x)===sig(o));if(dup)return toast('That order is already imported');
  chg(()=>{S.orders.push(o);const r=ordApplyNow();S.hm.lastStore=store||S.hm.lastStore||'';S.od=null;V.ods='';V.oss=null;V.ot='';V.oi=null;V.hn='Imported '+it.length+' items from '+lbl(ds)+'. '+ordMsg(r)+' See them under Pantry.'})}
-function ordGroups(){const buys=[];S.orders.forEach(o=>o.items.forEach(i=>buys.push({ds:o.ds,store:o.store,oid:o.id,n:i.n,p:i.p,q:+i.q||1,sz:i.sz,szs:i.szs,img:i.img,iu:i.iu})));buys.sort((a,b)=>a.ds<b.ds?-1:a.ds>b.ds?1:0);
+function ordGroups(){const buys=[];S.orders.forEach(o=>o.items.forEach(i=>buys.push({ds:o.ds,store:o.store,oid:o.id,n:i.n,p:i.p,q:+i.q||1,sz:i.sz,szs:i.szs,szl:i.szl||'',c:i.c,img:i.img,iu:i.iu})));buys.sort((a,b)=>a.ds<b.ds?-1:a.ds>b.ds?1:0);
  const gs=[];buys.forEach(b=>{const t=ordTok(b.n);let g=gs.find(x=>ordSim(x.t,t));if(!g){g={t,n:b.n,buys:[]};gs.push(g)}g.buys.push(b);g.n=b.n;g.t=t});
  const fresh=+S.hm.fresh||21;gs.forEach(g=>{g.last=g.buys[g.buys.length-1];g.pic=([...g.buys].reverse().find(b=>b.img||b.iu)||{});const dates=[...new Set(g.buys.map(b=>b.ds))],gaps=dates.slice(1).map((d,i)=>dsince(dates[i])-dsince(d));g.avg=gaps.length?gaps.reduce((a,b)=>a+b,0)/gaps.length:0;g.days=dsince(g.last.ds);
   g.on=gaps.length?g.days<=1.5*Math.max(g.avg,1):g.days<=fresh;g.due=gaps.length?g.days>=.9*Math.max(g.avg,1):false;
   let u=g.last.sz?g.last.sz.u:'',n=g.last.q*(g.last.sz?g.last.sz.n:1);g.amt={n:r2(n),u};g.older=g.buys.length-1});
  return gs.sort((a,b)=>(b.due-a.due)||a.n.localeCompare(b.n))}
 function ordApplyNow(){const G=ordGroups();let n=0,skip=[];G.forEach(g=>{const p=S.pantry.find(x=>nn(x.n)===nn(g.n)||ordSim(ordTok(x.n),g.t));const q=g.on?g.amt.n:0;if(p&&!p.from){skip.push(p.n);return}
- if(p){p.q=q;p.u=g.amt.u;p.buy=g.last.ds;if(!p.img&&!p.iu||p.imgSrc==='order'){p.img=g.pic.img||'';p.iu=g.pic.iu||'';p.imgSrc='order'}}else S.pantry.push({id:uid(),n:g.n,q,u:g.amt.u,low:'',exp:'',from:'order',buy:g.last.ds,img:g.pic.img||'',iu:g.pic.iu||'',imgSrc:'order'});n++});return{n,skip}}
+ const L=g.last,det={prod:L.p||'',szl:L.szl||(L.sz?L.sz.n+(L.sz.u?' '+L.sz.u:''):''),cost:+L.c>0?r2(+L.c/(+L.q||1)):'',store:L.store||'',bq:+L.q||1};
+ if(p){p.q=q;p.u=g.amt.u;p.buy=g.last.ds;Object.assign(p,det);if(!p.img&&!p.iu||p.imgSrc==='order'){p.img=g.pic.img||'';p.iu=g.pic.iu||'';p.imgSrc='order'}}else S.pantry.push(Object.assign({id:uid(),n:g.n,q,u:g.amt.u,low:'',exp:'',from:'order',buy:g.last.ds,img:g.pic.img||'',iu:g.pic.iu||'',imgSrc:'order'},det));n++});return{n,skip}}
 const ordMsg=r=>'Pantry updated from orders: '+r.n+' item'+(r.n===1?'':'s')+'.'+(r.skip.length?' Left alone because you track them by hand: '+r.skip.join(', ')+'.':'');
 function ordApply(){chg(()=>{V.hn=ordMsg(ordApplyNow())})}
 function ordDue(){const G=ordGroups().filter(g=>g.due||(g.older&&!g.on));let n=0;chg(()=>{G.forEach(g=>{if(addGroc(g.n,g.amt.n,g.amt.u,'usually every '+Math.round(g.avg)+' days, last bought '+lbl(g.last.ds),g.last.q))n++});V.hn=n+' item'+(n===1?'':'s')+' added to the grocery list.'})}
@@ -3792,14 +3793,16 @@ let IBBUSY=0,IBLAST=0;
 function ibDef(){amzDef();S.ib=Object.assign({o:[],ack:[],at:0,rat:0,old:0,open:''},S.ib||{});if(!Array.isArray(S.ib.o))S.ib.o=[];if(!Array.isArray(S.ib.ack))S.ib.ack=[]}
 async function ibReq(path,body){const r=await fetch(KF.url+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+KF.code,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,cache:'no-store'});
  let j={};try{j=await r.json()}catch(e){}if(r.status===404)return{old:1};if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j}
-const ibKey=x=>(x.src||'email')+'|'+(x.order||x.date||'');
+const ibKey=x=>(x.src||'email')+'|'+(x.order||((x.date||'')+'|'+nn(x.store||'')));
 const ibNum=(v,lo,hi)=>typeof v==='number'&&v>lo&&v<hi?r2(v):'';
 function ibToAmz(x){const R=HS().rooms,c=x.clothing&&typeof x.clothing==='object'?x.clothing:null,it={id:uid(),ibid:x.id,src:x.src||'',n:String(x.n).slice(0,90),brand:String(x.brand||'').slice(0,40),model:String(x.model||'').slice(0,40),
   qty:Math.max(1,Math.min(99,Math.round(+x.qty||1))),price:ibNum(x.price,0,100000),bought:/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')?x.date:'',order:String(x.order||'').slice(0,30),status:x.status||'other',kind:x.kind,
   cat:INVC.includes(x.cat)?x.cat:'Other',room:(R.find(r=>nn(r.n)===nn(x.room||''))||{}).id||'',wm:+x.warrantyMonths>0&&+x.warrantyMonths<=120?Math.round(+x.warrantyMonths):0,
   cl:x.kind==='clothing'?{type:CLT.includes(c&&c.type)?c.type:'Other',color:String(c&&c.color||'').slice(0,30),size:String(c&&c.size||'').slice(0,20),dressy:Math.max(1,Math.min(5,Math.round(+(c&&c.dressy)||2))),season:['all','warm','cold'].includes(c&&c.season)?c.season:'all'}:null,who:kfMe()||''};
  it.dup=amzDup(it);it.on=!it.dup&&!/cancel|return|refund/.test(it.status)?1:0;return it}
-function ibToOrd(x){return{id:x.id,n:String(x.n).toLowerCase().replace(/\s+/g,' ').trim().slice(0,80),p:String(x.product||x.n).slice(0,120),q:Math.max(1,Math.min(99,Math.round(+x.qty||1))),sz:String(x.size||'').slice(0,20),c:ibNum(x.price,0,5000),nf:x.kind==='household'?1:0}}
+function ibToOrd(x){const q=+x.qty>0?+x.qty:1,w=Math.abs(q-Math.round(q))>.001,pr=+x.price>0?+x.price:0;
+ return{id:x.id,n:String(x.n).toLowerCase().replace(/\s+/g,' ').trim().slice(0,80),p:String(x.product||x.n).slice(0,120),
+  q:w?1:Math.max(1,Math.min(99,Math.round(q))),sz:w?r2(q)+' lb':String(x.size||'').slice(0,20),c:ibNum(pr*q,0,5000),nf:x.kind==='household'?1:0}}
 // Consumables (grocery, household) keep only the most recent purchase of each product: an older one waiting for review is
 // retired when a newer one arrives or was already imported. Items in the same order are left alone. Home and clothing are untouched.
 const ibNorm=s=>String(s||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
@@ -3820,14 +3823,15 @@ async function ibPull(force){ibDef();if(!kfOk()||IBBUSY)return;if(!force&&Date.n
   const q0=A.q.length;A.q=A.q.filter(x=>!x.ibid||R.has(x.ibid));ch+=q0-A.q.length;
   S.ib.o.forEach(o=>{const n0=o.items.length;o.items=o.items.filter(i=>R.has(i.id));ch+=n0-o.items.length});S.ib.o=S.ib.o.filter(o=>o.items.length);
   if(S.ib.open&&!S.ib.o.some(o=>o.key===S.ib.open))S.ib.open='';
-  const have=new Set(A.q.map(x=>x.ibid).filter(Boolean));S.ib.o.forEach(o=>o.items.forEach(i=>have.add(i.id)));const skip=[];
-  items.forEach(x=>{if(!x||!x.id||have.has(x.id)||gone.has(x.id))return;
-   if(x.kind==='home'||x.kind==='clothing'){A.q.push(ibToAmz(x));nw++}
-   else if(x.kind==='grocery'||x.kind==='household'){const key=ibKey(x);let o=S.ib.o.find(y=>y.key===key);
-    if(!o){o={key,src:x.src||'',store:String(x.store||(x.src==='instacart'?'Instacart':'')).slice(0,60),ds:/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')?x.date:'',order:String(x.order||'').slice(0,40),tot:ibNum(x.total,0,50000),items:[]};S.ib.o.push(o)}
-    o.items.push(ibToOrd(x));nw++}
+  const have=new Set(A.q.map(x=>x.ibid).filter(Boolean)),prev=new Set(S.ib.o.flatMap(o=>o.items.map(i=>i.id))),before=JSON.stringify(S.ib.o),skip=[],O=[];
+  items.forEach(x=>{if(!x||!x.id||gone.has(x.id))return;
+   if(x.kind==='home'||x.kind==='clothing'){if(!have.has(x.id)){A.q.push(ibToAmz(x));nw++}}
+   else if(x.kind==='grocery'||x.kind==='household'){const key=ibKey(x);let o=O.find(y=>y.key===key);
+    if(!o){o={key,src:x.src||'',store:String(x.store||(x.src==='instacart'?'Instacart':'')).slice(0,60),ds:/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')?x.date:'',order:String(x.order||'').slice(0,40),tot:ibNum(x.total,0,50000),items:[]};O.push(o)}
+    o.items.push(ibToOrd(x));if(!prev.has(x.id))nw++}
    else skip.push(x.id)});
-  const old=ibNewest();ch+=old;nw=Math.max(0,nw-old);
+  S.ib.o=O;if(S.ib.open&&!O.some(o=>o.key===S.ib.open))S.ib.open='';
+  const old=ibNewest();nw=Math.max(0,nw-old);if(JSON.stringify(S.ib.o)!==before)ch++;
   S.ib.o.sort((a,b)=>a.ds<b.ds?-1:1);S.ib.at=Date.now();S.ib.rat=r.at||0;if(skip.length)ibAck(skip);
   if(nw||ch){save();render()}else save();if(nw)toast(nw+' new item'+(nw===1?'':'s')+' from your order emails. See Home.')}
  catch(e){}finally{IBBUSY=0}}
@@ -3844,9 +3848,32 @@ function ibDrop(i){ibDef();const o=S.ib.o[i];if(!o||!confirm('Dismiss this order
 function ibBanner(){if(!kfOk())return'';ibDef();const q=S.amz.q.filter(x=>x.ibid).length,O=S.ib.o;if(!q&&!O.length)return'';
  return`<div class="card" id="ibc"><b>From your order emails</b>
  ${q?`<div class="rec"><div class="rb"><div class="rt">${q} home item${q===1?'':'s'} and clothes to review</div></div><button class="btn" onclick="V.hg='house';V.hs='rooms';V.hp=null;V.hpj=null;render();setTimeout(()=>{const e=document.getElementById('amzc');if(e)e.scrollIntoView({block:'start'})},50)">Review</button></div>`:''}
- ${O.map((o,i)=>`<div class="rec"><div class="rb"><div class="rt">${E(o.store||'Grocery order')}${o.ds?' · '+lbl(o.ds):''} · ${o.items.length} item${o.items.length===1?'':'s'}${o.tot?' · $'+o.tot:''}${S.ib.open===o.key?' <span class="sm mu">(open in Orders)</span>':''}</div></div><button class="btn" onclick="ibOpen(${i})">Review</button><button class="x" aria-label="Dismiss this order" onclick="ibDrop(${i})">×</button></div>`).join('')}</div>`}
+ ${O.length?`<div class="ctl"><button class="btn pri" onclick="ibImportAll()">Import all ${O.length} order${O.length===1?'':'s'} into the pantry</button></div>`:''}${O.map((o,i)=>`<div class="rec"><div class="rb"><div class="rt">${E(o.store||'Grocery order')}${o.ds?' · '+lbl(o.ds):''} · ${o.items.length} item${o.items.length===1?'':'s'}${o.tot?' · $'+o.tot:''}${S.ib.open===o.key?' <span class="sm mu">(open in Orders)</span>':''}</div></div><button class="btn" onclick="ibOpen(${i})">Review</button><button class="x" aria-label="Dismiss this order" onclick="ibDrop(${i})">×</button></div>`).join('')}</div>`}
 {const k0=kfSync;kfSync=async function(){const r=await k0.apply(this,arguments);try{if(KF&&!KF.err)ibPull()}catch(e){}return r}}
 setInterval(()=>{if(document.visibilityState==='visible')ibPull()},15*60e3);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ibPull()});
 try{ibDef()}catch(e){}
+
+/* ---------- Import all waiting orders at once, and keep each purchase's details through to the pantry ----------
+   Same path as reviewing one order: each order is saved to past orders (date, store, total; each item's name, product,
+   quantity, size and price), then the pantry is updated the usual way (newest purchase sets the amount and unit; anything
+   bought too long ago to still be around is set to 0; pantry items you track by hand are left alone). Household items
+   (paper towels, soap) are not food, so they stay out of the pantry, as in a single review. */
+// multipacks: "4 x 3.5 oz" is 14 oz
+{const p0=parseSize;parseSize=function(t){const m=/(\d+(?:\.\d+)?)\s*[x×]\s*(\d+(?:\.\d+)?\s*[a-z].*)$/i.exec(String(t||''));if(m){const r=p0(m[2]);if(r)return{n:r2(r.n*+m[1]),u:r.u}}return p0(t)}}
+const ordSig=o=>o.ds+'|'+String(o.store||'').toLowerCase()+'|'+o.items.map(i=>nn(i.n)+i.q).sort().join(',');
+function ibImportAll(){ibDef();const ok=o=>/^\d{4}-\d{2}-\d{2}$/.test(o.ds)&&o.ds<=TODAY,O=S.ib.o.filter(ok),later=S.ib.o.length-O.length;
+ if(!O.length)return toast('None of the waiting orders has a delivery date yet. Review them one at a time.');
+ const food=O.reduce((a,o)=>a+o.items.filter(i=>!i.nf).length,0),hh=O.reduce((a,o)=>a+o.items.filter(i=>i.nf).length,0);
+ if(!confirm('Import '+O.length+' order'+(O.length===1?'':'s')+' ('+food+' food item'+(food===1?'':'s')+') and update the pantry?'+(hh?'\n\n'+hh+' household item'+(hh===1?'':'s')+' (paper towels, soap and the like) won’t go into the pantry.':'')+'\n\nTo check an order first, tap Review on it instead.'))return;
+ const ids=[];let n=0,items=0,dup=0;
+ chg(()=>{O.slice().sort((a,b)=>a.ds<b.ds?-1:a.ds>b.ds?1:0).forEach(o=>{ids.push(...o.items.map(i=>i.id));
+   const it=o.items.filter(i=>!i.nf&&String(i.n||'').trim()).map(i=>({id:uid(),n:String(i.n).trim().toLowerCase(),p:i.p||'',q:+i.q||1,sz:parseSize(i.sz),szs:i.sz?'written':'',szl:i.sz||'',img:'',iu:'',c:+i.c>0?+i.c:''}));
+   if(!it.length)return;const oo={id:uid(),ds:o.ds,store:o.store||'',items:it,total:+o.tot>0?+o.tot:0};if(S.orders.some(x=>ordSig(x)===ordSig(oo))){dup++;return}
+   S.orders.push(oo);n++;items+=it.length;if(o.store)S.hm.lastStore=o.store});
+  const r=ordApplyNow(),keys=new Set(O.map(o=>o.key));S.ib.o=S.ib.o.filter(o=>!keys.has(o.key));if(keys.has(S.ib.open)){S.ib.open='';V.oi=null;S.od=null}
+  V.hn='Imported '+n+' order'+(n===1?'':'s')+' ('+items+' item'+(items===1?'':'s')+')'+(dup?', skipped '+dup+' already imported':'')+'. '+ordMsg(r)+(later?' '+later+' order'+(later===1?'':'s')+' without a delivery date still need'+(later===1?'s':'')+' a review.':'')+' See them under Pantry.';V.hg='kitchen';V.hs='pantry'});
+ ibAck(ids)}
+// pantry line: what was last bought, where, how big and for how much
+const paFrom=p=>[p.prod&&nn(p.prod)!==nn(p.n)?p.prod:'',p.szl||'',p.cost>0?'$'+(+p.cost).toFixed(2):'',p.store?'at '+p.store:''].filter(Boolean).map(E).join(' · ');
 </script></body></html>

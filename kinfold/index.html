@@ -514,7 +514,7 @@ let S={events:[],goals:[],tasks:[],ideas:[],cfg:{s:8,e:18,buf:20,days:[1,2,3,4,5
 try{const r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 S.cfg=Object.assign({tk:1200,kd:1050,br:450,ab:10,gt:10,pk:10,wr:10},S.cfg);S.cfg.tf=Object.assign({am:1.4,pm:1.5,we:1.15},S.cfg.tf||{});S.places=S.places&&S.places.length?S.places:[{id:'home',n:'Home',a:''}];S.legs=S.legs||{};S.tdone=S.tdone||{};S.log=S.log||[];S.tmove=S.tmove||{};S.tcx=S.tcx||{};
 let SYDIRTY=0,SYQ=0;let SV={ok:null,at:0};try{localStorage.setItem('horizon_probe','1');localStorage.removeItem('horizon_probe');SV.ok=1}catch(e){SV.ok=0}
-const save=()=>{if(!SYQ)SYDIRTY=1;try{localStorage.setItem(K,JSON.stringify(S));SV.ok=1;SV.at=Date.now()}catch(e){SV.ok=0}try{kfSoon();kpSoon()}catch(e){}};
+const save=()=>{if(typeof KX!=='undefined'&&KX.on){const k=KX.on;kxOut();try{return save()}finally{kxIn(k)}}if(!SYQ)SYDIRTY=1;try{localStorage.setItem(K,JSON.stringify(S));SV.ok=1;SV.at=Date.now()}catch(e){SV.ok=0}try{kfSoon();kpSoon()}catch(e){}};
 const $=s=>document.querySelector(s),g=id=>document.getElementById(id).value,uid=()=>Math.random().toString(36).slice(2,9);
 /* ---------- family sync through the Kinfold Cloudflare Worker ---------- */
 const KFU='https://kinfold-sync.elijah-h-smith114.workers.dev',KFK='kinfold_sync',KFB='kinfold_sync_base';
@@ -3369,7 +3369,7 @@ function ksView(id){const d=KS.shared[id].data||{},nm=E(fp(id).n),days=Object.ke
  ${w?`<div class="sm" style="margin-top:6px"><b>Life wheel</b> (${lbl(w.date)}): ${SFA.map(a=>a.i+' '+(w.scores[a.id]??'—')).join(' · ')}</div>`:''}
  ${d.vision?`<div class="sm" style="margin-top:6px"><b>Vision:</b> ${E(d.vision)}</div>`:''}${(d.values||[]).length?`<div class="sm"><b>Values:</b> ${E(d.values.map(v=>v.n||v).join(', '))}</div>`:''}
  ${!H.length&&!days.length&&!w?'<div class="sm mu">Nothing in their Self page yet.</div>':''}`}
-{const v0=vSelf;vSelf=function(){const me=typeof kfMe==='function'&&kfMe(),on=typeof kfOk==='function'&&kfOk();if(on&&KS.need&&KS.mid===me)return`<div class="hd"><h2>Self</h2></div>${ksNeedCard()}${ksSharedCard()}`;const h=v0.apply(this,arguments),i=h.indexOf('</div>')+6;return h.slice(0,i)+ksCard()+ksSharedCard()+h.slice(i)}}
+{const v0=vSelf;window.vSelfBase=v0;vSelf=function(){const me=typeof kfMe==='function'&&kfMe(),on=typeof kfOk==='function'&&kfOk();if(on&&KS.need&&KS.mid===me)return`<div class="hd"><h2>Self</h2></div>${ksNeedCard()}${ksSharedCard()}`;const h=v0.apply(this,arguments),i=h.indexOf('</div>')+6;return h.slice(0,i)+ksCard()+ksSharedCard()+h.slice(i)}}
 
 /* ---------- Debts: card layout ---------- */
 const DBT={'Credit Card':['💳','Credit card'],mortgage:['🏠','Mortgage'],'Auto Loan':['🚗','Car loan'],'Student Loan':['🎓','Student loan'],'Personal Loan':['🤝','Personal loan'],Other:['💵','Other']};
@@ -3886,4 +3886,34 @@ const spanDays=e=>Math.round((pd(e.end)-pd(e.date))/864e5)+1;
 function evSpan(e,ds){if(!spanOn(e))return e;const n=spanDays(e),i=Math.round((pd(ds)-pd(e.date))/864e5),c=Object.assign({},e,{title:e.title+' ('+(i+1)+'/'+n+')',spanI:i,spanN:n});
  if(!e.allDay){if(i>0&&i<n-1){c.allDay=true;c.note=false;c.s=0;c.e=1440}else{c.s=i===0?e.s:0;c.e=i===n-1?e.e:1440}}return c}
 const spanLbl=e=>spanOn(e)?lbl(e.date)+' – '+lbl(e.end):'';
+
+/* ---------- Kids' Self pages: a child's Self page is shared with the grown-ups ----------
+   A kid's page lives in the family's shared data (S.kself[id]), so every adult and the kid
+   can see and change it. The Self tab shows it in place of the viewer's own page while
+   "Violet's page" is picked (or always, when the kid is the one signed in). */
+var KX={on:null,mine:null};
+const kxKids=()=>(S.fam||[]).filter(m=>m&&m.kid);
+const kxIsKid=id=>!!(id&&(S.fam||[]).some(m=>m&&m.id===id&&m.kid));
+const kxMe=()=>typeof kfMe==='function'?kfMe():null;
+function kxWho(){const me=kxMe();if(kxIsKid(me))return me;const f=V.sfor;return f&&kxIsKid(f)&&f!==me?f:null}
+function kxIn(k){if(KX.on||!k)return;if(!S.kself||typeof S.kself!=='object'||Array.isArray(S.kself))S.kself={};
+ if(!S.kself[k]&&kxMe()===k&&typeof ksEmpty==='function'&&!ksEmpty(S.self)){const c=JSON.parse(JSON.stringify(S.self));delete c.share;S.kself[k]=c}
+ KX.mine=S.self;S.self=S.kself[k]||{};selfDef();delete S.self.share;S.kself[k]=S.self;KX.on=k}
+function kxOut(){if(!KX.on)return;S.kself[KX.on]=S.self;S.self=KX.mine;KX.on=null;KX.mine=null}
+function kxWith(k,fn){const prev=KX.on;if(prev===k)return fn();if(prev)kxOut();if(k)kxIn(k);try{return fn()}finally{if(KX.on)kxOut();if(prev)kxIn(prev)}}
+/* everything the Self tab does runs against the kid's page */
+function kxPre(){if(KX.on||V.tab!=='self')return;const k=kxWho();if(k){kxIn(k);setTimeout(kxRel,0)}}
+function kxRel(){if(KX.on)kxOut()}
+['click','input','change','submit','keydown','keyup','focusout','toggle','pointerup'].forEach(t=>{document.addEventListener(t,kxPre,true);window.addEventListener(t,kxRel,false)});
+/* syncing always sees each person's own page */
+{const o=kfOut;kfOut=function(){return kxWith(null,()=>o.apply(this,arguments))}}
+{const o=kfIn;kfIn=function(){return kxWith(null,()=>o.apply(this,arguments))}}
+function kxBar(){const me=kxMe(),ks=kxKids().filter(m=>m.id!==me);if(!ks.length||kxIsKid(me))return'';const cur=kxWho()||'';
+ return`<div class="ctl" role="group" aria-label="Whose Self page">${[['','My Self page'],...ks.map(m=>[m.id,m.n+'’s page'])].map(([id,n])=>`<button class="ab ${cur===id?'pr':''}" aria-pressed="${cur===id}" onclick="V.sfor='${id}';V.ss=V.ss==='goals'?'today':V.ss;render()">${E(n)}</button>`).join('')}</div>`}
+function kxNote(k){const p=fp(k)||{n:'This child'},me=kxMe(),ad=(S.fam||[]).filter(m=>m&&!m.kid&&m.id!==k).map(m=>m.n),who=ad.length>1?ad.slice(0,-1).join(', ')+' and '+ad[ad.length-1]:ad[0]||'the grown-ups';
+ return`<div class="card sm" style="border-left:4px solid var(--ok)">👨‍👩‍👧 ${me===k?'Your Self page is shared with '+E(who)+'. They can see it and help add to it.':E(p.n)+'’s Self page is shared with '+E(who)+'. Anyone here can see it and add or change check-ins, habits, the life wheel, reviews and values for '+E(p.n)+'.'}${typeof kfOk==='function'&&kfOk()?' Changes sync to the family.':''}</div>`}
+{const v1=vSelf;vSelf=function(){const k=kxWho(),bar=kxBar(),a=arguments;
+ if(!k){const h=v1.apply(this,a),i=h.indexOf('</div>')+6;return h.slice(0,i)+bar+h.slice(i)}
+ return kxWith(k,()=>{let h=vSelfBase.apply(this,a);const i=h.indexOf('</div>')+6;h=h.slice(0,i)+bar+kxNote(k)+h.slice(i);if(kxMe()!==k)h=h.replace('<h2>Self</h2>','<h2>'+E((fp(k)||{}).n||'')+'’s Self</h2>');return h})}}
+{const r=render;render=function(){return KX.on&&V.tab!=='self'?kxWith(null,()=>r.apply(this,arguments)):r.apply(this,arguments)}}
 </script></body></html>

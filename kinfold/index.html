@@ -2957,7 +2957,7 @@ function kNavDraw(){const m=me();
  <div class="kmng"><span>Go to</span>${KTOP.map(([k,n])=>{const ic={dash:'grid',cal:'cal',famhub:'users',home:'home'}[k],sub=k==='cal'?KCAL.map(t=>[t,KCALN[t]]):k==='famhub'?KFAM.map(x=>[x[0],x[1]]):null;
   return`<div class="kmrow"><button class="kmtop ${kIsOn(k)?'on':''}" ${kIsOn(k)&&!sub?'aria-current="page"':''} onclick="${kGoJs(k)}">${IC(ic,18)}<span>${n}</span></button>${sub?`<div class="kmsub">${sub.map(([t,tn])=>`<button class="${V.tab===t?'on':''}" ${V.tab===t?'aria-current="page"':''} onclick="kGo('${t}')">${tn}</button>`).join('')}</div>`:''}</div>`}).join('')}</div>
  <div class="kmng"><span>Bring things in</span><div><button class="${V.tab==='scan'?'on':''}" onclick="kGo('scan')">${IC('scan',18)}<span>Scan a calendar</span></button></div></div>
- <div class="kmng"><span>Share and settings</span><div><button onclick="kMenu(false);shareOpen()">${IC('share',18)}<span>Share Kinfold</span></button>${PWA&&!shStand()?`<button onclick="kMenu(false);shInstallOpen()">${IC('plus',18)}<span>Install as an app</span></button>`:''}</div></div>
+ <div class="kmng"><span>Share and settings</span><div><button onclick="kMenu(false);shareOpen()">${IC('share',18)}<span>Share Kinfold</span></button>${PWA&&!shStand()?`<button onclick="kMenu(false);shInstallOpen()">${IC('plus',18)}<span>Install as an app</span></button>`:''}${m?`<button onclick="kMenu(false);siOpen()">${IC('users',18)}<span>Switch person</span></button><button onclick="kMenu(false);siOut()">${IC('x',18)}<span>Sign out</span></button>`:''}</div></div>
  <div class="kmset"><div class="kudt"><span>Appearance</span>${kThemeBtns()}</div>${tcRow()}</div></div>`;
  if(['fam','load','self','in'].includes(V.tab)){V.fv=V.tab;const a=$('#app');if(a&&!a.querySelector('.kfam'))a.insertAdjacentHTML('afterbegin',kFamHead())}
  if(KCAL.includes(V.tab)){V.cv=V.tab;const a=$('#app');if(a&&!a.querySelector('.kcal'))a.insertAdjacentHTML('afterbegin',`<div class="kcal" role="tablist" aria-label="Calendar view">${KCAL.map(k=>`<button role="tab" aria-selected="${V.tab===k}" class="${V.tab===k?'on':''}" onclick="kGo('${k}')">${KCALN[k]}</button>`).join('')}</div>`)}}
@@ -3932,4 +3932,14 @@ async function hsjGo(){const v=String((($('#hsjc')||{}).value)||'').trim();if(!v
 function hsjSolo(){try{localStorage.setItem('kinfold_solo','1')}catch(e){}render()}
 {const o=vDash;vDash=function(){return hsjCard()+o.apply(this,arguments)}}
 if(hsjNeed())try{render()}catch(e){}
+
+/* ---------- Sign out ----------
+   Sets the signed-in person's device-only things aside (Self page, personal key), forgets who is
+   signed in on this device and shows "Who's using Kinfold?". Signing back in brings them back. */
+function siOut(){kUser(false);const id=kfMe(),p=fp(id);
+ try{if(id){if(typeof ksEmpty==='function'&&!ksEmpty(S.self))localStorage.setItem('kinfold_self:'+id,JSON.stringify(S.self));const k=localStorage.getItem(KSK);let km=null;try{km=JSON.parse(k)}catch(e){}if(km&&km.mid===id)localStorage.setItem(KSK+':'+id,k);const b=localStorage.getItem(KSBK);if(b)localStorage.setItem(KSBK+':'+id,b)}
+  localStorage.removeItem(KSBK);KSBASE=null;localStorage.removeItem(SIK)}catch(e){}
+ if(typeof KS!=='undefined')Object.assign(KS,{mid:null,sec:null,aes:null,priv:null,pub:null,privJ:null,privEnc:null,cache:null,sig:'',need:0,err:'',shared:{},wait:[]});
+ S.self={};selfDef();(S.fam||[]).forEach(m=>delete m.me);V.sfor='';V.ssv='';V.si={open:1,step:'pick'};save();render();toast('Signed out'+(p?' of '+p.n:'')+'. Pick who’s using Kinfold to sign back in.')}
+{const u0=kUserMenu;kUserMenu=function(){const h=u0.apply(this,arguments);if(!h)return h;return h+`<button class="kudi" role="menuitem" onclick="siOut()" style="border-top:1px solid var(--bd);margin-top:4px">${IC('x',16)} Sign out</button>`}}
 </script></body></html>

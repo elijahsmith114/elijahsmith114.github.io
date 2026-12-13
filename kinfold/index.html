@@ -578,7 +578,7 @@ function kfCard(){if(!PWA)return`<div class="card"><b>Family sync</b><div class=
  <div class="f"><button class="btn pri" onclick="kfStart()">Start family sync</button></div>
  <div class="f"><label>Family code<input id="kfjc" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="xxxx-xxxx-xxxx-xxxx-xxxx-xxxx"></label><button class="btn" onclick="kfJoin()">Join family</button></div></div>`;
  return`<div class="card" id="kfsync"><b>Family sync is on</b><div class="sm ${KF.err?'wa':'mu'}" id="kfst" aria-live="polite">${E(kfLine())}</div>
- <div class="sm" style="margin-top:6px">Family code: <code style="user-select:all">${E(KF.code)}</code></div><div class="sm mu">Keep this code private. Anyone with it can see and change your family’s records. Theme, the selected person and each person’s Self page stay with their own device.</div>
+ <div class="sm" style="margin-top:6px">Family code: <code style="user-select:all">${E(KF.code)}</code></div><div class="sm mu">Keep this code private. Anyone with it can see and change your family’s records. Adding Kinfold to an iPhone Home Screen? Copy the code first: the Home Screen app keeps its own storage and asks for the code once. Theme, the selected person and each person’s Self page stay with their own device.</div>
  <div class="f"><button class="btn pri" onclick="kfSync(1)">Sync now</button><button class="btn" onclick="shareOpen()">Invite by text or email</button><button class="btn" onclick="kfCopy()">Copy code</button><button class="btn" onclick="kfOff()">Turn off on this device</button></div></div>`}
 if(PWA){addEventListener('online',()=>kfSync());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')kfSync();else if(KFT){clearTimeout(KFT);kfSync()}});setInterval(()=>{if(document.visibilityState==='visible')kfSync()},60000);setTimeout(()=>kfSync(),300)}
 
@@ -3916,4 +3916,20 @@ function kxNote(k){const p=fp(k)||{n:'This child'},me=kxMe(),ad=(S.fam||[]).filt
  if(!k){const h=v1.apply(this,a),i=h.indexOf('</div>')+6;return h.slice(0,i)+bar+h.slice(i)}
  return kxWith(k,()=>{let h=vSelfBase.apply(this,a);const i=h.indexOf('</div>')+6;h=h.slice(0,i)+bar+kxNote(k)+h.slice(i);if(kxMe()!==k)h=h.replace('<h2>Self</h2>','<h2>'+E((fp(k)||{}).n||'')+'’s Self</h2>');return h})}}
 {const r=render;render=function(){return KX.on&&V.tab!=='self'?kxWith(null,()=>r.apply(this,arguments)):r.apply(this,arguments)}}
+
+/* ---------- Home Screen app and the family ----------
+   On iPhone, an app added to the Home Screen has its own storage, separate from Safari.
+   1. In iPhone Safari with family sync on, the address keeps the family code, so
+      "Add to Home Screen" carries it and the new app joins the family by itself.
+   2. If a Home Screen app still isn't connected, a small strip asks for the code. */
+function hsjKeep(){try{if(PWA&&shIOS()&&!shStand()&&kfOk()&&location.hash.indexOf('join=')<0)shKeep({code:KF.code,as:kfMe()||'',from:''})}catch(e){}}
+addEventListener('hashchange',()=>setTimeout(hsjKeep,0));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')hsjKeep()});setTimeout(hsjKeep,1500);
+function hsjNeed(){try{return PWA&&shStand()&&!kfOk()&&!SHJ&&localStorage.getItem('kinfold_solo')!=='1'}catch(e){return false}}
+function hsjCard(){if(!hsjNeed())return'';return`<div class="card" id="hsj" style="padding:8px 10px;margin:6px 0;border-left:3px solid var(--wa);font-size:12px;line-height:1.35"><b>Connect to your family</b> <span class="mu">· paste the family code from Safari (Inputs › Family sync › Copy code)</span>
+ <div style="display:flex;gap:6px;margin-top:6px;align-items:center"><input id="hsjc" style="flex:1;min-width:0;font-size:13px;padding:4px 8px;min-height:32px" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Family code" aria-label="Family code"><button class="ab" style="min-height:32px;padding:4px 8px" onclick="hsjPaste()">Paste</button><button class="ab pr" style="min-height:32px;padding:4px 10px" onclick="hsjGo()">Connect</button><button class="ab" style="min-height:32px;padding:4px 8px" onclick="hsjSolo()" aria-label="Not now, use this app on its own" title="Use this app on its own">✕</button></div></div>`}
+async function hsjPaste(){try{const t=await navigator.clipboard.readText();const i=$('#hsjc');if(i&&t)i.value=t.trim()}catch(e){toast('Press and hold the box, then tap Paste')}}
+async function hsjGo(){const v=String((($('#hsjc')||{}).value)||'').trim();if(!v)return toast('Paste the family code first');await kfJoin(v,!(S.tasks.length+S.events.length+S.goals.length));if(kfOk())render()}
+function hsjSolo(){try{localStorage.setItem('kinfold_solo','1')}catch(e){}render()}
+{const o=vDash;vDash=function(){return hsjCard()+o.apply(this,arguments)}}
+if(hsjNeed())try{render()}catch(e){}
 </script></body></html>

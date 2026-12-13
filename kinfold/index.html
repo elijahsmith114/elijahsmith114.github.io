@@ -1683,19 +1683,19 @@ async function syShard(dom,key,ids,st){const a=S.sy,D=SYD[dom],title=syTitle(dom
  for(const id of ids){const j=syJson(await gcall(GDR,'read_file_content',{fileId:id}));if(!j)throw new Error('Couldn’t read '+title+', so I left it untouched.');st.files++;Object.keys(j.recs).forEach(r=>{const x=j.recs[r],o=remote[r];if(x&&(!o||(x.m||0)>(o.m||0)))remote[r]=x})}
  const cur=syCur(dom),base=a.base[dom]=a.base[dom]||{},mod=a.mod[dom]=a.mod[dom]||{},out=Object.assign({},remote),first=!a.at&&D.seed&&Object.keys(remote).length,all=new Set(Object.keys(remote)),push=[],now=Date.now();let write=ids.length>1;
  cur.forEach((c,id)=>{if(c.shard===key)all.add(id)});Object.keys(base).forEach(id=>{if(base[id][1]===key)all.add(id)});
- all.forEach(id=>{const c=cur.get(id),L=c&&c.shard===key?c:null,bs=base[id]&&base[id][1]===key?base[id][0]:null,R=remote[id],lsig=L?L.sig:null,rsig=R&&!R.d&&R.v!==undefined?syHash(R.v):null,b0=first&&L?L.sig:bs;
+ all.forEach(id=>{const c=cur.get(id),L=c&&c.shard===key?c:null,bs=base[id]&&base[id][1]===key?base[id][0]:null,R=remote[id],lsig=L?L.sig:null,rsig=R&&!R.d&&R.v!==undefined?syHash(R.v):null,b0=SYMISS.has(title)&&!ids.length?null:(first&&L?L.sig:bs);
   if(lsig===rsig){if(lsig!==null)base[id]=[lsig,key];else if(base[id]&&base[id][1]===key)delete base[id];delete mod[id];return}
   const lch=lsig!==b0,rch=rsig!==b0;let act=null;if(lch&&!rch)act='push';else if(!lch&&rch)act='pull';else if(lch&&rch){st.conf++;act=(mod[id]||0)>=((R&&R.m)||0)?'push':'pull'}
   if(act==='pull'){if(rsig===null){D.del(id);delete base[id];st.del++}else{D.put(id,syClean(R.v));base[id]=[rsig,key];st.pull++}delete mod[id]}
   else if(act==='push'){write=true;if(lsig===null)out[id]={m:mod[id]||now,d:1};else out[id]={m:mod[id]||now,v:syClean(L.v)};push.push([id,lsig]);st.push++}});
  Object.keys(out).forEach(id=>{if(out[id].d&&(out[id].m||0)<now-120*864e5&&!(base[id]&&base[id][1]===key)){delete out[id];write=true}});
- if(write&&(Object.keys(out).length||ids.length)){const nid=await syPut(dom,key,{app:'Horizon',v:1,domain:dom,key,savedAt:new Date().toISOString(),recs:out},ids);push.forEach(([id,sig])=>{if(sig===null)delete base[id];else base[id]=[sig,key];delete mod[id]});a.seen[title]=nid;a.idx[title]=[nid]}
+ if(write&&(Object.keys(out).length||ids.length)){const nid=await syPut(dom,key,{app:'Horizon',v:1,domain:dom,key,savedAt:new Date().toISOString(),recs:out},ids);push.forEach(([id,sig])=>{if(sig===null)delete base[id];else base[id]=[sig,key];delete mod[id]});a.seen[title]=nid;a.idx[title]=[nid];a.wrote=a.wrote||{};a.wrote[title]=Date.now()}
  else a.seen[title]=ids.join(',')}
 let SYB=0,SYT=null,SYI=null,SYVIS=0;
 async function sySync(why){const a=S.sy;if(SYB||!GM||!a.on)return;SYB=1;SYDIRTY=0;a.msg='Syncing with Google Drive…';a.err='';const st={pull:0,push:0,del:0,files:0,conf:0};render();
  try{await syEnsure();const files=await syListAll(),by={};files.forEach(f=>{const t=syParse(f.title);if(!t)return;(by[f.title]=by[f.title]||{t,ids:[]}).ids.push(f.id)});
   a.idx={};Object.keys(by).forEach(k=>{by[k].ids.sort();a.idx[k]=by[k].ids});
-  const todo=syDirty();Object.keys(by).forEach(title=>{const{t,ids}=by[title];if(syWin(t.dom,t.key)&&(a.seen[title]||'')!==ids.join(','))todo.add(t.dom+'|'+t.key)});
+  const todo=syDirty();Object.keys(by).forEach(title=>{const{t,ids}=by[title];if(syWin(t.dom,t.key)&&(a.seen[title]||'')!==ids.join(','))todo.add(t.dom+'|'+t.key)});SYMISS=new Set();a.wrote=a.wrote||{};Object.keys(SYD).forEach(dom=>{try{syCur(dom).forEach(c=>{const t=syTitle(dom,c.shard);if(!by[t]&&syWin(dom,c.shard)&&!(Date.now()-(a.wrote[t]||0)<9e5)){SYMISS.add(t);todo.add(dom+'|'+c.shard)}})}catch(e){}});
   for(const k of todo){const[dom,key]=k.split('|'),title=syTitle(dom,key);await syShard(dom,key,by[title]?by[title].ids:[],st)}
   hmDef();a.at=Date.now();a.last=Object.assign({at:a.at,why,shards:todo.size},st);SYQ=1;save();SYQ=0}
  catch(e){a.err=(e&&e.code?gerr(e):'Sync stopped: '+(e&&e.message||'error')+'. Nothing was deleted by the failed step; it retries in a few minutes.');SYQ=1;save();SYQ=0}
@@ -1707,7 +1707,7 @@ function syWatch(){const a=S.sy;if(!a||!a.on||!GM||SYB)return;
 const syOpt=(k,v)=>{S.sy[k]=v;if(k==='on'&&v){S.sy.err='';S.sy.f=Object.assign({},S.sy.f,{made:0});SYMK=0}SYQ=1;save();SYQ=0;render()};
 const syOlder=()=>{S.sy.back=(+S.sy.back||0)+12;SYQ=1;save();SYQ=0;S.sy.seen={};return sySync('older')};
 function hmSync(){const a=S.sy,L=a.last,cnt=dom=>{try{return SYD[dom].get().length}catch(e){return 0}},lo=syMo(TODAY,-(2+(+a.back||0))),lo2=syMo(TODAY,-(12+(+a.back||0)));
- return`<div class="card"><label class="sm"><input type="checkbox" ${a.on?'checked':''} onchange="syOpt('on',this.checked)"> Keep everything synced with Google Drive</label>
+ return`${tdCard()}<div class="card"><label class="sm"><input type="checkbox" ${a.on?'checked':''} onchange="syOpt('on',this.checked)"> Keep everything synced with Google Drive</label>
  <div class="sm mu">${!GM?'Open this page from claude.ai to use Drive.':a.msg?E(a.msg):a.err?'':a.at?'Last synced '+new Date(a.at).toLocaleString()+(L?': '+L.pull+' changes brought in, '+L.push+' sent, '+L.del+' removed'+(L.conf?', '+L.conf+' edited on both sides (newest edit kept)':'')+'.':'.'):a.on?'Starts in a few seconds.':'Syncing is off.'}</div>
  ${a.err?`<div class="sm bad">${E(a.err)}</div>`:''}
  <div class="ctl"><button class="ab pr" ${GM&&!SYB?'':'disabled'} onclick="sySync('manual')">Sync now</button><button class="ab" ${GM&&!SYB?'':'disabled'} onclick="syOlder()">Also load older records (12 more months)</button></div></div>
@@ -3565,4 +3565,41 @@ async function syEnsure1(){const f=S.sy.f;
  kids.forEach(k=>{if(SYSUB.includes(k.title)&&!subs[k.title])subs[k.title]=k.id});
  for(const n of SYSUB){if(subs[n])continue;if(f.subs&&f.subs[n]){const m=await syMeta(f.subs[n]);if(m&&!m.trashed){subs[n]=f.subs[n];continue}}subs[n]=await syMkGuard(n,f.root)}
  f.subs=subs}
+/* ---------- Drive tidy-up: move the duplicate Horizon folder sets (from the Dec 12 sync problem) to Drive trash ----------
+   Keeps the folder Kinfold uses now, after a sync that makes it complete. A copy is left alone when it holds a record
+   Kinfold doesn't have; older pantry and spending snapshots are copied into the kept folder before their copy goes. */
+let SYMISS=new Set();
+function tdKnown(){const K=new Set();Object.keys(SYD).forEach(dom=>{try{syCur(dom).forEach((c,id)=>K.add(dom+':'+id))}catch(e){}[S.sy.base[dom]||{},S.sy.mod[dom]||{}].forEach(o=>Object.keys(o).forEach(id=>K.add(dom+':'+id)))});return K}
+const tdLabel=(dom,v)=>{const x=v&&typeof v==='object'?(v.n||v.t||v.title||v.name||v.store||v.ds||''):'';return(SYN[dom]||dom)+(x?': '+String(x).slice(0,50):'')};
+async function tdCount(){const f=S.sy.f;if(!f.root)return null;const hz=(await sySearch("title = 'Horizon' and mimeType = '"+FOLD+"' and trashed = false",null,25)).filter(x=>x.title==='Horizon'&&x.id!==f.root),seen=new Set();return hz.filter(x=>!seen.has(x.id)&&seen.add(x.id))}
+async function tdCheck(){if(!GM)return;V.td={busy:'Syncing first, so the folder Kinfold keeps is complete…'};render();
+ try{SYMK=0;await sySync('tidy');if(S.sy.err)throw new Error(S.sy.err);V.td={busy:'Counting Kinfold folders in Drive…'};render();const hz=await tdCount();V.td={n:hz?hz.length:0,checked:1}}
+ catch(e){V.td={err:String(e&&e.message||e)}}render()}
+async function tdRun(){if(!GM||!V.td||V.td.busy)return;if(!confirm('Move the duplicate Kinfold folders to the Drive trash? Kinfold keeps the folder it uses now. Anything moved can be restored from the Drive trash for 30 days.'))return;
+ const T=V.td={busy:'Starting…',moved:0,kept:[],copied:0,stop:0,n:V.td.n||0};render();
+ try{await sySync('tidy');if(S.sy.err)throw new Error(S.sy.err);const f=S.sy.f,K=tdKnown();
+  const hist=f.subs&&f.subs.history,have=new Set(hist?(await sySearch("parentId = '"+hist+"' and trashed = false",null,10)).map(x=>x.title):[]);
+  const hz=await tdCount();T.n=hz.length;
+  for(let i=0;i<hz.length;i++){if(T.stop)break;const c=hz[i];T.busy='Checking copy '+(i+1)+' of '+hz.length+'…';render();
+   const files=(await sySearch("'"+c.id+"' in ancestors and mimeType != '"+FOLD+"' and trashed = false",null,5)),uniq=[];
+   for(const fl of files){const p=syParse(fl.title);
+    if(p){const j=syJson(await gcall(GDR,'read_file_content',{fileId:fl.id}));if(!j){uniq.push(fl.title+' (couldn’t be read)');continue}
+     Object.keys(j.recs).forEach(r=>{const x=j.recs[r];if(x&&!x.d&&x.v!==undefined&&!K.has(p.dom+':'+r))uniq.push(tdLabel(p.dom,x.v))})}
+    else if(/^Horizon (pantry|spending) \d{4}-\d{2}-\d{2}\.json$/.test(fl.title)){if(!have.has(fl.title)&&hist){const t=drText(await gcall(GDR,'read_file_content',{fileId:fl.id}));if(t){await gcall(GDR,'create_file',{title:fl.title,textContent:t,contentMimeType:'application/json',disableConversionToGoogleType:true,parentId:hist});have.add(fl.title);T.copied++}else uniq.push(fl.title+' (couldn’t be read)')}}
+    else uniq.push(fl.title)}
+   if(uniq.length){T.kept.push({id:c.id,made:c.made,items:[...new Set(uniq)].slice(0,8),more:Math.max(0,new Set(uniq).size-8)});continue}
+   await gcall(GDR,'trash_file',{fileId:c.id});T.moved++}
+  T.busy='';T.done=1}
+ catch(e){T.busy='';T.err='Stopped: '+String(e&&e.message||e)+'. Run it again to carry on; folders already moved stay in the trash.'}render()}
+async function tdMoveKept(){const T=V.td;if(!T||!T.kept||!T.kept.length)return;if(!confirm('Move the '+T.kept.length+' folder'+(T.kept.length===1?'':'s')+' listed here to the Drive trash too? They can be restored from the trash for 30 days.'))return;
+ T.busy='Moving the rest…';render();try{for(const k of T.kept.slice()){await gcall(GDR,'trash_file',{fileId:k.id});T.moved++;T.kept=T.kept.filter(x=>x!==k);render()}T.busy=''}catch(e){T.busy='';T.err='Stopped: '+String(e&&e.message||e)}render()}
+function tdCard(){if(!GM||!S.sy.on)return'';const T=V.td||{};
+ return`<div class="card"><b>Tidy up Drive</b><div class="sm mu">On Dec 12 a sync problem (now fixed) made many copies of the “Horizon” folder in your Drive. This keeps the folder Kinfold uses now (it syncs first, so that folder is complete) and moves the other copies to the Drive trash, where they can be restored for 30 days. A copy holding a record Kinfold doesn’t have is left alone and listed, and older pantry and spending snapshots are copied over before their copy goes.</div>
+ ${T.busy?`<div class="sm" role="status"><b>${E(T.busy)}</b>${T.n?` Moved ${T.moved||0} of ${T.n}.`:''}</div><div class="ctl"><button class="ab" onclick="V.td.stop=1">Stop</button></div>`:''}
+ ${T.err?`<div class="sm bad">${E(T.err)}</div>`:''}
+ ${!T.busy&&T.checked&&!T.done?(T.n?`<div class="sm"><b>${T.n} extra cop${T.n===1?'y':'ies'}</b> of the Horizon folder found.</div><div class="ctl"><button class="ab pr" onclick="tdRun()">Move ${T.n} to the Drive trash</button></div>`:'<div class="sm"><b>No extra copies.</b> Drive has just the one Horizon folder.</div>'):''}
+ ${!T.busy&&!T.checked&&!T.done?`<div class="ctl"><button class="ab pr" ${SYB?'disabled':''} onclick="tdCheck()">Check Drive for extra copies</button></div>`:''}
+ ${T.done||(!T.busy&&T.moved)?`<div class="sm" role="status"><b>Moved ${T.moved} cop${T.moved===1?'y':'ies'} to the Drive trash.</b>${T.copied?' Copied '+T.copied+' older snapshot'+(T.copied===1?'':'s')+' into the kept folder first.':''}${T.stop?' Stopped early; run it again to carry on.':''}</div>`:''}
+ ${T.kept&&T.kept.length?`<div class="sm wa" style="margin-top:6px"><b>Left alone: ${T.kept.length} cop${T.kept.length===1?'y':'ies'}</b> holding records Kinfold doesn’t have now (often things deleted since Dec 12).</div>${T.kept.slice(0,20).map(k=>`<div class="sm mu">• ${E(k.items.join('; '))}${k.more?' and '+k.more+' more':''} <a href="https://drive.google.com/drive/folders/${encodeURIComponent(k.id)}" target="_blank" rel="noopener">open</a></div>`).join('')}${T.kept.length>20?`<div class="sm mu">…and ${T.kept.length-20} more.</div>`:''}<div class="ctl"><button class="ab" ${T.busy?'disabled':''} onclick="tdMoveKept()">Move these to the trash too</button></div>`:''}
+ </div>`}
 </script></body></html>

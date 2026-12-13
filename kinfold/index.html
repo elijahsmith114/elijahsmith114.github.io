@@ -3615,6 +3615,11 @@ function tdCard(){if(!GM||!S.sy.on)return'';const T=V.td||{};
  ${T.done||(!T.busy&&T.moved)?`<div class="sm" role="status"><b>Moved ${T.moved} cop${T.moved===1?'y':'ies'} to the Drive trash.</b>${T.copied?' Copied '+T.copied+' older snapshot'+(T.copied===1?'':'s')+' into the kept folder first.':''}${T.stop?' Stopped early; run it again to carry on.':''}</div>`:''}
  ${T.kept&&T.kept.length?`<div class="sm wa" style="margin-top:6px"><b>Left alone: ${T.kept.length} cop${T.kept.length===1?'y':'ies'}</b> holding records Kinfold doesn’t have now (often things deleted since Dec 12).</div>${T.kept.slice(0,20).map(k=>`<div class="sm mu">• ${E(k.items.join('; '))}${k.more?' and '+k.more+' more':''} <a href="https://drive.google.com/drive/folders/${encodeURIComponent(k.id)}" target="_blank" rel="noopener">open</a></div>`).join('')}${T.kept.length>20?`<div class="sm mu">…and ${T.kept.length-20} more.</div>`:''}<div class="ctl"><button class="ab" ${T.busy?'disabled':''} onclick="tdMoveKept()">Move these to the trash too</button></div>`:''}
  </div>`}
+/* ---------- Drive file text: the connector can return it under "fileContent" and with markdown-style escapes (\[ \] \*),
+   which break JSON. Undo those escapes only when the text doesn't parse as it is. ---------- */
+function drFix(t){if(typeof t!=='string')return t;const s=t.trim();if(!/^[{\[]/.test(s))return t;try{JSON.parse(s);return t}catch(e){}
+ const c=s.replace(/\\([^"\\\/bfnrtu])/g,'$1');try{JSON.parse(c);return c}catch(e){}return t}
+{const d0=drText;drText=function(p){if(p&&typeof p==='object'&&typeof p.fileContent==='string')return drFix(p.fileContent);return drFix(d0(p))}}
 
 /* ---------- Sign in: who is using Kinfold on this device ----------
    The signed-in person is kept on this device only (never shared). Each person can add a PIN, stored in the family data as a

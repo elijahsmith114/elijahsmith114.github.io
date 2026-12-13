@@ -3881,20 +3881,20 @@ const paFrom=p=>[p.prod&&nn(p.prod)!==nn(p.n)?p.prod:'',p.szl||'',p.cost>0?'$'+(
    It shows on every day from its date to its end date. All-day ranges are notes that use no planning time, unless
    "Blocks the whole day" is ticked. A timed range runs from the start time on the first day to the end time on the last,
    and blocks the days in between. Each day shows as "Title (3/16)". */
-const spanOn=e=>!!(e&&e.end&&e.end>e.date&&!e.rep);
-const spanDays=e=>Math.round((pd(e.end)-pd(e.date))/864e5)+1;
+function spanOn(e){return!!(e&&e.end&&e.end>e.date&&!e.rep)}
+function spanDays(e){return Math.round((pd(e.end)-pd(e.date))/864e5)+1}
 function evSpan(e,ds){if(!spanOn(e))return e;const n=spanDays(e),i=Math.round((pd(ds)-pd(e.date))/864e5),c=Object.assign({},e,{title:e.title+' ('+(i+1)+'/'+n+')',spanI:i,spanN:n});
  if(!e.allDay){if(i>0&&i<n-1){c.allDay=true;c.note=false;c.s=0;c.e=1440}else{c.s=i===0?e.s:0;c.e=i===n-1?e.e:1440}}return c}
-const spanLbl=e=>spanOn(e)?lbl(e.date)+' – '+lbl(e.end):'';
+function spanLbl(e){return spanOn(e)?lbl(e.date)+' – '+lbl(e.end):''}
 
 /* ---------- Kids' Self pages: a child's Self page is shared with the grown-ups ----------
    A kid's page lives in the family's shared data (S.kself[id]), so every adult and the kid
    can see and change it. The Self tab shows it in place of the viewer's own page while
    "Violet's page" is picked (or always, when the kid is the one signed in). */
 var KX={on:null,mine:null};
-const kxKids=()=>(S.fam||[]).filter(m=>m&&m.kid);
-const kxIsKid=id=>!!(id&&(S.fam||[]).some(m=>m&&m.id===id&&m.kid));
-const kxMe=()=>typeof kfMe==='function'?kfMe():null;
+function kxKids(){return(S.fam||[]).filter(m=>m&&m.kid)}
+function kxIsKid(id){return!!(id&&(S.fam||[]).some(m=>m&&m.id===id&&m.kid))}
+function kxMe(){return typeof kfMe==='function'?kfMe():null}
 function kxWho(){const me=kxMe();if(kxIsKid(me))return me;const f=V.sfor;return f&&kxIsKid(f)&&f!==me?f:null}
 function kxIn(k){if(KX.on||!k)return;if(!S.kself||typeof S.kself!=='object'||Array.isArray(S.kself))S.kself={};
  if(!S.kself[k]&&kxMe()===k&&typeof ksEmpty==='function'&&!ksEmpty(S.self)){const c=JSON.parse(JSON.stringify(S.self));delete c.share;S.kself[k]=c}

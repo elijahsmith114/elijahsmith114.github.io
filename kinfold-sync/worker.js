@@ -154,18 +154,70 @@ async function runDue(env) {
   }
 }
 
+
+/* ---------- Inbox: receipts read elsewhere (a scheduled Claude task) wait here until a family phone takes them ----------
+   POST /v1/inbox {items:[...], cursor?}  adds items; an id already waiting or already taken is skipped
+   GET  /v1/inbox                          the waiting items and the sender's cursor
+   POST /v1/inbox/ack {ids:[...]}          a phone took (or dismissed) these; they won't come back */
+const IB_MAX_ITEMS = 1500, IB_MAX_BODY = 1024 * 1024, IB_KEEP_DONE = 400 * 86400e3;
+const ibClean = (v, n) => (typeof v === 'string' ? v.slice(0, n) : typeof v === 'number' && isFinite(v) ? v : v === null || v === undefined ? null : undefined);
+function ibItem(x) {
+  if (!x || typeof x !== 'object' || typeof x.id !== 'string' || !x.id.trim() || x.id.length > 200) return null;
+  if (typeof x.n !== 'string' || !x.n.trim()) return null;
+  const o = {};
+  for (const [k, n] of Object.entries({ id: 200, src: 30, kind: 20, order: 60, date: 10, status: 20, store: 60, n: 120, brand: 60, model: 60, product: 120, size: 30, cat: 40, room: 60 })) { const v = ibClean(x[k], n); if (v !== undefined && v !== null) o[k] = v; }
+  for (const k of ['qty', 'price', 'total', 'warrantyMonths']) if (typeof x[k] === 'number' && isFinite(x[k])) o[k] = x[k];
+  if (x.clothing && typeof x.clothing === 'object') { const c = {}; for (const k of ['type', 'color', 'size', 'season']) if (typeof x.clothing[k] === 'string') c[k] = x.clothing[k].slice(0, 30); if (typeof x.clothing.dressy === 'number') c.dressy = x.clothing.dressy; o.clothing = c; }
+  return o;
+}
+async function handleInbox(req, env, fam, path) {
+  const ik = fam + ':inbox';
+  const box = (await env.KINFOLD.get(ik, 'json')) || { items: [], done: {}, cursor: null };
+  if (req.method === 'GET' && path === '/v1/inbox') return json(req, { items: box.items, cursor: box.cursor, at: box.at || 0 });
+  if (req.method !== 'POST') return json(req, { error: 'method' }, 405);
+  const text = await req.text();
+  if (text.length > IB_MAX_BODY) return json(req, { error: 'too_large' }, 413);
+  let b; try { b = JSON.parse(text); } catch { return json(req, { error: 'bad_json' }, 400); }
+  const now = Date.now();
+  for (const [id, t] of Object.entries(box.done)) if (now - t > IB_KEEP_DONE) delete box.done[id];
+  if (path === '/v1/inbox/ack') {
+    const ids = Array.isArray(b && b.ids) ? b.ids.filter(x => typeof x === 'string').slice(0, 2000) : [];
+    const set = new Set(ids);
+    box.items = box.items.filter(x => !set.has(x.id));
+    ids.forEach(id => (box.done[id] = now));
+    await env.KINFOLD.put(ik, JSON.stringify(box));
+    return json(req, { ok: true, left: box.items.length });
+  }
+  if (path !== '/v1/inbox') return json(req, { error: 'not_found' }, 404);
+  if (!b || !Array.isArray(b.items)) return json(req, { error: 'bad_body' }, 400);
+  const have = new Set(box.items.map(x => x.id));
+  let added = 0, skipped = 0, bad = 0;
+  for (const raw of b.items.slice(0, 1000)) {
+    const it = ibItem(raw);
+    if (!it) { bad++; continue; }
+    if (have.has(it.id) || box.done[it.id]) { skipped++; continue; }
+    if (box.items.length >= IB_MAX_ITEMS) { bad++; continue; }
+    it.at = now; box.items.push(it); have.add(it.id); added++;
+  }
+  if (b.cursor && typeof b.cursor === 'object') { const c = JSON.stringify(b.cursor); if (c.length < 4000) box.cursor = b.cursor; }
+  box.at = now;
+  await env.KINFOLD.put(ik, JSON.stringify(box));
+  return json(req, { ok: true, added, skipped, bad, waiting: box.items.length });
+}
+
 export default {
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
     const url = new URL(req.url);
-    if (url.pathname === '/') return json(req, { ok: true, app: 'kinfold-sync', push: true });
+    if (url.pathname === '/') return json(req, { ok: true, app: 'kinfold-sync', push: true, inbox: true });
     if (!env.KINFOLD) return json(req, { error: 'kv_not_bound' }, 500);
-    if (url.pathname !== '/v1/data' && !url.pathname.startsWith('/v1/push/')) return json(req, { error: 'not_found' }, 404);
+    if (url.pathname !== '/v1/data' && !url.pathname.startsWith('/v1/push/') && !url.pathname.startsWith('/v1/inbox')) return json(req, { error: 'not_found' }, 404);
 
     const code = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '').trim();
     if (!/^[A-Za-z0-9-]{24,128}$/.test(code)) return json(req, { error: 'bad_code' }, 401);
     const key = await keyFor(code);
     if (url.pathname.startsWith('/v1/push/')) return handlePush(req, env, key, url.pathname);
+    if (url.pathname.startsWith('/v1/inbox')) return handleInbox(req, env, key, url.pathname);
 
     if (req.method === 'GET') {
       const cur = await env.KINFOLD.get(key, 'json');

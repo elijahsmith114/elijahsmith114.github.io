@@ -518,7 +518,7 @@ const save=()=>{if(!SYQ)SYDIRTY=1;try{localStorage.setItem(K,JSON.stringify(S));
 const $=s=>document.querySelector(s),g=id=>document.getElementById(id).value,uid=()=>Math.random().toString(36).slice(2,9);
 /* ---------- family sync through the Kinfold Cloudflare Worker ---------- */
 const KFU='https://kinfold-sync.elijah-h-smith114.workers.dev',KFK='kinfold_sync',KFB='kinfold_sync_base';
-const KFLOCAL=['theme','focus','sy','self','tcol'];
+const KFLOCAL=['theme','focus','sy','self','tcol','amz','ib'];
 let KF=(()=>{try{return JSON.parse(localStorage.getItem(KFK))||null}catch(e){return null}})(),KFBASE=(()=>{try{return JSON.parse(localStorage.getItem(KFB))}catch(e){return null}})();
 let KFT=null,KFBUSY=0,KFAGAIN=0,KFAPPLY=0;
 const kfOk=()=>PWA&&KF&&KF.code;
@@ -2244,7 +2244,7 @@ function vIn(){const k=INS.some(x=>x[0]===V.ins)?V.ins:'over',t=document.createE
  return`<div class="kih"><h2>Inputs</h2></div><div class="kin">${nav}<div class="kib">${body}</div></div>`}
 
 /* Home */
-const HG=[['kitchen','Kitchen','meal',[['meals','Meals'],['recipes','Recipes'],['pantry','Pantry'],['groc','Grocery'],['orders','Orders'],['out','Takeout and services']]],['house','House','wrench',[['upkeep','Upkeep'],['proj','Projects'],['rooms','Rooms and things'],['costs','Costs and debts']]],['chores','Routines','repeat',[['chores','Routines']]],['more','Settings','list',[['budget','Budget'],['set','Times'],['sync','Drive sync']]]];
+const HG=[['kitchen','Kitchen','meal',[['meals','Meals'],['recipes','Recipes'],['pantry','Pantry'],['groc','Grocery'],['orders','Orders'],['out','Takeout and services']]],['house','House','wrench',[['upkeep','Upkeep'],['proj','Projects'],['rooms','Rooms and things'],['closet','Closet'],['costs','Costs and debts']]],['chores','Routines','repeat',[['chores','Routines']]],['more','Settings','list',[['budget','Budget'],['set','Times'],['sync','Drive sync']]]];
 function hgOf(hs){const g=HG.find(x=>x[3].some(t=>t[0]===hs));return g?g[0]:'kitchen'}
 function hgGo(k){const g=HG.find(x=>x[0]===k);V.hg=k;V.hs=g[3][0][0];V.hp=null;V.hpj=null;render()}
 function vHome(){V.hs=V.hs||'meals';if(!HG.some(x=>x[3].some(t=>t[0]===V.hs)))V.hs='meals';const hs=V.hs,hg=hgOf(hs),grp=HG.find(x=>x[0]===hg),days=[...Array(7)].map((_,i)=>dk(ad(pd(TODAY),i)));
@@ -2257,7 +2257,7 @@ function vHome(){V.hs=V.hs||'meals';if(!HG.some(x=>x[3].some(t=>t[0]===V.hs)))V.
   <div class="kks">${hk(od?'a':'b','wrench','Upkeep due',od+wk,od?od+' overdue, '+wk+' this week':wk?'this week':'nothing due this week',"V.hs='upkeep';render()")}${hk('p','hammer','Projects',act+pln,act?act+' in progress':pln?pln+' planned':'none yet',"V.hs='proj';V.hpj=null;render()")}${hk('g','sofa','Things',h.inv.length,'worth about '+money(Math.round(val)),"V.hs='rooms';render()")}${hk('b','dollar','Bills each month',money(Math.round(mo)),'see costs and debts',"V.hs='costs';render()")}</div>`}
  const sub=grp[3].length>1?`<div class="khs" role="tablist" aria-label="${grp[1]} sections">${grp[3].map(([k,n])=>`<button role="tab" aria-selected="${hs===k}" onclick="V.hs='${k}';V.hp=null;V.hpj=null;render()">${n}</button>`).join('')}</div>`:'';
  return`<div class="kih"><h2>Home</h2></div><div class="khg" role="tablist" aria-label="Home areas">${HG.map(([k,n,ic])=>`<button role="tab" aria-selected="${hg===k}" onclick="hgGo('${k}')">${IC(ic,18)}<span>${n}</span></button>`).join('')}</div>
- ${tiles}${sub}${V.hn?`<div class="sm" role="status"><b>${E(V.hn)}</b></div>`:''}<div class="hbody">${hFold(hs,({meals:hmMeals,recipes:hmRecipes,pantry:hmPantry,groc:hmGroc,orders:hmOrders,chores:hmChores,out:hmOut,budget:hmBudget,sync:hmSync,set:hmSet,upkeep:hmUpkeep,proj:hmProj,rooms:hmRooms,costs:hmCosts})[hs]())}</div>`}
+ ${tiles}${sub}${ibBanner()}${V.hn?`<div class="sm" role="status"><b>${E(V.hn)}</b></div>`:''}<div class="hbody">${hFold(hs,({meals:hmMeals,recipes:hmRecipes,pantry:hmPantry,groc:hmGroc,orders:hmOrders,chores:hmChores,out:hmOut,budget:hmBudget,sync:hmSync,set:hmSet,upkeep:hmUpkeep,proj:hmProj,rooms:hmRooms,closet:hmCloset,costs:hmCosts})[hs]())}</div>`}
 function hmNeedAdd(){const days=V.hmDays||[];chg(()=>{let n=0;planNeeds(days).forEach(x=>{if(addGroc(x.n,x.q,x.u,'for planned meals'))n++});toast(n+' added to grocery')})}
 function hmMeals(){const d0=V.hd||TODAY,days=[...Array(7)].map((_,i)=>dk(ad(pd(d0),i)));V.hmDays=days;
  const sel=days.includes(V.hmDay)?V.hmDay:days.includes(TODAY)?TODAY:days[0],need=planNeeds(days);let pl=0;
@@ -2365,7 +2365,7 @@ function rmAdd(){const n=prompt('Room name','');if(!n||!n.trim())return;chg(()=>
 function rmRen(id){const r=HS().rooms.find(x=>x.id===id);if(!r)return;const n=prompt('Rename room',r.n);if(n===null)return;if(!n.trim()){if(confirm('Remove this room? Items in it stay, without a room.'))chg(()=>{HS().rooms=HS().rooms.filter(x=>x.id!==id);HS().inv.forEach(i=>{if(i.room===id)i.room=''});V.hrm='all'});return}chg(()=>{r.n=n.trim()})}
 function hmRooms(){const h=HS(),rm=V.hrm||'all',L=h.inv.filter(i=>rm==='all'||(rm==='none'?!i.room:i.room===rm)).sort((a,b)=>a.n.localeCompare(b.n)),tot=h.inv.reduce((a,i)=>a+(+i.value||+i.price||0),0),soon=dk(ad(pd(TODAY),90));
  const cnt=id=>h.inv.filter(i=>i.room===id).length,ed=V.ive?ivForm(V.ive==='new'?null:h.inv.find(x=>x.id===V.ive)):'';
- return`${ed}${rsCard()}<div class="hhd"><div><b>Rooms and things</b><div class="sm mu">${h.inv.length} item${h.inv.length===1?'':'s'} worth about ${money(tot)}. Keep models, serial numbers and warranties in one place.</div></div><span class="hrow"><button class="btn" onclick="rsOpen(V.hrm)">📷 Scan a room photo</button><button class="btn" onclick="rmAdd()">Add room</button><button class="btn pri" onclick="V.ive='new';render()">${IC('plus',16)} Add item</button></span></div>
+ return`${ed}${rsCard()}${amzCard()}<div class="hhd"><div><b>Rooms and things</b><div class="sm mu">${h.inv.length} item${h.inv.length===1?'':'s'} worth about ${money(tot)}. Keep models, serial numbers and warranties in one place.</div></div><span class="hrow"><button class="btn" onclick="rsOpen(V.hrm)">📷 Scan a room photo</button><button class="btn" onclick="rmAdd()">Add room</button><button class="btn pri" onclick="V.ive='new';render()">${IC('plus',16)} Add item</button></span></div>
  <div class="hrms"><button class="${rm==='all'?'on':''}" onclick="V.hrm='all';render()">All <span>${h.inv.length}</span></button>${h.rooms.map(r=>`<button class="${rm===r.id?'on':''}" onclick="V.hrm='${r.id}';render()" ondblclick="rmRen('${r.id}')">${hE(r.n)} <span>${cnt(r.id)}</span></button>`).join('')}${h.inv.some(i=>!i.room)?`<button class="${rm==='none'?'on':''}" onclick="V.hrm='none';render()">No room <span>${h.inv.filter(i=>!i.room).length}</span></button>`:''}</div>
  ${rm!=='all'&&rm!=='none'?`${(h.rooms.find(r=>r.id===rm)||{}).photo?`<img class="rsthumb" src="${(h.rooms.find(r=>r.id===rm)||{}).photo}" alt="Photo of ${hE(hRoom(rm))}">`:''}<div class="sm mu" style="margin:-4px 0 10px"><button class="ab" onclick="rsOpen('${rm}')">📷 Scan this room</button><button class="ab" onclick="rmRen('${rm}')">Rename or remove this room</button></div>`:''}
  ${L.length?`<div class="hivs">${L.map(i=>{const w=i.wend?(i.wend<TODAY?'<span class="hst done">Warranty ended</span>':i.wend<=soon?'<span class="hst hold">Warranty ends '+lbl(i.wend)+'</span>':'<span class="hst active">Under warranty</span>'):'',op=V.ivo===i.id;
@@ -3713,4 +3713,140 @@ function siPaint(force){let el=$('#si');if(!siNeed()&&!(V.si&&V.si.open)){if(el)
 if(typeof ksLoad==='function'){const l0=ksLoad;ksLoad=function(mid){let o=null;try{o=JSON.parse(localStorage.getItem(KSK+':'+mid))}catch(e){}return o&&o.mid===mid?o:l0(mid)};
  const s0=ksSaveKey;ksSaveKey=function(){s0();try{if(KS.mid)localStorage.setItem(KSK+':'+KS.mid,localStorage.getItem(KSK))}catch(e){}}}
 setTimeout(()=>{try{siPaint()}catch(e){}},0);
+
+/* ---------- Amazon orders from Gmail: read order emails (in Claude), review, then add home items to rooms and clothes to the Closet ----------
+   Runs where Kinfold can use the viewer's Gmail connector and Claude (the Kinfold page in Claude). What gets added syncs to the family as usual.
+   Nothing is saved until it's reviewed. The queue and what was already read stay on this device. */
+const AMZQ='from:(auto-confirm@amazon.com OR shipment-tracking@amazon.com OR order-update@amazon.com OR return@amazon.com)';
+const AMZK=[['home','Home item'],['clothing','Clothing'],['supply','Supply (skip)'],['skip','Skip']];
+const CLT=['Top','Bottom','Dress','Outerwear','Shoes','Accessory','Activewear','Sleepwear','Underwear','Other'];
+function amzDef(){S.amz=Object.assign({seen:{},last:'',q:[],at:0,auto:0,days:90},S.amz||{});if(!Array.isArray(S.amz.q))S.amz.q=[];if(!Array.isArray(S.closet))S.closet=[]}
+const amzGm=()=>typeof GM!=='undefined'&&GM;
+const amzArr=(p,k)=>{if(!p||typeof p!=='object')return[];const a=Array.isArray(p)?p:p[k]||p.items||p.results||[];return Array.isArray(a)?a:[]};
+const amzPrompt=rooms=>'These are emails from Amazon (order confirmations, shipping, delivery, refund or return notices) for one household. List the products in them so the household can keep a home inventory and a clothes closet. Return JSON only: {"orders":[{"order":string or null,"date":"YYYY-MM-DD" or null,"status":"ordered"|"shipped"|"delivered"|"cancelled"|"returned"|"refunded"|"other","items":[{"name":string,"brand":string,"model":string,"qty":number,"price":number or null,"kind":"home"|"clothing"|"supply"|"digital"|"other","cat":string,"room":string,"warrantyMonths":number or null,"clothing":{"type":string,"color":string,"size":string,"dressy":number,"season":"all"|"warm"|"cold"} or null}]}]}. Rules: list only products the emails name; never invent. "name" is a short plain product name (no marketing words); "brand" and "model" only when they appear in the text, else "". "price" is the price of one unit as shown, else null. "date" is the order date (or the delivery date for a delivery notice), only when shown. "kind": "home" for lasting things for the house (furniture, lighting, decor, appliances, electronics, tools, outdoor gear, kitchenware); "clothing" for anything worn (clothes, shoes, bags, jewelry, watches); "supply" for things used up (food, drinks, toiletries, cleaning products, paper goods, batteries, filters, vitamins, pet food); "digital" for e-books, apps, video, music, subscriptions, gift cards. "cat" for home items is one of: '+INVC.join(', ')+'. "room" for home items is the most likely of these rooms: '+(rooms.join(', ')||'(none)')+', or "" if unclear. "warrantyMonths" only for the usual manufacturer warranty of that kind of product when it is clear (for example 12 for most electronics and appliances), else null. "clothing" only for clothing: type one of '+CLT.join(', ')+', color and size only if shown, dressy from 1 (very casual) to 5 (formal). The same order can appear in several emails; list each order once with its fullest details, and mark its status from the newest email.';
+async function amzRead(sm,batch,rooms){const txt=batch.map((t,i)=>'=== EMAIL '+(i+1)+' ===\n'+t.slice(0,9000)).join('\n\n');
+ const j=await sm.json(amzPrompt(rooms)+'\n\n'+txt,{modelTier:'default',cache:false});return j&&Array.isArray(j.orders)?j.orders:[]}
+function amzDup(it){const h=HS(),nm=nn(it.n);return h.inv.some(i=>nn(i.n)===nm&&((it.order&&String(i.notes||'').includes(it.order))||(it.bought&&i.bought===it.bought)))||S.closet.some(c=>nn(c.n)===nm&&c.bought===it.bought)}
+async function amzCheck(auto){amzDef();const A=S.amz;if(V.amz&&V.amz.busy)return;if(!amzGm()){V.amz={err:'Open Kinfold from claude.ai to read Gmail.'};return render()}
+ let sm=null;try{sm=await window.claude.use('sample')}catch(e){}if(!sm){V.amz={err:'Claude isn’t available in this view, so the emails can’t be read.'};return render()}
+ V.amz={busy:'Looking for Amazon emails in Gmail…'};if(!auto)render();
+ try{const since=A.last||dk(ad(pd(TODAY),-(+A.days||90))),q=AMZQ+' after:'+since.replace(/-/g,'/');let ids=[],tok='';
+  for(let i=0;i<6;i++){const p=await gcall('Gmail','search_threads',Object.assign({query:q,pageSize:50,view:'THREAD_VIEW_IDS_ONLY'},tok?{pageToken:tok}:{}));amzArr(p,'threads').forEach(t=>{if(t&&t.id&&!A.seen[t.id])ids.push(t.id)});tok=p&&p.nextPageToken;if(!tok)break}
+  ids=[...new Set(ids)].slice(0,120);if(!ids.length){A.at=Date.now();A.last=dk(ad(pd(TODAY),-1));save();V.amz={msg:'No new Amazon emails since '+lbl(since)+'.'};return render()}
+  const texts=[],tids=[];for(let i=0;i<ids.length;i++){V.amz.busy='Reading email '+(i+1)+' of '+ids.length+'…';if(!auto||i%5===0)render();
+   try{const t=await gcall('Gmail','get_thread',{threadId:ids[i],messageFormat:'PLAIN_TEXT'}),ms=amzArr(t,'messages');
+    texts.push(ms.map(m=>'Subject: '+(m.subject||'')+'\nDate: '+(m.date||'')+'\n'+String(m.plaintextBody||m.snippet||'')).join('\n---\n'));tids.push(ids[i])}catch(e){if(e&&/auth|permission|consent/i.test(String(e.code||e.message)))throw e}}
+  const rooms=HS().rooms.map(r=>r.n),orders=[];
+  for(let k=0;k<texts.length;k+=4){V.amz.busy='Sorting out the items ('+Math.min(texts.length,k+4)+' of '+texts.length+' emails)…';if(!auto)render();orders.push(...await amzRead(sm,texts.slice(k,k+4),rooms))}
+  // one row per product per order; the newest status wins
+  const by=new Map();orders.forEach(o=>(Array.isArray(o.items)?o.items:[]).forEach(x=>{const n=String(x&&x.name||'').trim().slice(0,90);if(!n)return;const key=(o.order||o.date||'')+'|'+nn(n),prev=by.get(key);
+   const it={id:uid(),n,brand:String(x.brand||'').slice(0,40),model:String(x.model||'').slice(0,40),qty:Math.max(1,Math.min(99,Math.round(+x.qty||1))),price:+x.price>0&&+x.price<100000?r2(+x.price):'',bought:/^\d{4}-\d{2}-\d{2}$/.test(o.date||'')?o.date:'',order:String(o.order||'').slice(0,30),status:o.status||'other',
+    kind:['home','clothing','supply','digital'].includes(x.kind)?x.kind:'skip',cat:INVC.includes(x.cat)?x.cat:'Other',room:(HS().rooms.find(r=>nn(r.n)===nn(x.room||''))||{}).id||'',wm:+x.warrantyMonths>0&&+x.warrantyMonths<=120?Math.round(+x.warrantyMonths):0,
+    cl:x.clothing&&typeof x.clothing==='object'?{type:CLT.includes(x.clothing.type)?x.clothing.type:'Other',color:String(x.clothing.color||'').slice(0,30),size:String(x.clothing.size||'').slice(0,20),dressy:Math.max(1,Math.min(5,Math.round(+x.clothing.dressy||2))),season:['all','warm','cold'].includes(x.clothing.season)?x.clothing.season:'all'}:null};
+   if(prev){Object.keys(it).forEach(f=>{if((prev[f]===''||prev[f]==null)&&it[f])prev[f]=it[f]});prev.status=it.status;return}by.set(key,it)}));
+  let added=0;by.forEach(it=>{if(it.kind==='digital')return;if(it.kind==='clothing'&&!it.cl)it.cl={type:'Other',color:'',size:'',dressy:2,season:'all'};it.who=kfMe()||'';
+   it.dup=amzDup(it)||A.q.some(y=>nn(y.n)===nn(it.n)&&y.order===it.order);it.on=!it.dup&&(it.kind==='home'||it.kind==='clothing')&&!/cancel|return|refund/.test(it.status)?1:0;if(it.dup&&A.q.some(y=>nn(y.n)===nn(it.n)&&y.order===it.order))return;A.q.push(it);added++});
+  tids.forEach(t=>A.seen[t]=1);A.at=Date.now();A.last=dk(ad(pd(TODAY),-1));A.auto=A.auto||1;save();
+  V.amz={msg:added?added+' item'+(added===1?'':'s')+' to review below.':'Read '+tids.length+' email'+(tids.length===1?'':'s')+'; nothing new to add.'}}
+ catch(e){V.amz={err:'Couldn’t read Gmail ('+(e&&(e.code||e.message)||'error')+'). If Gmail asks you to sign in again, reconnect it in Claude’s settings, then try again.'}}render()}
+function amzSet(id,k,v){amzDef();const it=S.amz.q.find(x=>x.id===id);if(!it)return;if(k.startsWith('cl.')){it.cl=it.cl||{};it.cl[k.slice(3)]=k==='cl.dressy'?+v:v}else it[k]=k==='qty'?Math.max(1,Math.round(+v)||1):k==='on'?(v?1:0):k==='price'?(v===''?'':+v):v;save();if(['kind','on'].includes(k)||k==='cl.type')render()}
+function amzSave(){amzDef();const A=S.amz,pick=A.q.filter(x=>x.on&&(x.kind==='home'||x.kind==='clothing'));if(!pick.length)return toast('Tick the items to add');
+ chg(()=>{const h=HS();pick.forEach(x=>{const wend=x.wm&&x.bought?dk(ad(pd(x.bought),Math.round(x.wm*30.44))):'';
+  if(x.kind==='home')h.inv.push({id:uid(),n:x.n,room:x.room||'',cat:x.cat||'Other',qty:x.qty>1?x.qty:undefined,brand:x.brand||'',model:x.model||'',serial:'',bought:x.bought||'',price:x.price===''?'':x.price,value:'',wend,sub:'',wprov:'',notes:x.order?'Amazon order '+x.order:'Amazon',from:'amazon'});
+  else S.closet.push({id:uid(),who:x.who||kfMe()||'',n:x.n,type:x.cl.type,color:x.cl.color||'',size:x.cl.size||'',dressy:x.cl.dressy||2,season:x.cl.season||'all',brand:x.brand||'',price:x.price===''?'':x.price,bought:x.bought||'',qty:x.qty||1,from:'amazon',order:x.order||''})});
+  A.q=A.q.filter(x=>!pick.includes(x));V.amz={msg:'Added '+pick.length+' item'+(pick.length===1?'':'s')+'.'}})}
+let amzClear=()=>{amzDef();chg(()=>{S.amz.q=S.amz.q.filter(x=>x.on)})};
+function amzRow(x){const R=HS().rooms,fam=S.fam||[],o=(v,l,s)=>`<option value="${hE(v)}" ${s?'selected':''}>${hE(l)}</option>`;
+ return`<div class="rec ${x.on?'':'dn'}"><input type="checkbox" aria-label="Add ${hE(x.n)}" ${x.on?'checked':''} onchange="amzSet('${x.id}','on',this.checked)"><div class="rb">
+ <div class="f"><label>Item<input value="${hE(x.n)}" onchange="amzSet('${x.id}','n',this.value)"></label><label>Type<select onchange="amzSet('${x.id}','kind',this.value)">${AMZK.map(([k,l])=>o(k,l,x.kind===k)).join('')}</select></label></div>
+ ${x.kind==='home'?`<div class="f"><label>Room<select onchange="amzSet('${x.id}','room',this.value)">${o('','No room yet',!x.room)}${R.map(r=>o(r.id,r.n,x.room===r.id)).join('')}</select></label><label>Category<select onchange="amzSet('${x.id}','cat',this.value)">${INVC.map(c=>o(c,c,x.cat===c)).join('')}</select></label></div>`:''}
+ ${x.kind==='clothing'?`<div class="f"><label>Whose<select onchange="amzSet('${x.id}','who',this.value)">${fam.map(m=>o(m.id,m.n,x.who===m.id)).join('')}</select></label><label>Kind<select onchange="amzSet('${x.id}','cl.type',this.value)">${CLT.map(c=>o(c,c,(x.cl||{}).type===c)).join('')}</select></label><label>Color<input value="${hE((x.cl||{}).color||'')}" style="width:7em" onchange="amzSet('${x.id}','cl.color',this.value)"></label><label>Size<input value="${hE((x.cl||{}).size||'')}" style="width:5em" onchange="amzSet('${x.id}','cl.size',this.value)"></label></div>`:''}
+ ${x.kind==='home'||x.kind==='clothing'?`<div class="f"><label>Brand<input value="${hE(x.brand)}" style="width:8em" onchange="amzSet('${x.id}','brand',this.value)"></label>${x.kind==='home'?`<label>Model<input value="${hE(x.model)}" style="width:8em" onchange="amzSet('${x.id}','model',this.value)"></label>`:''}<label>Qty<input type="number" min="1" value="${x.qty}" style="width:4em" onchange="amzSet('${x.id}','qty',this.value)"></label><label>Price<input type="number" min="0" step="any" value="${hE(x.price)}" style="width:6em" onchange="amzSet('${x.id}','price',this.value)"></label><label>Bought<input type="date" value="${hE(x.bought)}" onchange="amzSet('${x.id}','bought',this.value)"></label></div>`:''}
+ <div class="sm mu">${x.order?'Order '+hE(x.order):'Amazon'}${x.status&&x.status!=='other'?' · '+hE(x.status):''}${x.kind==='home'&&x.wm?' · warranty about '+x.wm+' months':''}${x.dup?' · <span class="wa">looks already added</span>':''}${/cancel|return|refund/.test(x.status)?' · <span class="wa">not kept</span>':''}${x.kind==='supply'?' · used up, so not added to the inventory':''}</div></div></div>`}
+function amzCard(){amzDef();const gm=amzGm(),A=S.amz,V2=V.amz||{},n=A.q.filter(x=>x.on&&(x.kind==='home'||x.kind==='clothing')).length;if(!gm&&!A.q.length)return'';
+ return`<div class="card" id="amzc"><b>${gm?'Amazon orders from Gmail':'Orders from your email'}</b><div class="sm mu">${gm?'Reads your Amazon order, shipping and delivery emails, and suggests home items for your rooms (with brand, model, price, date and warranty) and clothes for the Closet.':'The daily Claude task read these from your order emails.'} Nothing is added until you tick it here. Food, toiletries and other things that get used up are left out.</div>
+ ${V2.busy?`<div class="sm" role="status"><b>${hE(V2.busy)}</b></div>`:''}${V2.err?`<div class="sm bad">${hE(V2.err)}</div>`:''}${V2.msg?`<div class="sm" role="status"><b>${hE(V2.msg)}</b></div>`:''}
+ ${gm?`<div class="ctl"><button class="btn pri" ${V2.busy?'disabled':''} onclick="amzCheck(0)">Check Gmail for Amazon orders</button>${A.last?'':`<label class="sm">from the last <select onchange="S.amz.days=+this.value;save()">${[30,90,180,365,730].map(d=>`<option value="${d}" ${+A.days===d?'selected':''}>${d<365?d+' days':d/365+' year'+(d>365?'s':'')}</option>`).join('')}</select></label>`}</div>
+ <label class="sm"><input type="checkbox" ${A.auto?'checked':''} onchange="S.amz.auto=this.checked?1:0;save()"> Check automatically when Kinfold opens (at most every 6 hours)</label>${A.at?`<div class="sm mu">Last checked ${new Date(A.at).toLocaleString()}.</div>`:''}`:''}
+ ${A.q.length?`<div style="margin-top:8px">${A.q.map(amzRow).join('')}</div><div class="ctl"><button class="btn pri" onclick="amzSave()">Add ${n} item${n===1?'':'s'}</button><button class="btn" onclick="amzClear()">Clear unticked</button></div>`:''}</div>`}
+// a quiet check when Kinfold opens in Claude: it only fills the review list
+let AMZT=0;function amzAuto(){if(AMZT||!amzGm())return;amzDef();if(!S.amz.auto||Date.now()-(S.amz.at||0)<6*3600e3)return;AMZT=1;setTimeout(()=>amzCheck(1),8000)}
+{const r0=render;render=function(){const x=r0.apply(this,arguments);try{amzAuto()}catch(e){}return x}}
+/* ---------- Closet: clothes per person ---------- */
+function clSet(id,k,v){chg(()=>{const c=S.closet.find(x=>x.id===id);if(c)c[k]=k==='dressy'?+v:v})}
+const clDel=id=>{if(!confirm('Remove this from the closet?'))return;chg(()=>{S.closet=S.closet.filter(x=>x.id!==id)})};
+function clAdd(){const n=String(g('cln')||'').trim();if(!n)return toast('Name the item');chg(()=>{S.closet.push({id:uid(),who:V.clw||kfMe()||'',n,type:g('clt')||'Other',color:g('clc')||'',size:g('cls')||'',dressy:+g('cld')||2,season:'all',brand:'',price:'',bought:'',qty:1,from:'mine'})})}
+function hmCloset(){amzDef();const fam=S.fam||[],w=V.clw||kfMe()||(fam[0]||{}).id,L=S.closet.filter(c=>c.who===w),D=['','Very casual','Casual','Smart casual','Dressy','Formal'];
+ return`<div class="hhd"><div><b>Closet</b><div class="sm mu">Clothes for each person. Amazon orders read from Gmail can add to it; outfit ideas for events come next.</div></div></div>
+ <div class="hrms">${fam.map(m=>`<button class="${w===m.id?'on':''}" onclick="V.clw='${m.id}';render()">${hE(m.n)} <span>${S.closet.filter(c=>c.who===m.id).length}</span></button>`).join('')}</div>
+ ${CLT.filter(t=>L.some(c=>c.type===t)).map(t=>`<div class="card"><b>${t}</b>${L.filter(c=>c.type===t).map(c=>`<div class="rec"><div class="rb"><div class="rt"><b>${hE(c.n)}</b>${c.qty>1?' ×'+c.qty:''} <span class="sm mu">${[c.color,c.size&&'size '+c.size,c.brand,D[c.dressy]||''].filter(Boolean).map(hE).join(' · ')}</span></div>
+  <div class="f"><label>Kind<select onchange="clSet('${c.id}','type',this.value)">${CLT.map(x=>`<option ${x===c.type?'selected':''}>${x}</option>`).join('')}</select></label><label>How dressy<select onchange="clSet('${c.id}','dressy',this.value)">${[1,2,3,4,5].map(i=>`<option value="${i}" ${i===c.dressy?'selected':''}>${D[i]}</option>`).join('')}</select></label><label>Whose<select onchange="clSet('${c.id}','who',this.value)">${fam.map(m=>`<option value="${m.id}" ${m.id===c.who?'selected':''}>${hE(m.n)}</option>`).join('')}</select></label><button class="x" aria-label="Remove ${hE(c.n)}" onclick="clDel('${c.id}')">×</button></div></div></div>`).join('')}</div>`).join('')||'<div class="card sm mu">Nothing here yet.</div>'}
+ <div class="card"><b>Add to the closet</b><div class="f"><label>Item<input id="cln" placeholder="Navy blazer"></label><label>Kind<select id="clt">${CLT.map(x=>`<option>${x}</option>`).join('')}</select></label><label>Color<input id="clc" style="width:7em"></label><label>Size<input id="cls" style="width:5em"></label><label>How dressy<select id="cld">${[1,2,3,4,5].map(i=>`<option value="${i}" ${i===2?'selected':''}>${D[i]}</option>`).join('')}</select></label></div><div class="ctl"><button class="btn pri" onclick="clAdd()">Add</button></div></div>`}
+try{amzDef()}catch(e){}
+
+/* ---------- Email inbox: a daily Claude task reads order emails (Amazon, Instacart, ...) and leaves the items in family sync;
+   the phone picks them up when it syncs. Home items and clothes join the review list on Rooms; grocery orders wait as
+   orders to review under Orders. Nothing is added until someone reviews it. Taking or dismissing an item tells family sync,
+   so it leaves every phone and never comes back. */
+let IBBUSY=0,IBLAST=0;
+function ibDef(){amzDef();S.ib=Object.assign({o:[],ack:[],at:0,rat:0,old:0,open:''},S.ib||{});if(!Array.isArray(S.ib.o))S.ib.o=[];if(!Array.isArray(S.ib.ack))S.ib.ack=[]}
+async function ibReq(path,body){const r=await fetch(KF.url+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+KF.code,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,cache:'no-store'});
+ let j={};try{j=await r.json()}catch(e){}if(r.status===404)return{old:1};if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j}
+const ibKey=x=>(x.src||'email')+'|'+(x.order||x.date||'');
+const ibNum=(v,lo,hi)=>typeof v==='number'&&v>lo&&v<hi?r2(v):'';
+function ibToAmz(x){const R=HS().rooms,c=x.clothing&&typeof x.clothing==='object'?x.clothing:null,it={id:uid(),ibid:x.id,src:x.src||'',n:String(x.n).slice(0,90),brand:String(x.brand||'').slice(0,40),model:String(x.model||'').slice(0,40),
+  qty:Math.max(1,Math.min(99,Math.round(+x.qty||1))),price:ibNum(x.price,0,100000),bought:/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')?x.date:'',order:String(x.order||'').slice(0,30),status:x.status||'other',kind:x.kind,
+  cat:INVC.includes(x.cat)?x.cat:'Other',room:(R.find(r=>nn(r.n)===nn(x.room||''))||{}).id||'',wm:+x.warrantyMonths>0&&+x.warrantyMonths<=120?Math.round(+x.warrantyMonths):0,
+  cl:x.kind==='clothing'?{type:CLT.includes(c&&c.type)?c.type:'Other',color:String(c&&c.color||'').slice(0,30),size:String(c&&c.size||'').slice(0,20),dressy:Math.max(1,Math.min(5,Math.round(+(c&&c.dressy)||2))),season:['all','warm','cold'].includes(c&&c.season)?c.season:'all'}:null,who:kfMe()||''};
+ it.dup=amzDup(it);it.on=!it.dup&&!/cancel|return|refund/.test(it.status)?1:0;return it}
+function ibToOrd(x){return{id:x.id,n:String(x.n).toLowerCase().replace(/\s+/g,' ').trim().slice(0,80),p:String(x.product||x.n).slice(0,120),q:Math.max(1,Math.min(99,Math.round(+x.qty||1))),sz:String(x.size||'').slice(0,20),c:ibNum(x.price,0,5000),nf:x.kind==='household'?1:0}}
+// Consumables (grocery, household) keep only the most recent purchase of each product: an older one waiting for review is
+// retired when a newer one arrives or was already imported. Items in the same order are left alone. Home and clothing are untouched.
+const ibNorm=s=>String(s||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+function ibNewest(){const L=[];S.ib.o.forEach(o=>o.items.forEach(i=>L.push({o,i,k:ibNorm(i.n),ds:o.ds||''})));if(!L.length)return 0;
+ const had={};(S.orders||[]).forEach(o=>(o.items||[]).forEach(i=>{const k=ibNorm(i.n);if(k&&(o.ds||'')>(had[k]||''))had[k]=o.ds||''}));
+ const best={};L.forEach(e=>{const b=best[e.k];if(!b||e.ds>b.ds)best[e.k]=e});
+ const out=L.filter(e=>e.k&&((had[e.k]&&had[e.k]>=e.ds)||(best[e.k].o!==e.o)));if(!out.length)return 0;
+ const ids=new Set(out.map(e=>e.i.id));
+ S.ib.o.forEach(o=>{o.items=o.items.filter(i=>!ids.has(i.id));if(o.key===S.ib.open){[V.oi,S.od].forEach(d=>{if(d&&Array.isArray(d.items))d.items=d.items.filter(i=>!ids.has(i.ib))});
+   if(!o.items.length){S.ib.open='';V.oi=null;S.od=null}}});
+ S.ib.o=S.ib.o.filter(o=>o.items.length);ibAck([...ids]);return out.length}
+async function ibFlush(){ibDef();if(!kfOk()||!S.ib.ack.length)return;const ids=S.ib.ack.slice(0,1500);try{const r=await ibReq('/v1/inbox/ack',{ids});if(!r.old){S.ib.ack=S.ib.ack.filter(i=>!ids.includes(i));save()}}catch(e){}}
+function ibAck(ids){ibDef();ids=ids.filter(Boolean);if(!ids.length)return;S.ib.ack=[...new Set(S.ib.ack.concat(ids))];save();ibFlush()}
+async function ibPull(force){ibDef();if(!kfOk()||IBBUSY)return;if(!force&&Date.now()-IBLAST<90e3)return;IBBUSY=1;IBLAST=Date.now();
+ try{await ibFlush();const r=await ibReq('/v1/inbox');if(r.old){S.ib.old=1;return}S.ib.old=0;const items=Array.isArray(r.items)?r.items:[],R=new Set(items.map(x=>x.id)),gone=new Set(S.ib.ack);
+  let ch=0,nw=0;const A=S.amz;
+  // taken or dismissed on another phone
+  const q0=A.q.length;A.q=A.q.filter(x=>!x.ibid||R.has(x.ibid));ch+=q0-A.q.length;
+  S.ib.o.forEach(o=>{const n0=o.items.length;o.items=o.items.filter(i=>R.has(i.id));ch+=n0-o.items.length});S.ib.o=S.ib.o.filter(o=>o.items.length);
+  if(S.ib.open&&!S.ib.o.some(o=>o.key===S.ib.open))S.ib.open='';
+  const have=new Set(A.q.map(x=>x.ibid).filter(Boolean));S.ib.o.forEach(o=>o.items.forEach(i=>have.add(i.id)));const skip=[];
+  items.forEach(x=>{if(!x||!x.id||have.has(x.id)||gone.has(x.id))return;
+   if(x.kind==='home'||x.kind==='clothing'){A.q.push(ibToAmz(x));nw++}
+   else if(x.kind==='grocery'||x.kind==='household'){const key=ibKey(x);let o=S.ib.o.find(y=>y.key===key);
+    if(!o){o={key,src:x.src||'',store:String(x.store||(x.src==='instacart'?'Instacart':'')).slice(0,60),ds:/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')?x.date:'',order:String(x.order||'').slice(0,40),tot:ibNum(x.total,0,50000),items:[]};S.ib.o.push(o)}
+    o.items.push(ibToOrd(x));nw++}
+   else skip.push(x.id)});
+  const old=ibNewest();ch+=old;nw=Math.max(0,nw-old);
+  S.ib.o.sort((a,b)=>a.ds<b.ds?-1:1);S.ib.at=Date.now();S.ib.rat=r.at||0;if(skip.length)ibAck(skip);
+  if(nw||ch){save();render()}else save();if(nw)toast(nw+' new item'+(nw===1?'':'s')+' from your order emails. See Home.')}
+ catch(e){}finally{IBBUSY=0}}
+// keep the inbox in step with the review lists: whatever leaves a list is done
+function ibAfter(fn){return function(){ibDef();const b=new Set(S.amz.q.map(x=>x.ibid).filter(Boolean)),r=fn.apply(this,arguments),a=new Set(S.amz.q.map(x=>x.ibid).filter(Boolean));ibAck([...b].filter(i=>!a.has(i)));return r}}
+amzSave=ibAfter(amzSave);amzClear=ibAfter(amzClear);
+function ibOpen(i){ibDef();const o=S.ib.o[i];if(!o)return;const key=o.key;if(V.oi&&V.oi.items&&!confirm('Replace the order you’re reviewing now with this one?'))return;
+ V.oi={ds:o.ds,store:o.store,tot:o.tot,note:'From '+(o.store||'an order')+' email'+(o.order?' (order '+o.order+')':'')+'. Check the items, then import.',items:o.items.map(i=>({ib:i.id,inc:i.nf?0:1,nf:i.nf||0,n:i.n,p:i.p,q:i.q,sz:i.sz,ss:i.sz?'written':'',c:i.c}))};
+ S.ib.open=key;ordDraft();V.hg='kitchen';V.hs='orders';V.tab='home';V.hp=null;V.hpj=null;render();setTimeout(()=>{const e=document.querySelector('.hbody');if(e)e.scrollIntoView({block:'start'})},50)}
+function ibDrop(i){ibDef();const o=S.ib.o[i];if(!o||!confirm('Dismiss this order from your email? It won’t come back.'))return;
+ S.ib.o=S.ib.o.filter(x=>x!==o);if(S.ib.open===o.key){S.ib.open='';V.oi=null;S.od=null}ibAck(o.items.map(i=>i.id));render()}
+{const c0=ordCommit;ordCommit=function(){ibDef();const k=S.ib.open,n0=S.orders.length,r=c0.apply(this,arguments);
+  if(k&&S.orders.length>n0){const o=S.ib.o.find(x=>x.key===k);S.ib.o=S.ib.o.filter(x=>x.key!==k);S.ib.open='';if(o)ibAck(o.items.map(i=>i.id));else save()}return r}}
+function ibBanner(){if(!kfOk())return'';ibDef();const q=S.amz.q.filter(x=>x.ibid).length,O=S.ib.o;if(!q&&!O.length)return'';
+ return`<div class="card" id="ibc"><b>From your order emails</b>
+ ${q?`<div class="rec"><div class="rb"><div class="rt">${q} home item${q===1?'':'s'} and clothes to review</div></div><button class="btn" onclick="V.hg='house';V.hs='rooms';V.hp=null;V.hpj=null;render();setTimeout(()=>{const e=document.getElementById('amzc');if(e)e.scrollIntoView({block:'start'})},50)">Review</button></div>`:''}
+ ${O.map((o,i)=>`<div class="rec"><div class="rb"><div class="rt">${E(o.store||'Grocery order')}${o.ds?' · '+lbl(o.ds):''} · ${o.items.length} item${o.items.length===1?'':'s'}${o.tot?' · $'+o.tot:''}${S.ib.open===o.key?' <span class="sm mu">(open in Orders)</span>':''}</div></div><button class="btn" onclick="ibOpen(${i})">Review</button><button class="x" aria-label="Dismiss this order" onclick="ibDrop(${i})">×</button></div>`).join('')}</div>`}
+{const k0=kfSync;kfSync=async function(){const r=await k0.apply(this,arguments);try{if(KF&&!KF.err)ibPull()}catch(e){}return r}}
+setInterval(()=>{if(document.visibilityState==='visible')ibPull()},15*60e3);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ibPull()});
+try{ibDef()}catch(e){}
 </script></body></html>

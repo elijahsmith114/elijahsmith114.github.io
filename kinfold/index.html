@@ -3799,7 +3799,18 @@ function ibToAmz(x){const R=HS().rooms,c=x.clothing&&typeof x.clothing==='object
   cat:INVC.includes(x.cat)?x.cat:'Other',room:(R.find(r=>nn(r.n)===nn(x.room||''))||{}).id||'',wm:+x.warrantyMonths>0&&+x.warrantyMonths<=120?Math.round(+x.warrantyMonths):0,
   cl:x.kind==='clothing'?{type:CLT.includes(c&&c.type)?c.type:'Other',color:String(c&&c.color||'').slice(0,30),size:String(c&&c.size||'').slice(0,20),dressy:Math.max(1,Math.min(5,Math.round(+(c&&c.dressy)||2))),season:['all','warm','cold'].includes(c&&c.season)?c.season:'all'}:null,who:kfMe()||''};
  it.dup=amzDup(it);it.on=!it.dup&&!/cancel|return|refund/.test(it.status)?1:0;return it}
-function ibToOrd(x){return{id:x.id,n:String(x.n).toLowerCase().slice(0,80),p:String(x.product||x.n).slice(0,120),q:Math.max(1,Math.min(99,Math.round(+x.qty||1))),sz:String(x.size||'').slice(0,20),c:ibNum(x.price,0,5000),nf:x.kind==='household'?1:0}}
+function ibToOrd(x){return{id:x.id,n:String(x.n).toLowerCase().replace(/\s+/g,' ').trim().slice(0,80),p:String(x.product||x.n).slice(0,120),q:Math.max(1,Math.min(99,Math.round(+x.qty||1))),sz:String(x.size||'').slice(0,20),c:ibNum(x.price,0,5000),nf:x.kind==='household'?1:0}}
+// Consumables (grocery, household) keep only the most recent purchase of each product: an older one waiting for review is
+// retired when a newer one arrives or was already imported. Items in the same order are left alone. Home and clothing are untouched.
+const ibNorm=s=>String(s||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+function ibNewest(){const L=[];S.ib.o.forEach(o=>o.items.forEach(i=>L.push({o,i,k:ibNorm(i.n),ds:o.ds||''})));if(!L.length)return 0;
+ const had={};(S.orders||[]).forEach(o=>(o.items||[]).forEach(i=>{const k=ibNorm(i.n);if(k&&(o.ds||'')>(had[k]||''))had[k]=o.ds||''}));
+ const best={};L.forEach(e=>{const b=best[e.k];if(!b||e.ds>b.ds)best[e.k]=e});
+ const out=L.filter(e=>e.k&&((had[e.k]&&had[e.k]>=e.ds)||(best[e.k].o!==e.o)));if(!out.length)return 0;
+ const ids=new Set(out.map(e=>e.i.id));
+ S.ib.o.forEach(o=>{o.items=o.items.filter(i=>!ids.has(i.id));if(o.key===S.ib.open){[V.oi,S.od].forEach(d=>{if(d&&Array.isArray(d.items))d.items=d.items.filter(i=>!ids.has(i.ib))});
+   if(!o.items.length){S.ib.open='';V.oi=null;S.od=null}}});
+ S.ib.o=S.ib.o.filter(o=>o.items.length);ibAck([...ids]);return out.length}
 async function ibFlush(){ibDef();if(!kfOk()||!S.ib.ack.length)return;const ids=S.ib.ack.slice(0,1500);try{const r=await ibReq('/v1/inbox/ack',{ids});if(!r.old){S.ib.ack=S.ib.ack.filter(i=>!ids.includes(i));save()}}catch(e){}}
 function ibAck(ids){ibDef();ids=ids.filter(Boolean);if(!ids.length)return;S.ib.ack=[...new Set(S.ib.ack.concat(ids))];save();ibFlush()}
 async function ibPull(force){ibDef();if(!kfOk()||IBBUSY)return;if(!force&&Date.now()-IBLAST<90e3)return;IBBUSY=1;IBLAST=Date.now();
@@ -3816,6 +3827,7 @@ async function ibPull(force){ibDef();if(!kfOk()||IBBUSY)return;if(!force&&Date.n
     if(!o){o={key,src:x.src||'',store:String(x.store||(x.src==='instacart'?'Instacart':'')).slice(0,60),ds:/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')?x.date:'',order:String(x.order||'').slice(0,40),tot:ibNum(x.total,0,50000),items:[]};S.ib.o.push(o)}
     o.items.push(ibToOrd(x));nw++}
    else skip.push(x.id)});
+  const old=ibNewest();ch+=old;nw=Math.max(0,nw-old);
   S.ib.o.sort((a,b)=>a.ds<b.ds?-1:1);S.ib.at=Date.now();S.ib.rat=r.at||0;if(skip.length)ibAck(skip);
   if(nw||ch){save();render()}else save();if(nw)toast(nw+' new item'+(nw===1?'':'s')+' from your order emails. See Home.')}
  catch(e){}finally{IBBUSY=0}}
@@ -3823,7 +3835,7 @@ async function ibPull(force){ibDef();if(!kfOk()||IBBUSY)return;if(!force&&Date.n
 function ibAfter(fn){return function(){ibDef();const b=new Set(S.amz.q.map(x=>x.ibid).filter(Boolean)),r=fn.apply(this,arguments),a=new Set(S.amz.q.map(x=>x.ibid).filter(Boolean));ibAck([...b].filter(i=>!a.has(i)));return r}}
 amzSave=ibAfter(amzSave);amzClear=ibAfter(amzClear);
 function ibOpen(i){ibDef();const o=S.ib.o[i];if(!o)return;const key=o.key;if(V.oi&&V.oi.items&&!confirm('Replace the order you’re reviewing now with this one?'))return;
- V.oi={ds:o.ds,store:o.store,tot:o.tot,note:'From '+(o.store||'an order')+' email'+(o.order?' (order '+o.order+')':'')+'. Check the items, then import.',items:o.items.map(i=>({inc:i.nf?0:1,nf:i.nf||0,n:i.n,p:i.p,q:i.q,sz:i.sz,ss:i.sz?'written':'',c:i.c}))};
+ V.oi={ds:o.ds,store:o.store,tot:o.tot,note:'From '+(o.store||'an order')+' email'+(o.order?' (order '+o.order+')':'')+'. Check the items, then import.',items:o.items.map(i=>({ib:i.id,inc:i.nf?0:1,nf:i.nf||0,n:i.n,p:i.p,q:i.q,sz:i.sz,ss:i.sz?'written':'',c:i.c}))};
  S.ib.open=key;ordDraft();V.hg='kitchen';V.hs='orders';V.tab='home';V.hp=null;V.hpj=null;render();setTimeout(()=>{const e=document.querySelector('.hbody');if(e)e.scrollIntoView({block:'start'})},50)}
 function ibDrop(i){ibDef();const o=S.ib.o[i];if(!o||!confirm('Dismiss this order from your email? It won’t come back.'))return;
  S.ib.o=S.ib.o.filter(x=>x!==o);if(S.ib.open===o.key){S.ib.open='';V.oi=null;S.od=null}ibAck(o.items.map(i=>i.id));render()}

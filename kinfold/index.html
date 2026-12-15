@@ -504,6 +504,56 @@ input::-webkit-datetime-edit{padding:0}
 #si .siav{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;color:#fff;font-style:normal;font-weight:700}
 #si .sihd{display:flex;flex-direction:column;align-items:center;gap:8px}
 #si .sipin{display:block;margin:10px auto;width:12em;max-width:100%;font-size:24px;letter-spacing:.4em;text-align:center;padding:10px;border-radius:12px;border:1px solid var(--bd,#d9d6cf);background:var(--card,#fff);color:inherit}
+.cztabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:4px 0 14px}
+.cztabs button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0;padding:9px 9px 8px;border-radius:12px;background:var(--cs);border:1px solid var(--bd);box-shadow:var(--sh-sm)}
+.cztabs button.on{border-color:var(--primary);background:var(--primary-soft);box-shadow:0 0 0 1px var(--primary) inset}
+.cztabs .czth{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--mu)}.cztabs .on .czth{color:var(--primary)}
+.cztabs b{font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cztabs small{font-size:11px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:768px){.cztabs button{padding:12px 14px}.cztabs b{font-size:19px}.cztabs .czth{font-size:13px}}
+.czhero{display:flex;flex-direction:column;gap:10px}.czhl{display:flex;flex-direction:column;gap:2px;min-width:0}.czhl small{font-size:13px;color:var(--mu);font-weight:600}.czhl b{font-size:30px;line-height:1.1;letter-spacing:-.02em}.czhl span{font-size:13px;color:var(--mu)}.czhl .czsrc{font-size:12px}
+.czbar{display:flex;height:12px;border-radius:99px;overflow:hidden;gap:2px;background:var(--bd)}.czbar i{display:block;height:100%}
+.czleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mu)}.czleg span{display:inline-flex;align-items:center;gap:5px}.czleg i{width:9px;height:9px;border-radius:3px;display:inline-block}.czleg b{color:var(--tx);font-weight:600}
+.czsh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:18px 2px 6px}.czsh b{font-size:15px}.czsh span{font-size:13px;color:var(--mu)}
+.czchips{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;margin:0 -2px}
+.czchip{all:unset;box-sizing:border-box;cursor:pointer;scroll-snap-align:start;flex:0 0 auto;width:132px;display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:12px;background:var(--cs);border:1px solid var(--bd);border-top:4px solid var(--c)}
+.czchip.hot{background:color-mix(in oklab,var(--wa) 12%,var(--cs))}
+.czcd{display:flex;align-items:baseline;gap:4px}.czcd b{font-size:20px}.czcd small{font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:.04em}
+.czcn{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.czchip>b{font-size:15px}
+.czl{padding:4px 0}.czr{border-top:1px solid var(--bd)}.czr:first-child{border-top:0}.czr.dn{opacity:.6}.czr.op{background:var(--bg-subtle,color-mix(in oklab,var(--bd) 30%,var(--cs)))}
+.czrb{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:12px;padding:11px 14px;min-height:56px}
+.czrb:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
+.czi{flex:0 0 36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--c);background:color-mix(in oklab,var(--c) 15%,var(--cs))}
+.czm{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.czm b{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis}.czm>span{font-size:12.5px;color:var(--mu);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.czdue{font-style:normal;font-size:11.5px;font-weight:600;color:var(--wa);margin-top:2px}.czdue.hot{color:var(--bad)}
+.cza{display:flex;flex-direction:column;align-items:flex-end;text-align:right;flex:0 0 auto}.cza b{font-size:15px;font-variant-numeric:tabular-nums}.cza small{font-size:11.5px;color:var(--mu)}
+.czact{display:flex;gap:8px;padding:0 14px 12px 62px;flex-wrap:wrap}.czact .czdel{color:var(--bad);border-color:color-mix(in oklab,var(--bad) 45%,var(--bd))}
+.czadd{margin:12px 0;background:var(--cs);border:1px dashed var(--bd-strong,var(--bd));border-radius:12px}
+.czadd summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:12px 14px;font-weight:600;color:var(--primary)}.czadd summary::-webkit-details-marker{display:none}
+.czadd[open]{border-style:solid}.czadd[open] summary{border-bottom:1px solid var(--bd)}
+.czf{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px}.czf label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu);min-width:0}.czf input,.czf select{width:100%;box-sizing:border-box;min-width:0}.czf .w2{grid-column:1/-1}
+.czpaused{margin:16px 0}.czpaused summary{cursor:pointer;color:var(--mu);font-size:14px;padding:6px 2px}
+.czempty{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;padding:22px 16px;color:var(--mu)}.czempty b{color:var(--tx);font-size:16px}
+.czcol{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;height:110px;align-items:end}
+.czcol button{all:unset;cursor:pointer;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
+.czcol i{display:block;width:100%;max-width:26px;border-radius:5px 5px 2px 2px;background:color-mix(in oklab,var(--primary) 35%,var(--cs))}
+.czcol .cur i{background:var(--primary)}.czcol .on i{background:var(--wa)}.czcol small{font-size:11px;color:var(--mu)}.czcol .on small{color:var(--tx);font-weight:700}
+.czcap{margin:2px 2px 0}
+.czcats{padding:4px 0}.czcat{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--bd)}.czcat:first-child{border-top:0}.czcat.on{background:var(--primary-soft)}
+.czcm{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.czcm>span:first-child{display:flex;justify-content:space-between;gap:8px;font-size:14px}.czcm>span:first-child b:first-child{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.czcm small{font-size:11.5px;color:var(--mu)}
+.czcb{display:block;height:8px;border-radius:99px;background:color-mix(in oklab,var(--bd) 60%,var(--cs));overflow:hidden}.czcb i{display:block;height:100%;border-radius:99px}
+.czmore{display:block;margin:8px auto}
+.czsrch{display:flex;align-items:center;gap:8px;margin:14px 0 4px;padding:0 12px;background:var(--cs);border:1px solid var(--bd);border-radius:12px;color:var(--mu)}.czsrch input{all:unset;flex:1;min-height:44px;font-size:15px;color:var(--tx)}
+.czfil{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.czfil button{all:unset;cursor:pointer;font-size:13px;padding:5px 11px;border-radius:99px;background:var(--primary-soft);color:var(--primary);font-weight:600}
+.czbh{flex-direction:row;align-items:center;gap:16px}.czring{position:relative;flex:0 0 104px;height:104px}.czring span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.czring b{font-size:20px}.czring small{font-size:11px;color:var(--mu)}
+.czhl b.bad{color:var(--bad)}
+.czsw{display:flex;gap:12px;align-items:flex-start;cursor:pointer}.czsw input{margin-top:3px;width:18px;height:18px;flex:0 0 auto}.czsw span{display:flex;flex-direction:column;gap:2px}.czsw small{font-size:12.5px;color:var(--mu)}
+.czbl{padding:10px 14px;border-top:1px solid var(--bd);display:flex;flex-direction:column;gap:5px}.czbl:first-child{border-top:0}.czbt{display:flex;justify-content:space-between;gap:8px;font-size:14px}.czbt span{color:var(--mu);white-space:nowrap}.czbt .bad{color:var(--bad);font-weight:600}.czbl small{font-size:11.5px;color:var(--mu)}
+.czpick{display:flex;flex-direction:column;gap:8px;width:100%;margin-top:8px;text-align:left}
+.czpick button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;color:var(--primary)}.czpick button:hover{background:var(--bg-subtle)}
+.czpick span{display:flex;flex-direction:column;gap:1px}.czpick b{color:var(--tx);font-size:14px}.czpick small{font-size:12px;color:var(--mu)}
+#mocard{margin-top:28px}
+.czcall{display:flex;flex-direction:column;gap:8px;border-left:4px solid var(--primary)}.czcall .btn{align-self:flex-start}
+.czlnk{all:unset;cursor:pointer;font-size:13px;font-weight:600;color:var(--primary);margin-left:auto}.czsh .czlnk+span,.czsh span+.czlnk{margin-left:10px}
 </style></head><body><header class="kn"><div class="knw"><a class="klg" href="#" onclick="V.tab='dash';V.dp=0;V.dadd=0;kMenu(false);render();return false"><span class="klt"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="14" r="3"/></svg></span><h1 style="font:inherit;margin:0">Kinfold</h1></a><nav id="nav" aria-label="Sections"></nav><div class="kna"><button class="knp" onclick="kNew()" aria-label="New"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="knl">New</span></button><button class="kav ksb" onclick="shareOpen()" aria-label="Share Kinfold"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg><span>Share</span></button><div class="kuw"><button class="kav" id="kav" onclick="kUser()" aria-haspopup="menu" aria-expanded="false" aria-label="Account and appearance"></button><div id="kud" class="kud" role="menu" hidden></div></div><button class="knm" id="knm" onclick="kMenu()" aria-label="Menu: pages, share and settings" aria-haspopup="true" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div></div><div id="kmp" class="kmp" hidden></div></header><div class="wrap">
 <div class="hd kph"><div class="mu sm" id="sub"></div><div class="mu sm" id="clk"></div></div>
 <main id="app"></main>
@@ -1612,7 +1662,7 @@ async function biRead(){const all=[...(($('#bf')||{}).files||[])].slice(0,8),mo0
 const biSet=(i,k,v)=>{const l=V.bi.lines[i];if(!l)return;if(k==='lim'||k==='spent')l[k]=v===''?'':Math.max(0,+v||0);else if(k==='inc')l.inc=v?1:0;else l[k]=v;render()};
 const biHead=(k,v)=>{V.bi[k]=v;render()};
 function biAvg(){V.bi.lines.forEach(l=>{if(l.lim===''&&l.avg>0)l.lim=Math.ceil(l.avg/5)*5});render()}
-function biApply(){const I=V.bi;if(!I||I.st!=='review')return;const L=I.lines.filter(l=>l.inc!==0&&l.n.trim()).map(l=>({id:l.id,n:l.n.trim(),kind:l.kind,lim:l.lim,spent:l.spent,map:l.map||'',inc:1}));if(!L.length)return toast('Keep at least one line');if(!/^\d{4}-\d{2}$/.test(I.mo||''))return toast('Pick the month');if(!/^\d{4}-\d{2}-\d{2}$/.test(I.at||''))return toast('Set the “as of” date');
+function biApply(){const I=V.bi;if(!I||I.st!=='review')return;const L=I.lines.filter(l=>l.inc!==0&&l.n.trim()).map(l=>({id:l.id,n:l.n.trim(),kind:l.kind,lim:l.lim,spent:l.spent,map:l.map||'',inc:1,avg:l.avg==null?null:l.avg}));if(!L.length)return toast('Keep at least one line');if(!/^\d{4}-\d{2}$/.test(I.mo||''))return toast('Pick the month');if(!/^\d{4}-\d{2}-\d{2}$/.test(I.at||''))return toast('Set the “as of” date');
  chg(()=>{Object.assign(S.bud,{lines:L,mo:I.mo,at:I.at,src:I.src||'imported budget',tot:I.tot||null,on:1});V.bi=null;V.hn='Budget saved for '+budMo(I.mo)+'. It’s on, so suggestions and forms now check it.'})}
 const biClear=()=>chg(()=>{S.bud.lines=[];S.bud.mo='';S.bud.at='';S.bud.src='';S.bud.tot=null;V.hn='Imported budget removed. Manual limits (if any) still apply.'});
 function biEff(l){if(!l.map||S.bud.mo===''||l.inc===0)return{add:0,eff:+l.spent||0};const add=spendLedger().filter(x=>x.cat===l.map&&x.ds.slice(0,7)===S.bud.mo&&x.ds>S.bud.at).reduce((a,x)=>a+x.amt,0),n=S.bud.lines.filter(x=>x.map===l.map&&x.inc!==0).length;return{add:n>1?0:add,eff:(+l.spent||0)+(n>1?0:add)}}
@@ -1629,15 +1679,10 @@ function hmBudget(){const B=S.bud,I=V.bi,has=B.lines.length,q=V.bq||(V.bq={cat:'
   <div class="sm mu">“Counts toward” links a budget line to Kinfold’s own records (groceries, takeout, services) so they’re checked against that line. Lines set to None just show up as part of your budget.</div>
   <div class="ctl">${I.tx?'<button class="ab" onclick="biAvg()">Fill empty limits with the 3-month average (a suggestion)</button>':''}<button class="btn pri" onclick="biApply()">Save this budget</button><button class="btn" onclick="V.bi=null;render()">Cancel</button></div></div>`}
  let cur='';if(has){const t=B.tot||{},L=B.lines,lim=L.filter(l=>l.kind!=='income').reduce((a,l)=>a+(+l.lim||0),0),sp=L.filter(l=>l.kind!=='income').reduce((a,l)=>a+biEff(l).eff,0);
-  cur=`<div class="card"><div class="hd"><b>${E(budMo(B.mo))} budget</b><span class="sm mu">${E(B.src||'imported')} · as of ${lbl(B.at)}</span></div>
-  <div class="sm"><b>${money(Math.max(0,lim-sp))}</b> left of ${money(lim)}${sp>lim?' · <span class="bad">over by '+money(sp-lim)+'</span>':''} · ${money(sp)} spent</div>
-  <label class="sm"><input type="checkbox" ${B.on?'checked':''} onchange="budSet('on',this.checked)"> Check suggestions, forms and the grocery list against this budget</label>
-  ${L.map(l=>{const e=biEff(l),pc=l.lim>0?Math.min(100,e.eff/l.lim*100):0,over=l.lim>0&&e.eff>l.lim;return`<div class="rec" style="border-left:4px solid ${over?'var(--bad)':'var(--ac)'}"><div class="rb"><div class="rt"><b>${E(l.n)}</b>${l.map?` <span class="mu sm">→ ${(BCATS.find(c=>c[0]===l.map)||[0,l.map])[1]}</span>`:''}<span style="float:right">${l.lim>0?(over?'<span class="bad">'+money(e.eff-l.lim)+' over</span>':money(l.lim-e.eff)+' left'):'no limit'}</span></div>${l.lim>0?`<div style="height:6px;background:var(--bd);border-radius:3px;margin:4px 0"><div style="height:6px;width:${pc.toFixed(0)}%;background:${over?'var(--bad)':'var(--ac)'};border-radius:3px"></div></div>`:''}<div class="sm mu">${money(l.spent||0)} spent${e.add>0?' + '+money(e.add)+' recorded in Kinfold since':''}${l.lim>0?' of '+money(l.lim):''} · ${l.kind}</div></div></div>`}).join('')}
-  <div class="sm mu">Spent figures are from your import and don’t update on their own. Kinfold adds takeout, service and grocery-order costs dated after the “as of” day to the lines they count toward, which can double count once your bank syncs them. Import again to refresh.</div>
-  <div class="ctl"><button class="ab" onclick="if(confirm('Remove the imported budget?'))biClear()">Remove imported budget</button></div></div>
+  cur=czBudCur(B,L,lim,sp)+`
   <div class="card"><b>Can we afford it?</b><div class="f"><label>For<select onchange="V.bq.cat=this.value;render()">${BCATS.map(([k,n])=>`<option value="${k}" ${q.cat===k?'selected':''}>${n}</option>`).join('')}</select></label><label>Amount<input type="number" min="0" step="any" value="${E(q.amt)}" style="width:7em" onchange="V.bq.amt=this.value;render()"></label><label>On<input type="date" value="${E(q.ds)}" onchange="V.bq.ds=this.value||TODAY;render()"></label></div>${B.on?(budgetCheck(q.cat,+q.amt||0,q.ds).known?budgetHint(q.cat,+q.amt||0,q.ds):'<div class="sm mu">No budget line or limit for that category, so there’s nothing to check against.</div>'):'<div class="sm mu">Turn on the budget check above.</div>'}</div>`}
  const man=`<details class="dd"><summary>Set limits by hand</summary><div class="sm mu">Monthly limits for categories with no imported line. An imported line for the same category takes priority.</div><div class="f">${BCATS.map(([k,n])=>`<label>${n}<input type="number" min="0" step="any" value="${E(B.limits[k]==null?'':B.limits[k])}" style="width:7em" onchange="budSet('${k}',this.value)"></label>`).join('')}</div>${has?'':`<label class="sm"><input type="checkbox" ${B.on?'checked':''} onchange="budSet('on',this.checked)"> Check against these limits</label>`}</details>`;
- return rev?rev+cur+imp+man:cur+imp+man}
+ const imp2=has?'<details class="dd czrep"><summary>Replace the budget</summary>'+imp+'</details>':imp;return rev?rev+cur+imp2+man:cur+imp2+man}
 /* ---------- Google Drive sync: a Horizon folder with subfolders, one small file per record type and month ----------
    Files: <domain>__<key>.json, key = YYYY-MM for dated records, recurring, or all. Records carry a modified time and
    deletes are kept as tombstones, so a change, add or delete on any device reaches the others. Updates can't edit a
@@ -4057,7 +4102,7 @@ async function moRead(inp){const f=inp.files&&inp.files[0];if(!f)return;let t;tr
  const tx=moParse(t);if(!tx||!tx.length)return toast('That doesn’t look like a Monarch transactions export (it needs Date, Merchant, Category and Amount columns).');
  const R=moRecur(tx);moMatch(R,HS().bills);const H=moHome(tx,R);V.mo={tx,R,H,rep:1,name:f.name,from:tx.reduce((a,x)=>x.d<a?x.d:a,'9'),to:tx.reduce((a,x)=>x.d>a?x.d:a,'')};V.moText=t;render()}
 const moSet=(i,v)=>{V.mo.R[i].act2=v;render()};
-function moCard(){const M=V.mo,h=HS();if(!M)return`<div class="card"><b>Import from Monarch</b><div class="sm mu">Export transactions from Monarch (Transactions › ⋯ › Download CSV) and pick the file. Kinfold finds your real bills and home costs, and you check everything before it’s saved. The file is read on this device.</div><div class="f"><label>Transactions CSV<input type="file" accept=".csv,text/csv" onchange="moRead(this)"></label></div></div>`;
+function moCard(){const M=V.mo,h=HS();if(!M)return`<div class="card" id="mocard"><b>Import from Monarch</b><div class="sm mu">Export transactions from Monarch (Transactions › ⋯ › Download CSV) and pick the file. Kinfold finds your real bills and home costs, and you check everything before it’s saved. The file is read on this device.</div><div class="f"><label>Transactions CSV<input type="file" accept=".csv,text/csv" onchange="moRead(this)"></label></div></div>`;
  const act=M.R.filter(r=>r.act),stop=M.R.filter(r=>!r.act),bn=id=>h.bills.find(b=>b.id===id);
  const row=(r)=>{const i=M.R.indexOf(r),b=r.bill&&bn(r.bill);return`<div class="hli"><div class="hb"><div><b>${hE(r.m)}</b> <span class="mu sm">${hE(r.c)}</span></div><div class="sm">${money(r.amt)} ${r.freq}${r.multi?` <span class="wa">(several separate ${money(r.lo)} charges: ${money(r.yt)} in the last 12 months, shown as a monthly total. Check which subscriptions these are.)</span>`:r.irr?` <span class="wa">(paid irregularly: ${money(r.yt)} in the last 12 months, shown as a monthly average)</span>`:r.vary?` <span class="mu">(varies ${money(r.lo)}–${money(r.hi)})</span>`:''} · ${r.n} charges · last ${lbl(r.last)}${r.act?' · next about '+lbl(r.next):''}</div>
   ${b?`<div class="sm mu">Your bill: <b>${hE(b.n)}</b> ${hE(b.cat||'')} · ${money(b.amt)} ${hE((b.freq||'monthly').toLowerCase())}${r.how==='type'?' (matched by type, check it)':''}${(b.freq||'monthly').toLowerCase()!==r.freq?` · <span class="wa">Monarch shows ${r.freq}, your bill says ${hE((b.freq||'monthly').toLowerCase())}</span>`:''}</div>`:''}</div>
@@ -4078,6 +4123,120 @@ function moSave(){const M=V.mo;if(!M)return;let u=0,a=0,e=0,rm=0;
   M.H.L.forEach(x=>{if(!M.H.G[x.mc].on)return;h.exp.push({id:uid(),d:x.d,amt:x.amt,cat:x.cat,type:x.type,desc:'',merchant:x.merchant,proj:'',src:'monarch',mid:x.mid});e++});V.mo=null;V.moText=null;V.hco='bills'});
  toast(`Saved: ${u} bill${u===1?'':'s'} updated, ${a} added, ${e} expense${e===1?'':'s'} logged${rm?', '+rm+' hand-logged replaced':''}.`)}
 function moBudget(){const t=V.moText;if(!t)return;const r=biTable(csvParse(t),TODAY.slice(0,7));if(!r)return toast('Couldn’t read categories for the budget.');
- V.bi={st:'review',lines:biDedupe(r.lines),mo:r.mo||TODAY.slice(0,7),at:r.at||TODAY,src:'Monarch transactions',tot:null,notes:[r.note],tx:r.lines.some(l=>l.avg!=null)};V.tab='home';V.hs='budget';render();scrollTo(0,0);toast('Check the budget, then save it. Your bills import above is still waiting.')}
-{const o=hmCosts;hmCosts=function(){const h=o.apply(this,arguments),i=h.indexOf('<div class="kks">');return i<0?moCard()+h:h.slice(0,i)+moCard()+h.slice(i)}}
+ V.bi={st:'review',lines:biDedupe(r.lines),mo:r.mo||TODAY.slice(0,7),at:r.at||TODAY,src:'Monarch transactions',tot:null,notes:[r.note],tx:r.lines.some(l=>l.avg!=null)};V.tab='home';V.hs='costs';V.hco='bud';render();scrollTo(0,0);toast('Check the budget, then save it. Your bills import below is still waiting.')}
+
+/* Costs page redesign: Bills / Expenses / Budget / Debts tabs, Monarch import at the bottom. */
+Object.assign(ICP,{
+ zap:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+ drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+ wifi:'<path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><path d="M2 9a15 15 0 0 1 20 0"/><circle cx="12" cy="19.5" r="1"/>',
+ shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+ ccard:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',
+ play:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/>',
+ tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/>',
+ srch:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+ hmr:'<path d="M14 4l6 6-3 3-6-6z"/><path d="M11 7L3 15l3 3 8-8"/>',
+ pie:'<path d="M12 3v9h9"/><path d="M21 12a9 9 0 1 1-9-9"/>'
+});
+const CZG=[
+ ['home','Home','home','#2b6cb0',/mortgage|rent\b|hoa|truist|escrow|property tax/i],
+ ['ins','Insurance','shield','#7b6fd0',/insur|allstate|geico|state farm|progressive/i],
+ ['loan','Loans and credit','ccard','#c2553f',/loan|affirm|klarna|credit|finance|car pay/i],
+ ['net','Internet and phone','wifi','#1f8fa6',/internet|phone|wireless|mobile|cable|communic|at&t|comcast|xfinity|verizon|t-mobile/i],
+ ['util','Utilities','zap','#d08a12',/electric|power|water|gas\b|sewer|trash|utilit|energy|constellation/i],
+ ['sub','Subscriptions','play','#1d9a76',/entertain|subscri|stream|fitness|gym|software|music|recreation|prime|netflix|hulu|spotify|apple|google|workspace|membership/i],
+ ['repair','Repairs and improvement','hmr','#8a6d3b',/repair|improv|lowe|home depot|hardware|maint|furnish|garden|lawn|pest|clean/i],
+ ['oth','Other','tag','#6b7785',/.*/]];
+const czGrp=(...t)=>{const s=t.filter(Boolean).join(' ');return CZG.find(g=>g[4].test(s))};
+const czUtilIc=s=>/water|sewer/i.test(s)?'drop':/gas\b|constellation/i.test(s)?'pie':null;
+const czIc=(g,s)=>`<span class="czi" style="--c:${g[3]}">${IC((g[0]==='util'&&czUtilIc(s))||g[2],18)}</span>`;
+const czMo=m=>new Date(m+'-15T12:00:00');
+const czMoN=(m,o)=>czMo(m).toLocaleString('en-US',o||{month:'long',year:'numeric'});
+const czDays=ds=>Math.round((pd(ds)-pd(TODAY))/864e5);
+const czDue=n=>{const d=czDays(n);return d<=0?'Due today':d===1?'Due tomorrow':d<=7?'Due in '+d+' days':''};
+const czM=n=>money(Math.round(n));
+const czK=n=>{n=Math.round(+n||0);const a=Math.abs(n);return a>=1e5?'$'+Math.round(n/1e3)+'k':a>=1e4?'$'+(n/1e3).toFixed(1).replace(/\.0$/,'')+'k':money(n)};
+const czFq=f=>({monthly:'/mo',yearly:'/yr',annually:'/yr',annual:'/yr',quarterly:'/qtr',weekly:'/wk',biweekly:'/2 wk'})[(f||'monthly').toLowerCase()]||'';
+const czFqN=f=>({monthly:'Monthly',yearly:'Yearly',annually:'Yearly',annual:'Yearly',quarterly:'Quarterly',weekly:'Weekly',biweekly:'Every 2 weeks'})[(f||'monthly').toLowerCase()]||hE(f);
+const czOpen=id=>{V.czo=V.czo===id?null:id;render()};
+const czAct=(t,id,on,what)=>V.czo===id?`<div class="czact">${on==null?'':`<button class="ab" onclick="V.czo=null;hSet('${t}','${id}','on',${on?0:1})">${on?'Pause':'Turn back on'}</button>`}<button class="ab" onclick="kEdit('h:${t}','${id}')">Edit</button><button class="ab czdel" onclick="hDel('${t}','${id}','${what}')">Delete</button></div>`:'';
+const czBar=(parts,tot)=>`<div class="czbar">${parts.filter(p=>p.v>0).map(p=>`<i style="width:${(p.v/tot*100).toFixed(2)}%;background:${p.c}" title="${hE(p.n)}"></i>`).join('')}</div>`;
+const czAddF=(open,label,form)=>`<details class="czadd" ${open?'open':''}><summary>${IC('plus',16)} ${label}</summary><div class="czf">${form}</div></details>`;
+
+function czBills(h){
+ const on=h.bills.filter(b=>b.on!==0),off=h.bills.filter(b=>b.on===0),mo=on.reduce((a,b)=>a+bMo(b),0);
+ const G={};on.forEach(b=>{const g=czGrp(b.cat,b.n,b.merchant);(G[g[0]]=G[g[0]]||{g,L:[],t:0}).L.push(b);G[g[0]].t+=bMo(b)});
+ const gs=Object.values(G).sort((a,b)=>b.t-a.t);
+ const soon=on.map(b=>({b,n:bNext(b)})).filter(x=>czDays(x.n)<=30).sort((a,b)=>a.n<b.n?-1:1),soonT=soon.reduce((a,x)=>a+(+x.b.amt||0),0);
+ const row=b=>{const g=czGrp(b.cat,b.n,b.merchant),n=bNext(b),due=b.on!==0?czDue(n):'',f=(b.freq||'monthly').toLowerCase();
+  return`<div class="czr ${b.on===0?'dn':''} ${V.czo===b.id?'op':''}"><button class="czrb" onclick="czOpen('${b.id}')" aria-expanded="${V.czo===b.id}">${czIc(g,b.cat+' '+b.n)}<span class="czm"><b>${hE(b.n)}</b><span>${czFqN(f)}${b.on===0?' · paused':' · next '+lbl(n)}${b.cat?' · '+hE(b.cat):''}</span>${due?`<em class="czdue ${czDays(n)<=2?'hot':''}">${due}</em>`:''}</span><span class="cza"><b>${money(b.amt)}</b><small>${czFq(f)}</small>${f!=='monthly'&&bMo(b)?`<small>≈ ${czM(bMo(b))}/mo</small>`:''}</span></button>${czAct('bills',b.id,b.on!==0,'this bill')}</div>`};
+ const cats=[...new Set(h.bills.map(b=>b.cat).filter(Boolean))];
+ const add=czAddF(!h.bills.length,'Add a bill',`<label class="w2">Bill<input id="bln" placeholder="Electric"></label><label>Amount ($)<input id="bla" type="number" min="0" step="any" inputmode="decimal"></label><label>How often${hSel('blf',[['monthly','Monthly'],['quarterly','Quarterly'],['yearly','Yearly'],['weekly','Weekly'],['biweekly','Every 2 weeks']],'monthly')}</label><label>Category<input id="blc" placeholder="Utilities" list="czbc"></label><label>Next due<input id="bld" type="date" value="${TODAY}"></label><datalist id="czbc">${cats.map(c=>`<option value="${hE(c)}">`).join('')}</datalist><button class="btn pri w2" onclick="blAdd()">Add bill</button>`);
+ if(!h.bills.length)return`<div class="card czempty">${IC('dollar',28)}<b>No bills yet</b><div class="sm mu">Add the house bills you pay, or import them from Monarch at the bottom of this page.</div></div>${add}`;
+ return`<div class="card czhero"><div class="czhl"><small>Bills each month</small><b>${czM(mo)}</b><span>about ${czM(mo*12)} a year · ${on.length} active bill${on.length===1?'':'s'}</span></div>
+ ${mo?czBar(gs.map(x=>({v:x.t,c:x.g[3],n:x.g[1]})),mo)+`<div class="czleg">${gs.map(x=>`<span><i style="background:${x.g[3]}"></i>${x.g[1]} <b>${czM(x.t)}</b></span>`).join('')}</div>`:''}</div>
+ ${soon.length?`<div class="czsh"><b>Coming up</b><span>next 30 days · ${czM(soonT)}</span></div><div class="czchips">${soon.map(x=>{const d=pd(x.n),g=czGrp(x.b.cat,x.b.n,x.b.merchant);return`<button class="czchip ${czDays(x.n)<=2?'hot':''}" style="--c:${g[3]}" onclick="czOpen('${x.b.id}')"><span class="czcd"><small>${DN[d.getDay()]}</small><b>${d.getDate()}</b><small>${d.toLocaleString('en-US',{month:'short'})}</small></span><span class="czcn">${hE(x.b.n)}</span><b>${money(x.b.amt)}</b></button>`}).join('')}</div>`:''}
+ ${add}
+ ${gs.map(x=>`<div class="czsh"><b>${x.g[1]}</b><span>${czM(x.t)}/mo</span></div><div class="card czl">${x.L.sort((a,b)=>bMo(b)-bMo(a)).map(row).join('')}</div>`).join('')}
+ ${off.length?`<details class="czpaused"><summary>Paused or stopped (${off.length})</summary><div class="card czl">${off.map(row).join('')}</div></details>`:''}`}
+
+function czExp(h){
+ const cur=TODAY.slice(0,7),mos=[];{const d=pd(TODAY);for(let i=11;i>=0;i--)mos.push(dk(new Date(d.getFullYear(),d.getMonth()-i,1)).slice(0,7))}
+ const E2=h.exp.filter(e=>e.d),byM={};mos.forEach(m=>byM[m]=0);E2.forEach(e=>{const m=e.d.slice(0,7);if(m in byM)byM[m]+=+e.amt||0});
+ const sel=V.cxm&&V.cxm in byM?V.cxm:'',scope=E2.filter(e=>sel?e.d.slice(0,7)===sel:e.d.slice(0,7)>=mos[0]),tot12=mos.reduce((a,m)=>a+byM[m],0),mx=Math.max(1,...mos.map(m=>byM[m]));
+ const prev=mos[10],dl=byM[cur]-byM[prev];
+ const C={};scope.forEach(e=>{const k=(e.cat||'Other').trim()||'Other';C[k]=(C[k]||0)+(+e.amt||0)});const cs=Object.entries(C).sort((a,b)=>b[1]-a[1]),stot=cs.reduce((a,c)=>a+c[1],0),cmx=cs.length?cs[0][1]:1;
+ const fc=V.cxc&&C[V.cxc]!=null?V.cxc:'',q=(V.cxq||'').trim().toLowerCase();
+ let L=(fc||sel||q?(q&&!sel?E2:scope):E2).filter(e=>(!fc||(e.cat||'Other')===fc)&&(!q||[e.merchant,e.cat,e.desc,money(e.amt)].join(' ').toLowerCase().includes(q))).sort((a,b)=>b.d<a.d?-1:b.d>a.d?1:0);
+ const N=V.cxn||40,more=L.length-N;L=L.slice(0,N);
+ const GM={};L.forEach(e=>{const m=e.d.slice(0,7);(GM[m]=GM[m]||[]).push(e)});
+ const row=e=>{const g=czGrp(e.cat,e.merchant),pj=e.proj&&h.projects.find(p=>p.id===e.proj);return`<div class="czr ${V.czo===e.id?'op':''}"><button class="czrb" onclick="czOpen('${e.id}')" aria-expanded="${V.czo===e.id}">${czIc(g,e.cat+' '+(e.merchant||''))}<span class="czm"><b>${hE(e.merchant||e.cat||'Expense')}</b><span>${lbl(e.d)}${e.merchant&&e.cat?' · '+hE(e.cat):''}${e.desc?' · '+hE(e.desc):''}${pj?' · '+hE(pj.n):''}</span></span><span class="cza"><b>${money(e.amt)}</b></span></button>${czAct('exp',e.id,null,'this expense')}</div>`};
+ const add=czAddF(!h.exp.length,'Log an expense',`<label>Amount ($)<input id="exa" type="number" min="0" step="any" inputmode="decimal"></label><label>Date<input id="exd" type="date" value="${TODAY}"></label><label>Category<input id="exc" placeholder="Repairs" list="czec"></label><label>Where<input id="exm" placeholder="Home Depot"></label><label class="w2">Note<input id="exn"></label><label class="w2">Project${hSel('exp',[['','None'],...h.projects.map(p=>[p.id,p.n])],'')}</label><datalist id="czec">${Object.keys(C).concat(h.exp.map(e=>e.cat)).filter((x,i,a)=>x&&a.indexOf(x)===i).slice(0,40).map(c=>`<option value="${hE(c)}">`).join('')}</datalist><button class="btn pri w2" onclick="exAdd()">Add expense</button>`);
+ if(!h.exp.length)return`<div class="card czempty">${IC('dollar',28)}<b>No expenses yet</b><div class="sm mu">Log what you spend on the house, or import it from Monarch at the bottom of this page.</div></div>${add}`;
+ const go=`clearTimeout(window.czT);czT=setTimeout(()=>{render();const i=document.getElementById('cxq');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},300)`;
+ return`<div class="card czhero"><div class="czhl"><small>${sel?czMoN(sel):'This month'}</small><b>${czM(sel?byM[sel]:byM[cur])}</b><span>${sel?`${scope.length} expense${scope.length===1?'':'s'}`:(dl===0?'same as last month':`${czM(Math.abs(dl))} ${dl>0?'more':'less'} than ${czMoN(prev,{month:'long'})}`)} · ${czM(tot12/12)} a month on average</span></div>
+ <div class="czcol" role="group" aria-label="Spending by month">${mos.map(m=>`<button class="${m===sel?'on':''} ${m===cur?'cur':''}" onclick="V.cxm=V.cxm==='${m}'?'':'${m}';V.cxc='';V.cxn=0;render()" aria-pressed="${m===sel}" aria-label="${czMoN(m)}: ${czM(byM[m])}"><i style="height:${Math.max(2,byM[m]/mx*100).toFixed(1)}%"></i><small>${czMoN(m,{month:'narrow'})}</small></button>`).join('')}</div>
+ <div class="sm mu czcap">${sel?'Tap the month again to see the whole year.':'Last 12 months: '+czM(tot12)+'. Tap a month to look closer.'}</div></div>
+ ${cs.length?`<div class="czsh"><b>Where it went</b><span>${sel?czMoN(sel,{month:'long'}):'last 12 months'}</span></div><div class="card czcats">${cs.slice(0,V.cxall?99:6).map(([k,v])=>{const g=czGrp(k);return`<button class="czcat ${fc===k?'on':''}" onclick="V.cxc=V.cxc===${hE(JSON.stringify(k))}?'':${hE(JSON.stringify(k))};V.cxn=0;render()" aria-pressed="${fc===k}">${czIc(g,k)}<span class="czcm"><span><b>${hE(k)}</b><b>${czM(v)}</b></span><span class="czcb"><i style="width:${(v/cmx*100).toFixed(1)}%;background:${g[3]}"></i></span><small>${Math.round(v/stot*100)}% of spending</small></span></button>`}).join('')}${cs.length>6?`<button class="ab czmore" onclick="V.cxall=!V.cxall;render()">${V.cxall?'Show fewer':'Show all '+cs.length+' categories'}</button>`:''}</div>`:''}
+ ${add}
+ <div class="czsrch">${IC('srch',16)}<input id="cxq" type="search" placeholder="Search where, category or note" value="${hE(V.cxq||'')}" oninput="V.cxq=this.value;V.cxn=0;${go}" aria-label="Search expenses"></div>
+ ${fc||sel||q?`<div class="czfil">${sel?`<button onclick="V.cxm='';render()">${czMoN(sel,{month:'short',year:'numeric'})} ✕</button>`:''}${fc?`<button onclick="V.cxc='';render()">${hE(fc)} ✕</button>`:''}${q?`<button onclick="V.cxq='';render()">“${hE(V.cxq)}” ✕</button>`:''}</div>`:''}
+ ${Object.keys(GM).length?Object.entries(GM).map(([m,A])=>`<div class="czsh"><b>${czMoN(m)}</b><span>${czM(A.reduce((a,e)=>a+(+e.amt||0),0))}</span></div><div class="card czl">${A.map(row).join('')}</div>`).join(''):'<div class="card sm mu">Nothing matches.</div>'}
+ ${more>0?`<button class="ab czmore" onclick="V.cxn=${N+60};render()">Show ${Math.min(60,more)} more</button>`:''}`}
+
+function czBud(){
+ const B=S.bud,has=B.lines.length;let top='';
+ if(!has&&!V.bi){const lim=BCATS.filter(([k])=>+B.limits[k]>0).length;
+  top=`<div class="card czempty">${IC('target',28)}<b>${lim?'Limits set by hand':'No budget yet'}</b><div class="sm mu">A budget shows what’s left to spend this month and warns you before you go over. Start from one of these:</div>
+  <div class="czpick">${V.moText?`<button onclick="moBudget()">${IC('list',18)}<span><b>From your Monarch file</b><small>Uses the transactions you just loaded</small></span></button>`:`<button onclick="document.getElementById('mocard')&&document.getElementById('mocard').scrollIntoView({behavior:'smooth'})">${IC('list',18)}<span><b>From a Monarch export</b><small>Load the file at the bottom of this page</small></span></button>`}
+  <button onclick="document.getElementById('bf')&&document.getElementById('bf').scrollIntoView({behavior:'smooth',block:'center'})">${IC('pie',18)}<span><b>From a screenshot or export</b><small>Rocket Money, Mint or another app</small></span></button>
+  <button onclick="const d=document.querySelector('.czbud details.dd');if(d){d.open=true;d.scrollIntoView({behavior:'smooth'})}">${IC('edit',18)}<span><b>Set limits by hand</b><small>Groceries, takeout, services</small></span></button></div></div>`}
+ return`<div class="czbud">${top}${hmBudget()}</div>`}
+
+function czBudCur(B,L,lim,sp){
+ const left=lim-sp,pc=lim>0?Math.min(1,sp/lim):0,over=sp>lim,d=pd(TODAY),dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),dl=B.mo===TODAY.slice(0,7)?dim-d.getDate()+1:0;
+ const noL=!(lim>0),R=42,Cc=2*Math.PI*R,col=over?'var(--bad)':pc>.85?'var(--wa)':'var(--ok)';
+ const all=L.filter(l=>l.kind!=='income').map(l=>{const e=biEff(l);return{l,e,p:l.lim>0?e.eff/l.lim:-1}}),rows=all.filter(r=>r.p>=0).sort((a,b)=>b.p-a.p),nol=all.filter(r=>r.p<0&&r.e.eff>0).sort((a,b)=>b.e.eff-a.e.eff),zero=all.filter(r=>r.p<0&&!(r.e.eff>0));
+ const inc=L.filter(l=>l.kind==='income');
+ return`<div class="card czhero czbh"><div class="czring"><svg viewBox="0 0 100 100" width="104" height="104" aria-hidden="true"><circle cx="50" cy="50" r="${R}" fill="none" stroke="var(--bd)" stroke-width="10"/>${pc>0?`<circle cx="50" cy="50" r="${R}" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(Cc*pc).toFixed(1)} ${Cc.toFixed(1)}" transform="rotate(-90 50 50)"/>`:''}</svg><span><b>${noL?'—':Math.round(pc*100)+'%'}</b><small>${noL?'no limits':'used'}</small></span></div>
+ <div class="czhl"><small>${E(budMo(B.mo))}</small>${lim>0?`<b class="${over?'bad':''}">${over?czM(-left)+' over':czM(left)+' left'}</b><span>${czM(sp)} spent of ${czM(lim)}${dl?' · '+dl+' day'+(dl===1?'':'s')+' to go':''}${dl&&!over&&left>0?' · about '+czM(left/dl)+' a day':''}</span>`:`<b>${czM(sp)} spent</b><span>No limits set yet, so there’s nothing to count down from.</span>`}<span class="czsrc">${E(B.src||'imported')} · as of ${lbl(B.at)}</span></div></div>
+ ${noL?`<div class="card czcall"><b>Set your monthly limits</b><div class="sm mu">Give each category a limit and this page shows what’s left as the month goes.</div><button class="btn pri" onclick="czBudEdit()">${L.some(l=>l.avg!=null)?'Set limits (fill from 3-month averages)':'Set limits'}</button></div>`:''}
+ <label class="czsw card"><input type="checkbox" ${B.on?'checked':''} onchange="budSet('on',this.checked)"><span><b>Warn me before I go over</b><small>Checks suggestions, forms and the grocery list against this budget</small></span></label>
+ ${rows.length?`<div class="czsh"><b>By category</b><span>${rows.filter(r=>r.p>1).length?rows.filter(r=>r.p>1).length+' over':'all on track'}</span><button class="czlnk" onclick="czBudEdit()">Edit limits</button></div>
+ <div class="card czl">${rows.map(({l,e,p})=>{const o=p>1,w=p>.85,c=o?'var(--bad)':w?'var(--wa)':'var(--ok)';return`<div class="czbl"><div class="czbt"><b>${E(l.n)}</b><span class="${o?'bad':''}">${l.lim>0?(o?czM(e.eff-l.lim)+' over':czM(l.lim-e.eff)+' left'):'no limit'}</span></div>${l.lim>0?`<div class="czcb"><i style="width:${Math.min(100,p*100).toFixed(1)}%;background:${c}"></i></div>`:''}<small>${czM(e.eff)} of ${l.lim>0?czM(l.lim):'—'}${e.add>0?' · includes '+czM(e.add)+' recorded in Kinfold':''}${l.map?' · counts '+(BCATS.find(c=>c[0]===l.map)||[0,l.map])[1].toLowerCase():''}</small></div>`}).join('')}</div>`:''}
+ ${nol.length?`<div class="czsh"><b>${rows.length?'Spending without a limit':'Spending this month'}</b><span>${czM(nol.reduce((a,r)=>a+r.e.eff,0))}</span></div><div class="card czl">${nol.map(({l,e})=>`<div class="czbl"><div class="czbt"><b>${E(l.n)}</b><span>${czM(e.eff)}</span></div><div class="czcb"><i style="width:${(e.eff/nol[0].e.eff*100).toFixed(1)}%;background:var(--primary)"></i></div></div>`).join('')}</div>`:''}
+ ${zero.length?`<div class="sm mu czcap">Nothing spent yet in ${zero.length} other categor${zero.length===1?'y':'ies'}: ${zero.map(r=>E(r.l.n)).join(', ')}.</div>`:''}
+ ${inc.length?`<div class="sm mu czcap">Income lines: ${inc.map(l=>E(l.n)+' '+czM(+l.spent||+l.lim||0)).join(', ')}</div>`:''}
+ <details class="dd"><summary>About these numbers</summary><div class="sm mu">Spent figures are from your import and don’t update on their own. Kinfold adds takeout, service and grocery-order costs dated after the “as of” day to the lines they count toward, which can double count once your bank syncs them. Import again to refresh.</div><div class="ctl"><button class="ab" onclick="if(confirm('Remove the imported budget?'))biClear()">Remove imported budget</button></div></details>`}
+
+hmCosts=function(){const h=HS(),bills=h.bills.filter(b=>b.on!==0),debts=h.debts.filter(d=>d.on!==0),mo=bills.reduce((a,b)=>a+bMo(b),0),bal=debts.reduce((a,d)=>a+(+d.bal||0),0),pay=debts.reduce((a,d)=>a+(+d.min||0),0),cm=TODAY.slice(0,7),spm=h.exp.filter(e=>(e.d||'').slice(0,7)===cm).reduce((a,e)=>a+(+e.amt||0),0);
+ const tab=['bills','exp','bud','debts'].includes(V.hco)?V.hco:'bills';
+ let bl='',bs='set one up';if(S.bud.lines.length){const L=S.bud.lines.filter(l=>l.kind!=='income'),lim=L.reduce((a,l)=>a+(+l.lim||0),0),sp=L.reduce((a,l)=>a+biEff(l).eff,0);if(lim>0){bl=czK(Math.abs(lim-sp));bs=(sp>lim?'over ':'left of ')+czK(lim)}else{bl=czK(sp);bs='spent, no limits'}}else bl='None yet';
+ const T=[['bills','Bills',czK(mo),'a month','dollar'],['exp','Spent',czK(spm),'this month','tag'],['bud','Budget',bl,bs,'target'],['debts','Debts',czK(bal),debts.length?czK(pay)+'/mo':'none','ccard']];
+ const nav=`<div class="cztabs" role="tablist">${T.map(([k,n,v,s,ic])=>`<button role="tab" aria-selected="${tab===k}" class="${tab===k?'on':''}" onclick="V.hco='${k}';V.czo=null;render()"><span class="czth">${IC(ic,15)} ${n}</span><b>${v}</b><small>${s}</small></button>`).join('')}</div>`;
+ const body=tab==='bills'?czBills(h):tab==='exp'?czExp(h):tab==='bud'?czBud():`${dbList(h)}${dbAddCard()}`;
+ return`<div class="hhd"><div><b>Costs and debts</b><div class="sm mu">What the house costs, where the money went, and what’s left.</div></div></div>${nav}<div class="czbody">${body}</div>${moCard()}`};
+
+function czBudEdit(){const B=S.bud,L=B.lines.map(l=>Object.assign({},l));V.bi={st:'review',lines:L,mo:B.mo,at:B.at,src:B.src,tot:B.tot,notes:['Change limits, then save. Empty limits aren’t checked.'],tx:L.some(l=>l.avg!=null)};if(V.bi.tx&&!L.some(l=>+l.lim>0)&&typeof biAvg==='function'){biAvg();return}render();scrollTo(0,0)}
+
 </script></body></html>

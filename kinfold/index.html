@@ -554,6 +554,50 @@ input::-webkit-datetime-edit{padding:0}
 #mocard{margin-top:28px}
 .czcall{display:flex;flex-direction:column;gap:8px;border-left:4px solid var(--primary)}.czcall .btn{align-self:flex-start}
 .czlnk{all:unset;cursor:pointer;font-size:13px;font-weight:600;color:var(--primary);margin-left:auto}.czsh .czlnk+span,.czsh span+.czlnk{margin-left:10px}
+.cfb{display:flex;flex-direction:column;gap:2px;margin:2px 0 8px}
+.cfs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:4px 0;padding-bottom:2px}.cfs::-webkit-scrollbar{display:none}.cfs button{flex:0 0 auto;white-space:nowrap}
+.cfs button i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px;background:var(--c,var(--mu))}
+.cft-work{--c:var(--wrk)}.cft-personal{--c:var(--per)}.cft-family{--c:var(--fam)}.cft-tasks{--c:#db2777}.cft-home{--c:#16a34a}.cft-routine{--c:#8b5cf6}.cft-talks{--c:#ca8a04}
+.cfs .cfx{border-style:dashed;color:var(--mu)}
+.cfz [data-ck]{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s}
+.cfz [data-ck]:active{background:color-mix(in oklab,var(--primary) 8%,var(--cs))}
+.cfz .rec[data-ck] .ctl,.cfz .rec[data-ck] .rsp,.cfz .row[data-ck] .act{display:none}
+.cfz .rec[data-ck]>input[type=checkbox]{pointer-events:none}
+.cfz .rec[data-ck]::after{content:'›';align-self:center;margin-left:auto;padding-left:8px;color:var(--mu);font-size:20px;line-height:1}
+.cfmo{position:fixed;inset:0;z-index:1000;background:rgb(0 0 0/.42);display:flex;align-items:flex-end;justify-content:center;animation:cff .15s ease-out}
+@media(min-width:700px){.cfmo{align-items:center}}
+.cfmc{background:var(--cs);color:var(--tx);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px 18px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:var(--sh-xl);animation:cfu .2s ease-out}
+@media(min-width:700px){.cfmc{border-radius:16px}}
+@keyframes cff{from{opacity:0}}@keyframes cfu{from{transform:translateY(24px);opacity:.6}}
+.cfmh{display:flex;align-items:center;justify-content:space-between;gap:8px}.cfmk{font-size:12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--ty,var(--mu));display:inline-flex;align-items:center;gap:6px}.cfmk::before{content:'';width:10px;height:10px;border-radius:3px;background:var(--ty,var(--mu))}
+.cfmx{font-size:18px;min-width:40px;min-height:40px}
+.cfmc h2{margin:6px 0 2px;font-size:21px;line-height:1.25}.cfmw{color:var(--mu);font-size:14px}
+.cfmd{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:14px 0 4px;font-size:14px}.cfmd dt{color:var(--mu)}.cfmd dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.cfmdone{width:100%;margin:14px 0 4px;min-height:44px}
+.cfma .rec{border:0!important;box-shadow:none;background:transparent;padding:0;margin:6px 0 0}.cfma .rec>input[type=checkbox],.cfma .rec>.dot,.cfma .rt,.cfma .rb>.sm.mu{display:none}
+.cfma .ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.cfma .ctl .ab{min-height:40px}
+body.cfmon{overflow:hidden}
+.pv{--pv1:#257de0;--pv2:#f47230;--pv3:#00b894;--pv4:#f2a600;--pv5:#ee7fac;--pv6:#008a17;--pv7:#6a4ce2;--pvn:#8a96a0;--pvbad:#dc3c3d;--pvs1:#c9d6e3;--pvs2:#7fa6cc;--pvs3:#2b5d8a;margin:4px 0 8px}
+@media(prefers-color-scheme:dark){:root:where(:not([data-theme="light"])) .pv{--pv1:#338ced;--pv2:#e76624;--pv3:#00a888;--pv4:#d28e05;--pv5:#e24d8b;--pv6:#0aac23;--pv7:#9887ef;--pvn:#6b7a86;--pvs1:#33475a;--pvs2:#4f7aa3;--pvs3:#8fb8de}}
+:root[data-theme="dark"] .pv{--pv1:#338ced;--pv2:#e76624;--pv3:#00a888;--pv4:#d28e05;--pv5:#e24d8b;--pv6:#0aac23;--pv7:#9887ef;--pvn:#6b7a86;--pvs1:#33475a;--pvs2:#4f7aa3;--pvs3:#8fb8de}
+.pvks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}@media(min-width:768px){.pvks{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pvk{position:relative;background:var(--cs);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;box-shadow:var(--sh-sm);min-width:0}
+.pvk small{font-size:12px;color:var(--mu);font-weight:600;padding-right:26px}.pvk b{font-size:24px;line-height:1.15;letter-spacing:-.01em}.pvk em{font-style:normal;font-size:12px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pvki{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:var(--primary);background:var(--primary-soft)}
+.pvc{padding:14px 14px 12px}.pvh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}.pvh b{font-size:15px}.pvh span{font-size:12.5px;color:var(--mu)}
+.pvlnk{all:unset;cursor:pointer;margin-left:auto;font-size:13px;font-weight:600;color:var(--primary)}
+.pv svg{display:block;overflow:visible}.pvt{font-size:11px;fill:var(--tx);paint-order:stroke;stroke:var(--cs);stroke-width:3.5px;stroke-linejoin:round;pointer-events:none}.pvtn{font-weight:600}.pvtv{fill:var(--mu)}
+.pvl{transition:fill-opacity .15s}.pvl:hover{fill-opacity:.62}
+.pvg{stroke:var(--bd);stroke-width:1}.pva{font-size:10.5px;fill:var(--mu)}.pvtd{fill:var(--tx);font-weight:700}
+.pvlg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:12px;color:var(--mu)}.pvlg span{display:inline-flex;align-items:center;gap:5px}.pvlg i{width:9px;height:9px;border-radius:3px;display:inline-block}.pvlg b{color:var(--tx)}
+.pvsb{display:flex;gap:2px;height:14px;border-radius:99px;overflow:hidden}.pvsb i{display:block;min-width:4px}
+.pvgl{padding:8px 0;border-top:1px solid var(--bd);display:flex;flex-direction:column;gap:5px}.pvgl:first-of-type{border-top:0}.pvgl>div:first-child{display:flex;justify-content:space-between;gap:8px;font-size:14px}.pvgl>div:first-child span{font-size:12px;white-space:nowrap}.pvgl small{font-size:11.5px;color:var(--mu)}
+.pvbar{height:8px;border-radius:99px;background:color-mix(in oklab,var(--bd) 60%,var(--cs));overflow:hidden}.pvbar i{display:block;height:100%;border-radius:99px;background:var(--pv1)}
+.pvsh{display:grid;grid-template-columns:28px 70px 1fr auto;align-items:center;gap:10px;padding:6px 0;font-size:14px}.pvav{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:700}.pvshn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pvshb{height:10px;border-radius:99px;background:color-mix(in oklab,var(--bd) 50%,var(--cs));overflow:hidden}.pvshb i{display:block;height:100%;border-radius:99px}
+.pvtbl summary{cursor:pointer;font-size:13px;color:var(--mu);margin-top:8px}.pvsc{overflow-x:auto}.pvtbl table{border-collapse:collapse;font-size:12px;margin-top:6px;width:100%}.pvtbl th,.pvtbl td{padding:4px 6px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--bd)}.pvtbl th:first-child{text-align:left}.pvtbl tbody th{font-weight:500}.pvtbl th i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+.pvgrid{display:grid;grid-template-columns:1fr;gap:0 12px}@media(min-width:900px){.pvgrid{grid-template-columns:1fr 1fr}}
+.pvtip{position:fixed;z-index:1100;pointer-events:none;background:var(--tx);color:var(--cs);font-size:12.5px;padding:6px 9px;border-radius:8px;box-shadow:var(--sh-lg);max-width:260px}
 </style></head><body><header class="kn"><div class="knw"><a class="klg" href="#" onclick="V.tab='dash';V.dp=0;V.dadd=0;kMenu(false);render();return false"><span class="klt"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="14" r="3"/></svg></span><h1 style="font:inherit;margin:0">Kinfold</h1></a><nav id="nav" aria-label="Sections"></nav><div class="kna"><button class="knp" onclick="kNew()" aria-label="New"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="knl">New</span></button><button class="kav ksb" onclick="shareOpen()" aria-label="Share Kinfold"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg><span>Share</span></button><div class="kuw"><button class="kav" id="kav" onclick="kUser()" aria-haspopup="menu" aria-expanded="false" aria-label="Account and appearance"></button><div id="kud" class="kud" role="menu" hidden></div></div><button class="knm" id="knm" onclick="kMenu()" aria-label="Menu: pages, share and settings" aria-haspopup="true" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div></div><div id="kmp" class="kmp" hidden></div></header><div class="wrap">
 <div class="hd kph"><div class="mu sm" id="sub"></div><div class="mu sm" id="clk"></div></div>
 <main id="app"></main>
@@ -706,7 +750,7 @@ function vMonth(){const d0=pd(V.date),f=new Date(d0.getFullYear(),d0.getMonth(),
  let cap=0,pl=0,gh={};const cells=[];
  for(let i=0;i<n;i++){const d=ad(st,i),ds=dk(d),inm=d.getMonth()===f.getMonth(),l=load(ds);
   if(inm){cap+=free(ds).reduce((a,[x,y])=>a+y-x,0)*(1-S.cfg.buf/100);pl+=plMin(ds);P.blocks.filter(b=>b.ds===ds).forEach(b=>{const k=b.it.gid?gname(b.it.gid):b.t;gh[k]=(gh[k]||0)+b.b-b.a})}
-  const ne=occRaw(ds).length;
+  const ne=cfOccN(ds);
   cells.push(`<button class="cell ${l==null?'off':''} ${ds===TODAY?'today':''} ${pkOn('m',ds)?'pk':''}" style="${inm?'':'opacity:.4'}" aria-pressed="${pkOn('m',ds)}" onclick="pkSet('m','${ds}')"><b>${d.getDate()}</b>${ne?` <span class="mu">${ne} ev</span>`:''}${hMoDots(ds)}${lbar(l)}</button>`)}
  const gl=Object.entries(gh).sort((a,b)=>b[1]-a[1]).slice(0,6);
  return`<div class="hd"><h2>${f.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</h2>${nv()}</div>
@@ -796,7 +840,7 @@ function tps(){const o=[],its=[],has=w=>(w||[]).map(fp).filter(Boolean),oth=w=>h
 const tdn=k=>chg(()=>{S.tdone[k]=!S.tdone[k]});
 const tpr=(x,mini)=>mini?`<div class="row talk"><span class="tt sm">💬 ${E(fp(x.pid).n)}: ${E(x.t)}</span></div>`:`<div class="row talk ${S.tdone[x.key]?'done':''}"><span class="tm">${fm(x.tm)}</span><span class="tt"><b>${E(fp(x.pid).n)}</b>: ${E(x.t)}<span class="tag">${E(x.how)}</span></span><span class="act"><button onclick="tdn('${x.key}')">${S.tdone[x.key]?'Undo':'Done'}</button></span></div>`;
 const tpCard=ds=>{const l=P.tp.filter(x=>x.ds===ds).sort((a,b)=>a.tm-b.tm);return l.length?`<h3>Conversations and handoffs</h3>${l.map(x=>tpr(x)).join('')}`:''};
-const tpMini=ds=>P.tp.filter(x=>x.ds===ds&&!S.tcx[x.key]).map(x=>tpr(x,1)).join('');
+var tpMini=ds=>P.tp.filter(x=>x.ds===ds&&!S.tcx[x.key]).map(x=>tpr(x,1)).join('');
 const op=(a,v)=>a.map(([k,n])=>`<option value="${k}" ${v===k?'selected':''}>${n}</option>`).join('');
 const PO=[['int','Internal'],['ext','External'],['mix','Both']],PLO=[['strong','Strong planner'],['weak','Light planner'],['guided','Child, guided']];
 const PLN={strong:'Strong planner: holds the detailed plan.',weak:'Light planner: gets structure and three milestones.',guided:'Guided by a grown-up: keep it concrete.'},GD={ext:'Talks it through out loud, early, then a short confirm.',int:'Gets it in writing first, thinks alone, plans right before with three milestones.',mix:'A short heads-up, then a short talk closer in.'};
@@ -1018,9 +1062,9 @@ function lanes(it){it.sort((x,y)=>x.a-y.a);let act=[],cur=[];const close=()=>{co
 function calRange(list){let a=360,b=1320;list.forEach(i=>{a=Math.min(a,Math.floor(i.a/60)*60);b=Math.max(b,Math.ceil(Math.min(i.b,1440)/60)*60)});return[a,b]}
 function calGrid(days){const lists=days.map(itms),[a0,b0]=calRange(lists.flat()),single=days.length===1,px=single?.9:.7,H=(b0-a0)*px,hs=[];for(let m=a0;m<b0;m+=60)hs.push(m);
  return`<div class="calw"><div class="cal" style="grid-template-columns:44px repeat(${days.length},minmax(${single?200:96}px,1fr))">
- <div class="ch"></div>${days.map(d=>`<div class="ch">${single?'':`<button class="x" style="font-size:13px;${pkOn('w',d)?'color:var(--primary);text-decoration:underline':''}" onclick="pkSet('w','${d}')"><b>${lbl(d)}</b></button>`}${adItems(d).map(x=>`<div class="chip ty-${tyOf(x)}" title="All day">${E(x.t)}</div>`).join('')}</div>`).join('')}
+ <div class="ch"></div>${days.map(d=>`<div class="ch">${single?'':`<button class="x" style="font-size:13px;${pkOn('w',d)?'color:var(--primary);text-decoration:underline':''}" onclick="pkSet('w','${d}')"><b>${lbl(d)}</b></button>`}${adItems(d).map(x=>`<div data-ck="${x.k}" data-cid="${E(String(x.id))}" data-cds="${d}" class="chip ty-${tyOf(x)}" title="All day">${E(x.t)}</div>`).join('')}</div>`).join('')}
  <div class="hc" style="height:${H}px">${hs.map(m=>`<span style="top:${(m-a0)*px}px">${fm(m)}</span>`).join('')}</div>
- ${lists.map((l,i)=>`<div class="dc ${days[i]===TODAY?'td':''}" style="height:${H}px;background-size:100% ${60*px}px">${lanes(l.map(x=>({...x}))).map(c=>`<div class="cb ty-${tyOf(c.x)} ${c.dn?'dn':''}" style="top:${(c.a-a0)*px}px;height:${Math.max(20,(Math.min(c.b,b0)-c.a)*px)}px;left:calc(${c.l/c.n*100}% + 1px);width:calc(${100/c.n}% - 2px);border-left-color:${c.col}" title="${E(c.t)} ${fm(c.a)}–${fm(c.b)}"><b>${E(c.t)}</b><span>${fm(c.a)}–${fm(c.b)}</span></div>`).join('')}</div>`).join('')}</div></div>${lists.flat().length?'':'<div class="sm mu">Nothing with a time on it.</div>'}`}
+ ${lists.map((l,i)=>`<div class="dc ${days[i]===TODAY?'td':''}" style="height:${H}px;background-size:100% ${60*px}px">${lanes(l.map(x=>({...x}))).map(c=>`<div data-ck="${c.x.k}" data-cid="${E(String(c.x.id))}" data-cds="${c.ds}" class="cb ty-${tyOf(c.x)} ${c.dn?'dn':''}" style="top:${(c.a-a0)*px}px;height:${Math.max(20,(Math.min(c.b,b0)-c.a)*px)}px;left:calc(${c.l/c.n*100}% + 1px);width:calc(${100/c.n}% - 2px);border-left-color:${c.col}" title="${E(c.t)} ${fm(c.a)}–${fm(c.b)}"><b>${E(c.t)}</b><span>${fm(c.a)}–${fm(c.b)}</span></div>`).join('')}</div>`).join('')}</div></div>${lists.flat().length?'':'<div class="sm mu">Nothing with a time on it.</div>'}`}
 const SEGC={ready:'color-mix(in oklab,var(--wa) 45%,transparent)',gather:'color-mix(in oklab,var(--wa) 60%,transparent)',pack:'color-mix(in oklab,var(--wa) 75%,transparent)',drive:'var(--wa)',stop:'var(--per)',arr:'var(--mu)',wrap:'var(--mu)'};
 function ganttView(days){const single=days.length===1,rows=[];days.forEach((d,di)=>itms(d).forEach(i=>rows.push({...i,di})));rows.sort((x,y)=>x.di-y.di||x.a-y.a);const cut=rows.slice(0,80);
  const[a0,b0]=single?calRange(rows):[360,1320],pos=(di,m)=>single?(Math.min(Math.max(m,a0),b0)-a0)/(b0-a0)*100:(di+(Math.min(Math.max(m,360),1320)-360)/960)/days.length*100;
@@ -1028,7 +1072,7 @@ function ganttView(days){const single=days.length===1,rows=[];days.forEach((d,di
  const bars=r=>{const sg=r.k==='trip'&&r.x.rec?(tripPlan(r.x.rec,r.ds)||{segs:[]}).segs.map(s=>({a:s.a,b:s.b,c:SEGC[s.k]||'var(--wa)',t:s.t})):[{a:r.a,b:r.b,c:r.col,t:r.t}];
   return sg.map(s=>{const l=pos(r.di,s.a),w=Math.max(.8,pos(r.di,s.b)-l);return`<i class="gb ${r.dn?'dn':''}" style="left:${l}%;width:${w}%;background:${s.c}" title="${E(s.t)} ${fm(s.a)}–${fm(s.b)}"></i>`}).join('')};
  return`<div class="gt"><div class="gr gh"><div class="gl"></div><div class="gk">${ticks.map(([v,n],i)=>`<span style="left:${single?(v-a0)/(b0-a0)*100:i/days.length*100}%">${E(n)}</span>`).join('')}</div></div>
- ${cut.map(r=>`<div class="gr"><div class="gl" title="${E(r.t)}">${single?'':'<span class="mu">'+DN[pd(r.ds).getDay()]+'</span> '}${E(r.t)}<span class="mu sm"> ${fm(r.a)}</span></div><div class="gk">${bars(r)}</div></div>`).join('')||'<div class="sm mu" style="padding:10px">Nothing with a time on it.</div>'}</div>${rows.length>80?'<div class="sm mu">Showing the first 80.</div>':''}`}
+ ${cut.map(r=>`<div class="gr" data-ck="${r.x.k}" data-cid="${E(String(r.x.id))}" data-cds="${r.ds}"><div class="gl" title="${E(r.t)}">${single?'':'<span class="mu">'+DN[pd(r.ds).getDay()]+'</span> '}${E(r.t)}<span class="mu sm"> ${fm(r.a)}</span></div><div class="gk">${bars(r)}</div></div>`).join('')||'<div class="sm mu" style="padding:10px">Nothing with a time on it.</div>'}</div>${rows.length>80?'<div class="sm mu">Showing the first 80.</div>':''}`}
 function taskRows(ds,A,sp){const T=A.filter(x=>x.k==='task'||x.k==='goal'),od=S.tasks.filter(t=>!t.done&&!t.cx&&t.due&&t.due<ds&&!T.some(x=>x.id===t.id)).sort((a,b)=>a.due<b.due?-1:1);
  const sec=(h,l)=>l.length?`<h3>${h} (${l.length})</h3>${l.map(x=>agRow(x,ds,sp)).join('')}`:'';
  return sec('Overdue',od.map(t=>({k:'task',id:t.id,a:9000,t:t.title,rec:t,dueOnly:1,sched:''})).map(x=>({...x,sched:(()=>{const b=P.blocks.filter(b=>b.id===x.id)[0];return b?lbl(b.ds)+' '+fm(b.a):''})()})))+sec('To do',T.filter(x=>!x.dn&&!x.cx))+sec('Done',T.filter(x=>x.dn))+sec('Cancelled',T.filter(x=>x.cx))||'<div class="card mu">No tasks for this day.</div>'}
@@ -4238,5 +4282,136 @@ hmCosts=function(){const h=HS(),bills=h.bills.filter(b=>b.on!==0),debts=h.debts.
  return`<div class="hhd"><div><b>Costs and debts</b><div class="sm mu">What the house costs, where the money went, and what’s left.</div></div></div>${nav}<div class="czbody">${body}</div>${moCard()}`};
 
 function czBudEdit(){const B=S.bud,L=B.lines.map(l=>Object.assign({},l));V.bi={st:'review',lines:L,mo:B.mo,at:B.at,src:B.src,tot:B.tot,notes:['Change limits, then save. Empty limits aren’t checked.'],tx:L.some(l=>l.avg!=null)};if(V.bi.tx&&!L.some(l=>+l.lim>0)&&typeof biAvg==='function'){biAvg();return}render();scrollTo(0,0)}
+
+/* Calendar filters (whose / what kind) and tap-a-row details sheet with a scroll guard. */
+const CFK='kinfold_calf',CFTABS=['day','week','month'];
+let CFA=false;
+const CFT=[['work','Work'],['personal','Personal'],['family','Family'],['tasks','Tasks'],['home','Home'],['routine','Routines and meals'],['talks','Talks']];
+function cfGet(){try{const o=JSON.parse(localStorage.getItem(CFK)||'{}');return{w:o.w||'',t:Array.isArray(o.t)?o.t:[]}}catch(e){return{w:'',t:[]}}}
+function cfPut(o){try{localStorage.setItem(CFK,JSON.stringify(o))}catch(e){}render()}
+const cfOn=()=>{const f=cfGet();return!!(f.w||f.t.length)};
+function cfW(w){const f=cfGet();f.w=f.w===w?'':w;cfPut(f)}
+function cfT(t){const f=cfGet(),i=f.t.indexOf(t);if(i<0)f.t.push(t);else f.t.splice(i,1);cfPut(f)}
+const cfClear=()=>cfPut({w:'',t:[]});
+function cfTy(x){const k=x.k;
+ if(k==='ev'||k==='trip'){const s=x.src||(x.rec&&x.rec.src)||(x.e&&x.e.src);return s==='work'?'work':s==='family'?'family':'personal'}
+ if(k==='talk')return'talks';if(k==='hh')return(x.seg&&x.seg.kind==='svc')?'home':'routine';
+ if(k==='up'||k==='pt'||k==='bill')return'home';return'tasks'}
+function cfWhoL(x){const k=x.k;
+ if(k==='talk'){const t=(P.tp||[]).find(t=>t.key===x.id);return t?[t.pid]:[]}
+ const r=x.rec||x.e||(x.b&&x.b.it&&S.tasks.find(t=>t.id===x.b.it.id))||{},w=r.who!=null&&r.who!==''?r.who:x.who;
+ return(Array.isArray(w)?w:w?[w]:[]).filter(Boolean)}
+const cfMeId=()=>{const m=(typeof kfMe==='function'&&kfMe())||(S.fam.find(p=>p.me)||{}).id;return m||''};
+function cfKeep(x,f){f=f||cfGet();if(f.t.length&&!f.t.includes(cfTy(x)))return false;
+ if(f.w){if(cfTy(x)==='family')return true;const L=cfWhoL(x);if(L.length)return L.includes(f.w);return f.w===cfMeId()}return true}
+/* filtered sources, only while a calendar view renders */
+const agenda0=agenda;agenda=function(ds){const r=agenda0(ds);return CFA?r.filter(x=>cfKeep(x)):r};
+const ent0=ent;ent=function(ds){const r=ent0(ds);r.forEach(x=>x.ds=ds);return CFA?r.filter(x=>cfKeep(x)):r};
+const hItems0=hItems;hItems=function(ds){const r=hItems0(ds);return CFA?r.filter(x=>cfKeep(x)):r};
+const cfData=(k,id,ds)=>`data-ck="${k}" data-cid="${E(String(id))}" data-cds="${ds}"`;
+tpMini=ds=>P.tp.filter(x=>x.ds===ds&&!S.tcx[x.key]&&(!CFA||cfKeep({k:'talk',id:x.key}))).map(x=>tpr(x,1).replace('<div ',`<div ${cfData('talk',x.key,ds)} `)).join('');
+hWkMini=function(ds){const L=hItems(ds).filter(x=>!x.dn);return L.map(x=>`<div ${cfData(x.k,x.id,ds)} class="row ty-${tyOf(x)}" style="border-left-color:var(--ty)"><span class="tm">${x.k==='bill'?'Bill':x.k==='pt'?'Project':'Home'}</span><span class="tt">${E(x.t)}${x.od?'<span class="tag bad">overdue</span>':''}${x.k==='bill'&&x.amt?`<span class="tag">${money(x.amt)}</span>`:''}</span></div>`).join('')};
+{const r0=row;row=function(x,act){const h=r0(x,act);if(!x.ds)return h;const k=x.k==='ev'?(String(x.t).indexOf('Trip: ')===0?'trip':'ev'):(x.b&&x.b.it&&x.b.it.real?'task':'goal'),id=x.k==='ev'?x.e.id:x.b.it.id;return h.replace('<div ',`<div ${cfData(k,id,x.ds)} `)}}
+{const a0=agRow;agRow=function(x,ds,sp){const h=a0(x,ds,sp);return x&&h?h.replace('<div ',`<div ${cfData(x.k,x.id,ds)} `):h}}
+const cfOccN=ds=>CFA&&cfOn()?occRaw(ds).filter(e=>cfKeep({k:'ev',rec:e,src:e.src})).length:occRaw(ds).length;
+/* filter bar */
+function cfBar(){const f=cfGet(),me=cfMeId(),ppl=S.fam.slice().sort((a,b)=>(b.id===me)-(a.id===me));
+ return`<div class="cfb" role="group" aria-label="Filter the calendar"><div class="seg cfs" aria-label="Whose">${[['','Everyone'],...ppl.map(p=>[p.id,p.id===me?'Mine':p.n])].map(([k,n])=>`<button class="${f.w===k?'on':''}" aria-pressed="${f.w===k}" onclick="${k?`cfW('${k}')`:`cfPut(Object.assign(cfGet(),{w:''}))`}">${E(n)}</button>`).join('')}</div>
+ <div class="seg cfs" aria-label="What">${CFT.map(([k,n])=>`<button class="${f.t.includes(k)?'on':''} cft-${k}" aria-pressed="${f.t.includes(k)}" onclick="cfT('${k}')"><i></i>${n}</button>`).join('')}${cfOn()?'<button class="cfx" onclick="cfClear()">Clear filters</button>':''}</div></div>`}
+function cfIns(h,bar){const i=h.indexOf('<div class="hd">');if(i<0)return bar+h;let d=0,j=i;const re=/<div\b|<\/div>/g;re.lastIndex=i;let m;while((m=re.exec(h))){d+=m[0]==='</div>'?-1:1;if(d===0){j=m.index+6;break}}return h.slice(0,j)+bar+h.slice(j)}
+CFTABS.forEach(t=>{const n={day:'vDay',week:'vWeek',month:'vMonth'}[t],f0=window[n];if(typeof f0!=='function')return;window[n]=function(){return`<div class="cfz">${cfIns(f0.apply(this,arguments),cfBar())}</div>`}});
+/* details sheet */
+const cfFind=(k,id,ds)=>agenda0(ds).find(x=>x.k===k&&String(x.id)===String(id));
+function cfOpen(k,id,ds){V.cfm={k,id,ds};render()}
+function cfClose(){V.cfm=null;V.rs=null;V.tr=null;V.gdel=null;render()}
+function cfSheet(){const m=V.cfm;if(!m)return'';const x=cfFind(m.k,m.id,m.ds);if(!x){V.cfm=null;return''}
+ const r=x.rec||{},ty=tyOf(x),tn=(CFT.find(c=>c[0]===cfTy(x))||[0,''])[1],who=cfWhoL(x).map(i=>fp(i)?fp(i).n:'').filter(Boolean),
+  when=lbl(m.ds)+' · '+(x.a<0?'All day':x.a>=9000?(x.dn?'Done':'Any time'):fm(x.a)+(x.b>x.a?'–'+fm(x.b):'')),
+  det=[['Who',who.join(', ')],['Where',r.loc?r.loc+(r.addr?' ('+r.addr+')':''):''],['Repeats',x.rep||(r.every&&typeof hEvery==='function'?hEvery(r.every):'')],['Due',x.due&&x.due!==m.ds?lbl(x.due):''],['Amount',x.k==='bill'&&x.amt?money(x.amt):''],['Notes',typeof r.note==='string'?r.note:(r.desc||'')]].filter(d=>d[1]);
+ const sp=new Set(),body=agRow(x,m.ds,sp),hasCb=/type="checkbox"/.test(body);
+ return`<div class="cfmo" id="cfm" role="dialog" aria-modal="true" aria-labelledby="cfmt" onclick="if(event.target===this)cfClose()"><div class="cfmc">
+ <div class="cfmh ty-${ty}"><span class="cfmk">${E(tn)}${x.dn?' · done':''}${x.cx?' · cancelled':''}</span><button class="x cfmx" aria-label="Close" onclick="cfClose()">✕</button></div>
+ <h2 id="cfmt">${E(x.t)}</h2><div class="cfmw">${E(when)}</div>
+ ${det.length?`<dl class="cfmd">${det.map(([a,b])=>`<dt>${a}</dt><dd>${E(b)}</dd>`).join('')}</dl>`:''}
+ ${hasCb&&!x.cx?`<button class="btn ${x.dn?'':'pri'} cfmdone" onclick="const c=document.querySelector('#cfm .cfma input[type=checkbox]');if(c){c.checked=!c.checked;c.dispatchEvent(new Event('change',{bubbles:true}))}">${x.dn?'Mark not done':x.k==='bill'?'Mark paid':'Mark done'}</button>`:''}
+ <div class="cfma">${body}</div></div></div>`}
+{const r0=render;render=function(){const cal=CFTABS.includes(V.tab),keep=V.cfm&&cal?{rs:V.rs,tr:V.tr,ag:V.ag,gdel:V.gdel}:null;if(!cal)V.cfm=null;
+ if(keep){V.rs=V.tr=V.ag=V.gdel=null}CFA=cal&&cfOn();try{r0.apply(this,arguments)}finally{CFA=false;if(keep)Object.assign(V,keep)}
+ const o=document.getElementById('cfm');if(o)o.remove();const h=cal&&V.cfm?cfSheet():'';document.body.classList.toggle('cfmon',!!h);
+ if(h){document.body.insertAdjacentHTML('beforeend',h);const c=document.querySelector('#cfm .cfmc');if(c&&!c.dataset.f){c.dataset.f=1}}}}
+/* tap guard: a tap right after scrolling, or one that moved, does nothing */
+let cfST=0,cfTY=null,cfMv=false;
+addEventListener('scroll',()=>{cfST=Date.now()},{passive:true,capture:true});
+addEventListener('touchstart',e=>{cfTY=e.touches[0]?[e.touches[0].clientX,e.touches[0].clientY]:null;cfMv=Date.now()-cfST<120},{passive:true,capture:true});
+addEventListener('touchmove',e=>{if(cfTY&&e.touches[0]&&Math.hypot(e.touches[0].clientX-cfTY[0],e.touches[0].clientY-cfTY[1])>10)cfMv=true},{passive:true,capture:true});
+document.addEventListener('click',e=>{if(!CFTABS.includes(V.tab))return;const el=e.target.closest&&e.target.closest('.cfz [data-ck]');if(!el||e.target.closest('#cfm'))return;
+ e.preventDefault();e.stopPropagation();if(cfMv||Date.now()-cfST<350){cfMv=false;return}cfOpen(el.dataset.ck,el.dataset.cid,el.dataset.cds)},true);
+document.addEventListener('change',e=>{if(CFTABS.includes(V.tab)&&e.target.closest&&e.target.closest('.cfz [data-ck]')&&!e.target.closest('#cfm')){e.stopPropagation()}},true);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&V.cfm)cfClose()});
+
+/* Person page: visual overview (tiles, Sankey of where the week goes, daily load, tasks, goals, shared time). */
+const PVC=[['work','Work'],['act','Activities'],['fam','Family time'],['chore','Chores'],['task','Tasks and goals'],['trip','Travel'],['pers','Personal']];
+const pvCol=k=>`var(--pv${PVC.findIndex(c=>c[0]===k)+1})`;
+const pvH=m=>{const h=m/60;return(h>=10?Math.round(h):Math.round(h*10)/10)+'h'};
+function pvMin(pid,ds){const o={};PVC.forEach(c=>o[c[0]]=0);
+ occRaw(ds).forEach(e=>{if(e.cx||e.note||e.allDay||!whoIds(e).includes(pid))return;const k=isFam(e)||e.src==='family'?'fam':e.src==='work'?'work':'pers';o[k]+=Math.max(0,(e.e||0)-(e.s||0));
+  if(e.trip){try{const p=tripPlan(e,ds);if(p){o.trip+=Math.max(0,e.s-p.start)+Math.max(0,(p.homeBy!=null?p.homeBy:e.e)-e.e)}}catch(_){}}});
+ try{const ad_=S.fam.filter(m=>!m.kid).map(m=>m.id);rtDue(ds,new Set()).forEach(c=>{if(!rtW(c).includes(pid))return;if(c.kind!=='act'&&!c.who){if(ad_.includes(pid))o.chore+=(+c.mins||0)/ad_.length;return}o[c.kind==='act'?'act':'chore']+=+c.mins||0})}catch(_){}
+ (P.blocks||[]).filter(b=>b.ds===ds).forEach(b=>{const r=b.it.real?S.tasks.find(x=>x.id===b.id):S.goals.find(x=>x.id===b.it.gid);if(r&&whoIds(r).includes(pid))o.task+=b.b-b.a});
+ return o}
+const pvDays=n=>[...Array(n)].map((_,i)=>dk(ad(pd(TODAY),i)));
+const pvTip=(s)=>`data-tip="${E(s)}"`;
+function pvSankey(cols,links,W,H){const nw=12,gap=8,tot=cols.map(c=>c.reduce((a,n)=>a+n.v,0)),sc=Math.min(...cols.map((c,i)=>(H-gap*(c.length-1))/(tot[i]||1))),pos={};
+ cols.forEach((c,ci)=>{const x=ci*(W-nw)/(cols.length-1),h=c.reduce((a,n)=>a+n.v*sc,0)+gap*(c.length-1);let y=(H-h)/2;c.forEach(n=>{pos[n.id]={x,y,h:Math.max(1,n.v*sc),so:0,to:0,n,ci};y+=n.v*sc+gap})});
+ const L=links.filter(l=>l.v>0).map(l=>{const a=pos[l.s],b=pos[l.t],h=l.v*sc,y0=a.y+a.so,y1=b.y+b.to;a.so+=h;b.to+=h;const x0=a.x+nw,x1=b.x,xm=(x0+x1)/2;
+  return`<path d="M${x0},${y0}C${xm},${y0} ${xm},${y1} ${x1},${y1}L${x1},${y1+h}C${xm},${y1+h} ${xm},${y0+h} ${x0},${y0+h}Z" fill="${l.c}" fill-opacity=".38" class="pvl" ${pvTip(l.tip)}/>`}).join('');
+ const N=Object.values(pos).map(p=>{const last=p.ci===cols.length-1,first=p.ci===0,tx=last?p.x-6:p.x+nw+6,lab=p.h>=11||first;
+  return`<rect x="${p.x}" y="${p.y}" width="${nw}" height="${p.h}" rx="3" fill="${p.n.c}" ${pvTip(p.n.l+': '+pvH(p.n.v))}/>${lab?`<text x="${tx}" y="${p.y+p.h/2}" dy=".35em" text-anchor="${last?'end':'start'}" class="pvt"><tspan class="pvtn">${E(p.n.l)}</tspan> <tspan class="pvtv">${pvH(p.n.v)}</tspan></text>`:''}`}).join('');
+ return`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Where the time goes">${L}${N}</svg>`}
+function pvCols(days,M){const W=340,H=150,mx=Math.max(60,...days.map(d=>PVC.reduce((a,c)=>a+M[d][c[0]],0))),top=Math.ceil(mx/120)*120,bw=(W-28)/days.length,sc=(H-22)/top;let g='';
+ for(let v=0;v<=top;v+=top>720?240:120){const y=H-20-v*sc;g+=`<line x1="26" x2="${W}" y1="${y}" y2="${y}" class="pvg"/><text x="22" y="${y}" dy=".32em" text-anchor="end" class="pva">${v/60}h</text>`}
+ const bars=days.map((d,i)=>{let y=H-20;const x=28+i*bw+bw*.18,w=bw*.64,parts=PVC.filter(c=>M[d][c[0]]>0),tot=parts.reduce((a,c)=>a+M[d][c[0]],0);
+  const seg=parts.map((c,j)=>{const h=M[d][c[0]]*sc,top_=j===parts.length-1;y-=h;return`<path d="${top_?`M${x},${y+h}V${y+Math.min(4,h)}Q${x},${y} ${x+4},${y}H${x+w-4}Q${x+w},${y} ${x+w},${y+Math.min(4,h)}V${y+h}Z`:`M${x},${y+h}V${y}H${x+w}V${y+h}Z`}" fill="${pvCol(c[0])}" stroke="var(--cs)" stroke-width="1" ${pvTip(DN[pd(d).getDay()]+' · '+c[1]+': '+pvH(M[d][c[0]]))}/>`}).join('');
+  return`<rect x="${28+i*bw}" y="0" width="${bw}" height="${H-20}" fill="transparent" ${pvTip(lbl(d)+': '+pvH(tot)+' booked')}/>${seg}<text x="${x+w/2}" y="${H-6}" text-anchor="middle" class="pva ${d===TODAY?'pvtd':''}">${d===TODAY?'Today':DN[pd(d).getDay()]}</text>`}).join('');
+ return`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Hours booked each day">${g}${bars}</svg>`}
+function pvViz(f){const many=S.fam.length>1,ids=f==='fam'?S.fam.map(m=>m.id):(gMem(f)||[f]),solo=ids.length===1,P_=solo?fp(ids[0]):null,days=pvDays(7);
+ const per={};ids.forEach(id=>{per[id]={};days.forEach(d=>per[id][d]=pvMin(id,d))});
+ const M={};days.forEach(d=>{M[d]={};PVC.forEach(c=>M[d][c[0]]=ids.reduce((a,id)=>a+per[id][d][c[0]],0))});
+ const catT={};PVC.forEach(c=>catT[c[0]]=days.reduce((a,d)=>a+M[d][c[0]],0));const tot=PVC.reduce((a,c)=>a+catT[c[0]],0),cats=PVC.filter(c=>catT[c[0]]>0);
+ const dayT=d=>PVC.reduce((a,c)=>a+M[d][c[0]],0),busy=days.slice().sort((a,b)=>dayT(b)-dayT(a))[0];
+ const rel=r=>f==='fam'?true:whoIds(r).some(w=>ids.includes(w)),open=S.tasks.filter(t=>!t.done&&!t.cx&&rel(t)),wkEnd=dk(ad(pd(TODAY),6)),
+  tb=[['od','Overdue','var(--pvbad)',open.filter(t=>t.due&&t.due<TODAY).length],['wk','Due this week','var(--pvs3)',open.filter(t=>t.due&&t.due>=TODAY&&t.due<=wkEnd).length],['lt','Due later','var(--pvs2)',open.filter(t=>t.due&&t.due>wkEnd).length],['nd','No due date','var(--pvs1)',open.filter(t=>!t.due).length]],
+  goals=S.goals.filter(x=>!x.done&&rel(x)),gs=goals.map(g=>({g,s:gStat(g)})),ok=gs.filter(x=>/ok/.test(x.s.s)).length;
+ const nm=P_?P_.n:f==='fam'?'Family':gName(f),col=P_?dCol(P_.id):'#55606a';
+ const tile=(l,v,s,ic)=>`<div class="pvk"><span class="pvki">${IC(ic,18)}</span><small>${l}</small><b>${v}</b><em>${s}</em></div>`;
+ const tiles=`<div class="pvks">${tile('Booked next 7 days',pvH(tot),tot?(solo?Math.round(tot/7/6)/10+'h a day on average':'across '+ids.length+' people'):'nothing with a time','cal')}${tile('Busiest day',tot?(busy===TODAY?'Today':DN[pd(busy).getDay()]):'—',tot?pvH(dayT(busy))+' · '+lbl(busy):'a calm week','sun')}${tile('Open tasks',open.length,tb[0][3]?tb[0][3]+' overdue':'none overdue','check')}${tile('Goals',goals.length,goals.length?ok+' on track':'none active','target')}</div>`;
+ let sk='';if(tot){let cols,links;
+  if(solo){const root={id:'r',l:nm,v:tot,c:col},dn=days.filter(d=>dayT(d)>0).map(d=>({id:'d'+d,l:d===TODAY?'Today':DN[pd(d).getDay()],v:dayT(d),c:'var(--pvn)'}));
+   cols=[[root],cats.map(c=>({id:c[0],l:c[1],v:catT[c[0]],c:pvCol(c[0])})),dn];
+   links=[...cats.map(c=>({s:'r',t:c[0],v:catT[c[0]],c:pvCol(c[0]),tip:nm+' → '+c[1]+': '+pvH(catT[c[0]])})),...days.flatMap(d=>cats.map(c=>({s:c[0],t:'d'+d,v:M[d][c[0]],c:pvCol(c[0]),tip:c[1]+' on '+lbl(d)+': '+pvH(M[d][c[0]])})))]}
+  else{const pt=id=>days.reduce((a,d)=>a+PVC.reduce((b,c)=>b+per[id][d][c[0]],0),0),pp=ids.filter(id=>pt(id)>0);
+   cols=[[{id:'r',l:nm,v:tot,c:col}],pp.map(id=>({id:'p'+id,l:fp(id).n,v:pt(id),c:dCol(id)})),cats.map(c=>({id:c[0],l:c[1],v:catT[c[0]],c:pvCol(c[0])}))];
+   links=[...pp.map(id=>({s:'r',t:'p'+id,v:pt(id),c:dCol(id),tip:fp(id).n+': '+pvH(pt(id))})),...pp.flatMap(id=>cats.map(c=>{const v=days.reduce((a,d)=>a+per[id][d][c[0]],0);return{s:'p'+id,t:c[0],v,c:pvCol(c[0]),tip:fp(id).n+' → '+c[1]+': '+pvH(v)}}))]}
+  sk=`<div class="card pvc"><div class="pvh"><b>Where the week goes</b><span>${solo?'by kind, then by day':'by person, then by kind'} · next 7 days</span></div>${pvSankey(cols,links,340,solo?Math.max(200,days.filter(d=>dayT(d)>0).length*30):Math.max(190,cats.length*30))}
+  <details class="pvtbl"><summary>Show the numbers</summary><div class="pvsc"><table><thead><tr><th></th>${days.map(d=>`<th>${d===TODAY?'Today':DN[pd(d).getDay()]}</th>`).join('')}<th>Total</th></tr></thead><tbody>${cats.map(c=>`<tr><th><i style="background:${pvCol(c[0])}"></i>${c[1]}</th>${days.map(d=>`<td>${M[d][c[0]]?pvH(M[d][c[0]]):'·'}</td>`).join('')}<td><b>${pvH(catT[c[0]])}</b></td></tr>`).join('')}</tbody></table></div></details></div>`}
+ const leg=`<div class="pvlg">${cats.map(c=>`<span><i style="background:${pvCol(c[0])}"></i>${c[1]}</span>`).join('')}</div>`;
+ const cl=tot?`<div class="card pvc"><div class="pvh"><b>Each day</b><span>hours booked${busy&&dayT(busy)>600?' · '+(busy===TODAY?'today':DN[pd(busy).getDay()])+' is heavy':''}</span></div>${pvCols(days,M)}${cats.length>1?leg:''}</div>`:'';
+ const ot=open.length;const tk=ot?`<div class="card pvc"><div class="pvh"><b>Tasks</b><span>${ot} open</span><button class="pvlnk" onclick="V.dt='tasks';render()">See all</button></div><div class="pvsb">${tb.filter(x=>x[3]).map(x=>`<i style="flex:${x[3]};background:${x[2]}" ${pvTip(x[1]+': '+x[3])}></i>`).join('')}</div><div class="pvlg">${tb.filter(x=>x[3]).map(x=>`<span><i style="background:${x[2]}"></i>${x[0]==='od'?IC('info',12)+' ':''}${x[1]} <b>${x[3]}</b></span>`).join('')}</div></div>`:'';
+ const gl=gs.length?`<div class="card pvc"><div class="pvh"><b>Goals</b><span>${ok} of ${gs.length} on track</span><button class="pvlnk" onclick="V.dt='goals';render()">See all</button></div>${gs.slice(0,5).map(({g,s})=>{const p=s.req?Math.min(1,s.dn/s.req):0;return`<div class="pvgl"><div><b>${E(g.title)}</b><span>${s.s}</span></div><div class="pvbar"><i style="width:${(p*100).toFixed(0)}%"></i></div><small>${s.req?pvH(s.dn)+' done of '+pvH(s.req):'no work planned yet'}${g.target?' · by '+lbl(g.target):''}</small></div>`}).join('')}</div>`:'';
+ let sh='';if(solo&&many){const d14=pvDays(14),me_=ids[0],oth=S.fam.filter(m=>m.id!==me_).map(m=>{let v=0;d14.forEach(d=>occRaw(d).forEach(e=>{if(e.cx||e.note)return;const w=whoIds(e);if(w.includes(me_)&&w.includes(m.id))v+=e.allDay?0:Math.max(0,e.e-e.s)}));return{m,v}}),mx=Math.max(1,...oth.map(o=>o.v));
+  sh=`<div class="card pvc"><div class="pvh"><b>Time together</b><span>shared events, next 14 days</span></div>${oth.map(({m,v})=>`<div class="pvsh"><span class="pvav" style="background:${dCol(m.id)}">${E(dIni(m.n))}</span><span class="pvshn">${E(m.n)}</span><span class="pvshb"><i style="width:${(v/mx*100).toFixed(1)}%;background:${dCol(m.id)}" ${pvTip(m.n+': '+pvH(v))}></i></span><b>${v?pvH(v):'—'}</b></div>`).join('')}</div>`}
+ let md='';if(P_&&P_.me&&typeof sfPeek==='function'){const d14=[...Array(14)].map((_,i)=>dk(ad(pd(TODAY),i-13))),pts=d14.map(d=>{const D=sfPeek(d)||{};return{d,m:+D.mood||null,e:+D.energy||null}});
+  if(pts.filter(p=>p.m).length>=3){const W=340,H=90,x=i=>8+i*(W-16)/13,y=v=>H-14-(v-1)*(H-26)/4,ln=k=>{let s='',on=false;pts.forEach((p,i)=>{if(p[k]){s+=(on?'L':'M')+x(i)+','+y(p[k]);on=true}else on=false});return s};
+   md=`<div class="card pvc"><div class="pvh"><b>Mood and energy</b><span>last 14 days</span></div><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Mood and energy, last 14 days">${[1,3,5].map(v=>`<line x1="8" x2="${W-8}" y1="${y(v)}" y2="${y(v)}" class="pvg"/>`).join('')}<path d="${ln('m')}" fill="none" stroke="var(--pv1)" stroke-width="2"/><path d="${ln('e')}" fill="none" stroke="var(--pv2)" stroke-width="2"/>${pts.map((p,i)=>(p.m?`<circle cx="${x(i)}" cy="${y(p.m)}" r="4" fill="var(--pv1)" stroke="var(--cs)" stroke-width="2" ${pvTip(lbl(p.d)+' · mood '+p.m+'/5')}/>`:'')+(p.e?`<circle cx="${x(i)}" cy="${y(p.e)}" r="4" fill="var(--pv2)" stroke="var(--cs)" stroke-width="2" ${pvTip(lbl(p.d)+' · energy '+p.e+'/5')}/>`:'')).join('')}</svg><div class="pvlg"><span><i style="background:var(--pv1)"></i>Mood</span><span><i style="background:var(--pv2)"></i>Energy</span></div></div>`}}
+ return`<div class="pv">${tiles}${sk}<div class="pvgrid">${cl}${tk}${gl}${sh}${md}</div></div>`}
+{const v0=vDashP;vDashP=function(){const h=v0.apply(this,arguments),i=h.indexOf('<div class="ktb"');if(i<0)return h;const f=dFoc(),T=['sum','tasks','goals','rt','sched','talks'],t=T.includes(V.dt)?V.dt:'sum';if(t!=='sum')return h;
+ const j=h.indexOf('</div>',i)+6;let v='';try{v=pvViz(f)}catch(e){console.warn(e)}return h.slice(0,j)+v+h.slice(j)}}
+/* tooltip for anything with data-tip inside .pv */
+(function(){let tip=null;const show=(el,x,y)=>{if(!tip){tip=document.createElement('div');tip.className='pvtip';tip.setAttribute('role','status');document.body.appendChild(tip)}tip.textContent=el.dataset.tip;tip.hidden=false;const r=tip.getBoundingClientRect();tip.style.left=Math.max(8,Math.min(innerWidth-r.width-8,x-r.width/2))+'px';tip.style.top=Math.max(8,y-r.height-12)+'px'};
+ const hide=()=>{if(tip)tip.hidden=true};
+ document.addEventListener('pointerover',e=>{const el=e.target.closest&&e.target.closest('.pv [data-tip]');if(el&&e.pointerType==='mouse')show(el,e.clientX,e.clientY);else if(e.pointerType==='mouse')hide()});
+ document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!tip||tip.hidden)return;const el=e.target.closest&&e.target.closest('.pv [data-tip]');if(el)show(el,e.clientX,e.clientY)});
+ document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('.pv [data-tip]');if(el)show(el,e.clientX,e.clientY);else hide()});
+ addEventListener('scroll',hide,{passive:true})})();
 
 </script></body></html>

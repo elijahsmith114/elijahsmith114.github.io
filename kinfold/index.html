@@ -577,6 +577,27 @@ input::-webkit-datetime-edit{padding:0}
 .cfma .rec{border:0!important;box-shadow:none;background:transparent;padding:0;margin:6px 0 0}.cfma .rec>input[type=checkbox],.cfma .rec>.dot,.cfma .rt,.cfma .rb>.sm.mu{display:none}
 .cfma .ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.cfma .ctl .ab{min-height:40px}
 body.cfmon{overflow:hidden}
+.pv{--pv1:#257de0;--pv2:#f47230;--pv3:#00b894;--pv4:#f2a600;--pv5:#ee7fac;--pv6:#008a17;--pv7:#6a4ce2;--pvn:#8a96a0;--pvbad:#dc3c3d;--pvs1:#c9d6e3;--pvs2:#7fa6cc;--pvs3:#2b5d8a;margin:4px 0 8px}
+@media(prefers-color-scheme:dark){:root:where(:not([data-theme="light"])) .pv{--pv1:#338ced;--pv2:#e76624;--pv3:#00a888;--pv4:#d28e05;--pv5:#e24d8b;--pv6:#0aac23;--pv7:#9887ef;--pvn:#6b7a86;--pvs1:#33475a;--pvs2:#4f7aa3;--pvs3:#8fb8de}}
+:root[data-theme="dark"] .pv{--pv1:#338ced;--pv2:#e76624;--pv3:#00a888;--pv4:#d28e05;--pv5:#e24d8b;--pv6:#0aac23;--pv7:#9887ef;--pvn:#6b7a86;--pvs1:#33475a;--pvs2:#4f7aa3;--pvs3:#8fb8de}
+.pvks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}@media(min-width:768px){.pvks{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pvk{position:relative;background:var(--cs);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;box-shadow:var(--sh-sm);min-width:0}
+.pvk small{font-size:12px;color:var(--mu);font-weight:600;padding-right:26px}.pvk b{font-size:24px;line-height:1.15;letter-spacing:-.01em}.pvk em{font-style:normal;font-size:12px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pvki{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:var(--primary);background:var(--primary-soft)}
+.pvc{padding:14px 14px 12px}.pvh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}.pvh b{font-size:15px}.pvh span{font-size:12.5px;color:var(--mu)}
+.pvlnk{all:unset;cursor:pointer;margin-left:auto;font-size:13px;font-weight:600;color:var(--primary)}
+.pv svg{display:block;overflow:visible}.pvt{font-size:11px;fill:var(--tx);paint-order:stroke;stroke:var(--cs);stroke-width:3.5px;stroke-linejoin:round;pointer-events:none}.pvtn{font-weight:600}.pvtv{fill:var(--mu)}
+.pvl{transition:fill-opacity .15s}.pvl:hover{fill-opacity:.62}
+.pvg{stroke:var(--bd);stroke-width:1}.pva{font-size:10.5px;fill:var(--mu)}.pvtd{fill:var(--tx);font-weight:700}
+.pvlg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:12px;color:var(--mu)}.pvlg span{display:inline-flex;align-items:center;gap:5px}.pvlg i{width:9px;height:9px;border-radius:3px;display:inline-block}.pvlg b{color:var(--tx)}
+.pvsb{display:flex;gap:2px;height:14px;border-radius:99px;overflow:hidden}.pvsb i{display:block;min-width:4px}
+.pvgl{padding:8px 0;border-top:1px solid var(--bd);display:flex;flex-direction:column;gap:5px}.pvgl:first-of-type{border-top:0}.pvgl>div:first-child{display:flex;justify-content:space-between;gap:8px;font-size:14px}.pvgl>div:first-child span{font-size:12px;white-space:nowrap}.pvgl small{font-size:11.5px;color:var(--mu)}
+.pvbar{height:8px;border-radius:99px;background:color-mix(in oklab,var(--bd) 60%,var(--cs));overflow:hidden}.pvbar i{display:block;height:100%;border-radius:99px;background:var(--pv1)}
+.pvsh{display:grid;grid-template-columns:28px 70px 1fr auto;align-items:center;gap:10px;padding:6px 0;font-size:14px}.pvav{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:700}.pvshn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pvshb{height:10px;border-radius:99px;background:color-mix(in oklab,var(--bd) 50%,var(--cs));overflow:hidden}.pvshb i{display:block;height:100%;border-radius:99px}
+.pvtbl summary{cursor:pointer;font-size:13px;color:var(--mu);margin-top:8px}.pvsc{overflow-x:auto}.pvtbl table{border-collapse:collapse;font-size:12px;margin-top:6px;width:100%}.pvtbl th,.pvtbl td{padding:4px 6px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--bd)}.pvtbl th:first-child{text-align:left}.pvtbl tbody th{font-weight:500}.pvtbl th i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+.pvgrid{display:grid;grid-template-columns:1fr;gap:0 12px}@media(min-width:900px){.pvgrid{grid-template-columns:1fr 1fr}}
+.pvtip{position:fixed;z-index:1100;pointer-events:none;background:var(--tx);color:var(--cs);font-size:12.5px;padding:6px 9px;border-radius:8px;box-shadow:var(--sh-lg);max-width:260px}
 </style></head><body><header class="kn"><div class="knw"><a class="klg" href="#" onclick="V.tab='dash';V.dp=0;V.dadd=0;kMenu(false);render();return false"><span class="klt"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="14" r="3"/></svg></span><h1 style="font:inherit;margin:0">Kinfold</h1></a><nav id="nav" aria-label="Sections"></nav><div class="kna"><button class="knp" onclick="kNew()" aria-label="New"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="knl">New</span></button><button class="kav ksb" onclick="shareOpen()" aria-label="Share Kinfold"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg><span>Share</span></button><div class="kuw"><button class="kav" id="kav" onclick="kUser()" aria-haspopup="menu" aria-expanded="false" aria-label="Account and appearance"></button><div id="kud" class="kud" role="menu" hidden></div></div><button class="knm" id="knm" onclick="kMenu()" aria-label="Menu: pages, share and settings" aria-haspopup="true" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div></div><div id="kmp" class="kmp" hidden></div></header><div class="wrap">
 <div class="hd kph"><div class="mu sm" id="sub"></div><div class="mu sm" id="clk"></div></div>
 <main id="app"></main>
@@ -4327,5 +4348,70 @@ document.addEventListener('click',e=>{if(!CFTABS.includes(V.tab))return;const el
  e.preventDefault();e.stopPropagation();if(cfMv||Date.now()-cfST<350){cfMv=false;return}cfOpen(el.dataset.ck,el.dataset.cid,el.dataset.cds)},true);
 document.addEventListener('change',e=>{if(CFTABS.includes(V.tab)&&e.target.closest&&e.target.closest('.cfz [data-ck]')&&!e.target.closest('#cfm')){e.stopPropagation()}},true);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&V.cfm)cfClose()});
+
+/* Person page: visual overview (tiles, Sankey of where the week goes, daily load, tasks, goals, shared time). */
+const PVC=[['work','Work'],['act','Activities'],['fam','Family time'],['chore','Chores'],['task','Tasks and goals'],['trip','Travel'],['pers','Personal']];
+const pvCol=k=>`var(--pv${PVC.findIndex(c=>c[0]===k)+1})`;
+const pvH=m=>{const h=m/60;return(h>=10?Math.round(h):Math.round(h*10)/10)+'h'};
+function pvMin(pid,ds){const o={};PVC.forEach(c=>o[c[0]]=0);
+ occRaw(ds).forEach(e=>{if(e.cx||e.note||e.allDay||!whoIds(e).includes(pid))return;const k=isFam(e)||e.src==='family'?'fam':e.src==='work'?'work':'pers';o[k]+=Math.max(0,(e.e||0)-(e.s||0));
+  if(e.trip){try{const p=tripPlan(e,ds);if(p){o.trip+=Math.max(0,e.s-p.start)+Math.max(0,(p.homeBy!=null?p.homeBy:e.e)-e.e)}}catch(_){}}});
+ try{const ad_=S.fam.filter(m=>!m.kid).map(m=>m.id);rtDue(ds,new Set()).forEach(c=>{if(!rtW(c).includes(pid))return;if(c.kind!=='act'&&!c.who){if(ad_.includes(pid))o.chore+=(+c.mins||0)/ad_.length;return}o[c.kind==='act'?'act':'chore']+=+c.mins||0})}catch(_){}
+ (P.blocks||[]).filter(b=>b.ds===ds).forEach(b=>{const r=b.it.real?S.tasks.find(x=>x.id===b.id):S.goals.find(x=>x.id===b.it.gid);if(r&&whoIds(r).includes(pid))o.task+=b.b-b.a});
+ return o}
+const pvDays=n=>[...Array(n)].map((_,i)=>dk(ad(pd(TODAY),i)));
+const pvTip=(s)=>`data-tip="${E(s)}"`;
+function pvSankey(cols,links,W,H){const nw=12,gap=8,tot=cols.map(c=>c.reduce((a,n)=>a+n.v,0)),sc=Math.min(...cols.map((c,i)=>(H-gap*(c.length-1))/(tot[i]||1))),pos={};
+ cols.forEach((c,ci)=>{const x=ci*(W-nw)/(cols.length-1),h=c.reduce((a,n)=>a+n.v*sc,0)+gap*(c.length-1);let y=(H-h)/2;c.forEach(n=>{pos[n.id]={x,y,h:Math.max(1,n.v*sc),so:0,to:0,n,ci};y+=n.v*sc+gap})});
+ const L=links.filter(l=>l.v>0).map(l=>{const a=pos[l.s],b=pos[l.t],h=l.v*sc,y0=a.y+a.so,y1=b.y+b.to;a.so+=h;b.to+=h;const x0=a.x+nw,x1=b.x,xm=(x0+x1)/2;
+  return`<path d="M${x0},${y0}C${xm},${y0} ${xm},${y1} ${x1},${y1}L${x1},${y1+h}C${xm},${y1+h} ${xm},${y0+h} ${x0},${y0+h}Z" fill="${l.c}" fill-opacity=".38" class="pvl" ${pvTip(l.tip)}/>`}).join('');
+ const N=Object.values(pos).map(p=>{const last=p.ci===cols.length-1,first=p.ci===0,tx=last?p.x-6:p.x+nw+6,lab=p.h>=11||first;
+  return`<rect x="${p.x}" y="${p.y}" width="${nw}" height="${p.h}" rx="3" fill="${p.n.c}" ${pvTip(p.n.l+': '+pvH(p.n.v))}/>${lab?`<text x="${tx}" y="${p.y+p.h/2}" dy=".35em" text-anchor="${last?'end':'start'}" class="pvt"><tspan class="pvtn">${E(p.n.l)}</tspan> <tspan class="pvtv">${pvH(p.n.v)}</tspan></text>`:''}`}).join('');
+ return`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Where the time goes">${L}${N}</svg>`}
+function pvCols(days,M){const W=340,H=150,mx=Math.max(60,...days.map(d=>PVC.reduce((a,c)=>a+M[d][c[0]],0))),top=Math.ceil(mx/120)*120,bw=(W-28)/days.length,sc=(H-22)/top;let g='';
+ for(let v=0;v<=top;v+=top>720?240:120){const y=H-20-v*sc;g+=`<line x1="26" x2="${W}" y1="${y}" y2="${y}" class="pvg"/><text x="22" y="${y}" dy=".32em" text-anchor="end" class="pva">${v/60}h</text>`}
+ const bars=days.map((d,i)=>{let y=H-20;const x=28+i*bw+bw*.18,w=bw*.64,parts=PVC.filter(c=>M[d][c[0]]>0),tot=parts.reduce((a,c)=>a+M[d][c[0]],0);
+  const seg=parts.map((c,j)=>{const h=M[d][c[0]]*sc,top_=j===parts.length-1;y-=h;return`<path d="${top_?`M${x},${y+h}V${y+Math.min(4,h)}Q${x},${y} ${x+4},${y}H${x+w-4}Q${x+w},${y} ${x+w},${y+Math.min(4,h)}V${y+h}Z`:`M${x},${y+h}V${y}H${x+w}V${y+h}Z`}" fill="${pvCol(c[0])}" stroke="var(--cs)" stroke-width="1" ${pvTip(DN[pd(d).getDay()]+' · '+c[1]+': '+pvH(M[d][c[0]]))}/>`}).join('');
+  return`<rect x="${28+i*bw}" y="0" width="${bw}" height="${H-20}" fill="transparent" ${pvTip(lbl(d)+': '+pvH(tot)+' booked')}/>${seg}<text x="${x+w/2}" y="${H-6}" text-anchor="middle" class="pva ${d===TODAY?'pvtd':''}">${d===TODAY?'Today':DN[pd(d).getDay()]}</text>`}).join('');
+ return`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Hours booked each day">${g}${bars}</svg>`}
+function pvViz(f){const many=S.fam.length>1,ids=f==='fam'?S.fam.map(m=>m.id):(gMem(f)||[f]),solo=ids.length===1,P_=solo?fp(ids[0]):null,days=pvDays(7);
+ const per={};ids.forEach(id=>{per[id]={};days.forEach(d=>per[id][d]=pvMin(id,d))});
+ const M={};days.forEach(d=>{M[d]={};PVC.forEach(c=>M[d][c[0]]=ids.reduce((a,id)=>a+per[id][d][c[0]],0))});
+ const catT={};PVC.forEach(c=>catT[c[0]]=days.reduce((a,d)=>a+M[d][c[0]],0));const tot=PVC.reduce((a,c)=>a+catT[c[0]],0),cats=PVC.filter(c=>catT[c[0]]>0);
+ const dayT=d=>PVC.reduce((a,c)=>a+M[d][c[0]],0),busy=days.slice().sort((a,b)=>dayT(b)-dayT(a))[0];
+ const rel=r=>f==='fam'?true:whoIds(r).some(w=>ids.includes(w)),open=S.tasks.filter(t=>!t.done&&!t.cx&&rel(t)),wkEnd=dk(ad(pd(TODAY),6)),
+  tb=[['od','Overdue','var(--pvbad)',open.filter(t=>t.due&&t.due<TODAY).length],['wk','Due this week','var(--pvs3)',open.filter(t=>t.due&&t.due>=TODAY&&t.due<=wkEnd).length],['lt','Due later','var(--pvs2)',open.filter(t=>t.due&&t.due>wkEnd).length],['nd','No due date','var(--pvs1)',open.filter(t=>!t.due).length]],
+  goals=S.goals.filter(x=>!x.done&&rel(x)),gs=goals.map(g=>({g,s:gStat(g)})),ok=gs.filter(x=>/ok/.test(x.s.s)).length;
+ const nm=P_?P_.n:f==='fam'?'Family':gName(f),col=P_?dCol(P_.id):'#55606a';
+ const tile=(l,v,s,ic)=>`<div class="pvk"><span class="pvki">${IC(ic,18)}</span><small>${l}</small><b>${v}</b><em>${s}</em></div>`;
+ const tiles=`<div class="pvks">${tile('Booked next 7 days',pvH(tot),tot?(solo?Math.round(tot/7/6)/10+'h a day on average':'across '+ids.length+' people'):'nothing with a time','cal')}${tile('Busiest day',tot?(busy===TODAY?'Today':DN[pd(busy).getDay()]):'—',tot?pvH(dayT(busy))+' · '+lbl(busy):'a calm week','sun')}${tile('Open tasks',open.length,tb[0][3]?tb[0][3]+' overdue':'none overdue','check')}${tile('Goals',goals.length,goals.length?ok+' on track':'none active','target')}</div>`;
+ let sk='';if(tot){let cols,links;
+  if(solo){const root={id:'r',l:nm,v:tot,c:col},dn=days.filter(d=>dayT(d)>0).map(d=>({id:'d'+d,l:d===TODAY?'Today':DN[pd(d).getDay()],v:dayT(d),c:'var(--pvn)'}));
+   cols=[[root],cats.map(c=>({id:c[0],l:c[1],v:catT[c[0]],c:pvCol(c[0])})),dn];
+   links=[...cats.map(c=>({s:'r',t:c[0],v:catT[c[0]],c:pvCol(c[0]),tip:nm+' → '+c[1]+': '+pvH(catT[c[0]])})),...days.flatMap(d=>cats.map(c=>({s:c[0],t:'d'+d,v:M[d][c[0]],c:pvCol(c[0]),tip:c[1]+' on '+lbl(d)+': '+pvH(M[d][c[0]])})))]}
+  else{const pt=id=>days.reduce((a,d)=>a+PVC.reduce((b,c)=>b+per[id][d][c[0]],0),0),pp=ids.filter(id=>pt(id)>0);
+   cols=[[{id:'r',l:nm,v:tot,c:col}],pp.map(id=>({id:'p'+id,l:fp(id).n,v:pt(id),c:dCol(id)})),cats.map(c=>({id:c[0],l:c[1],v:catT[c[0]],c:pvCol(c[0])}))];
+   links=[...pp.map(id=>({s:'r',t:'p'+id,v:pt(id),c:dCol(id),tip:fp(id).n+': '+pvH(pt(id))})),...pp.flatMap(id=>cats.map(c=>{const v=days.reduce((a,d)=>a+per[id][d][c[0]],0);return{s:'p'+id,t:c[0],v,c:pvCol(c[0]),tip:fp(id).n+' → '+c[1]+': '+pvH(v)}}))]}
+  sk=`<div class="card pvc"><div class="pvh"><b>Where the week goes</b><span>${solo?'by kind, then by day':'by person, then by kind'} · next 7 days</span></div>${pvSankey(cols,links,340,solo?Math.max(200,days.filter(d=>dayT(d)>0).length*30):Math.max(190,cats.length*30))}
+  <details class="pvtbl"><summary>Show the numbers</summary><div class="pvsc"><table><thead><tr><th></th>${days.map(d=>`<th>${d===TODAY?'Today':DN[pd(d).getDay()]}</th>`).join('')}<th>Total</th></tr></thead><tbody>${cats.map(c=>`<tr><th><i style="background:${pvCol(c[0])}"></i>${c[1]}</th>${days.map(d=>`<td>${M[d][c[0]]?pvH(M[d][c[0]]):'·'}</td>`).join('')}<td><b>${pvH(catT[c[0]])}</b></td></tr>`).join('')}</tbody></table></div></details></div>`}
+ const leg=`<div class="pvlg">${cats.map(c=>`<span><i style="background:${pvCol(c[0])}"></i>${c[1]}</span>`).join('')}</div>`;
+ const cl=tot?`<div class="card pvc"><div class="pvh"><b>Each day</b><span>hours booked${busy&&dayT(busy)>600?' · '+(busy===TODAY?'today':DN[pd(busy).getDay()])+' is heavy':''}</span></div>${pvCols(days,M)}${cats.length>1?leg:''}</div>`:'';
+ const ot=open.length;const tk=ot?`<div class="card pvc"><div class="pvh"><b>Tasks</b><span>${ot} open</span><button class="pvlnk" onclick="V.dt='tasks';render()">See all</button></div><div class="pvsb">${tb.filter(x=>x[3]).map(x=>`<i style="flex:${x[3]};background:${x[2]}" ${pvTip(x[1]+': '+x[3])}></i>`).join('')}</div><div class="pvlg">${tb.filter(x=>x[3]).map(x=>`<span><i style="background:${x[2]}"></i>${x[0]==='od'?IC('info',12)+' ':''}${x[1]} <b>${x[3]}</b></span>`).join('')}</div></div>`:'';
+ const gl=gs.length?`<div class="card pvc"><div class="pvh"><b>Goals</b><span>${ok} of ${gs.length} on track</span><button class="pvlnk" onclick="V.dt='goals';render()">See all</button></div>${gs.slice(0,5).map(({g,s})=>{const p=s.req?Math.min(1,s.dn/s.req):0;return`<div class="pvgl"><div><b>${E(g.title)}</b><span>${s.s}</span></div><div class="pvbar"><i style="width:${(p*100).toFixed(0)}%"></i></div><small>${s.req?pvH(s.dn)+' done of '+pvH(s.req):'no work planned yet'}${g.target?' · by '+lbl(g.target):''}</small></div>`}).join('')}</div>`:'';
+ let sh='';if(solo&&many){const d14=pvDays(14),me_=ids[0],oth=S.fam.filter(m=>m.id!==me_).map(m=>{let v=0;d14.forEach(d=>occRaw(d).forEach(e=>{if(e.cx||e.note)return;const w=whoIds(e);if(w.includes(me_)&&w.includes(m.id))v+=e.allDay?0:Math.max(0,e.e-e.s)}));return{m,v}}),mx=Math.max(1,...oth.map(o=>o.v));
+  sh=`<div class="card pvc"><div class="pvh"><b>Time together</b><span>shared events, next 14 days</span></div>${oth.map(({m,v})=>`<div class="pvsh"><span class="pvav" style="background:${dCol(m.id)}">${E(dIni(m.n))}</span><span class="pvshn">${E(m.n)}</span><span class="pvshb"><i style="width:${(v/mx*100).toFixed(1)}%;background:${dCol(m.id)}" ${pvTip(m.n+': '+pvH(v))}></i></span><b>${v?pvH(v):'—'}</b></div>`).join('')}</div>`}
+ let md='';if(P_&&P_.me&&typeof sfPeek==='function'){const d14=[...Array(14)].map((_,i)=>dk(ad(pd(TODAY),i-13))),pts=d14.map(d=>{const D=sfPeek(d)||{};return{d,m:+D.mood||null,e:+D.energy||null}});
+  if(pts.filter(p=>p.m).length>=3){const W=340,H=90,x=i=>8+i*(W-16)/13,y=v=>H-14-(v-1)*(H-26)/4,ln=k=>{let s='',on=false;pts.forEach((p,i)=>{if(p[k]){s+=(on?'L':'M')+x(i)+','+y(p[k]);on=true}else on=false});return s};
+   md=`<div class="card pvc"><div class="pvh"><b>Mood and energy</b><span>last 14 days</span></div><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Mood and energy, last 14 days">${[1,3,5].map(v=>`<line x1="8" x2="${W-8}" y1="${y(v)}" y2="${y(v)}" class="pvg"/>`).join('')}<path d="${ln('m')}" fill="none" stroke="var(--pv1)" stroke-width="2"/><path d="${ln('e')}" fill="none" stroke="var(--pv2)" stroke-width="2"/>${pts.map((p,i)=>(p.m?`<circle cx="${x(i)}" cy="${y(p.m)}" r="4" fill="var(--pv1)" stroke="var(--cs)" stroke-width="2" ${pvTip(lbl(p.d)+' · mood '+p.m+'/5')}/>`:'')+(p.e?`<circle cx="${x(i)}" cy="${y(p.e)}" r="4" fill="var(--pv2)" stroke="var(--cs)" stroke-width="2" ${pvTip(lbl(p.d)+' · energy '+p.e+'/5')}/>`:'')).join('')}</svg><div class="pvlg"><span><i style="background:var(--pv1)"></i>Mood</span><span><i style="background:var(--pv2)"></i>Energy</span></div></div>`}}
+ return`<div class="pv">${tiles}${sk}<div class="pvgrid">${cl}${tk}${gl}${sh}${md}</div></div>`}
+{const v0=vDashP;vDashP=function(){const h=v0.apply(this,arguments),i=h.indexOf('<div class="ktb"');if(i<0)return h;const f=dFoc(),T=['sum','tasks','goals','rt','sched','talks'],t=T.includes(V.dt)?V.dt:'sum';if(t!=='sum')return h;
+ const j=h.indexOf('</div>',i)+6;let v='';try{v=pvViz(f)}catch(e){console.warn(e)}return h.slice(0,j)+v+h.slice(j)}}
+/* tooltip for anything with data-tip inside .pv */
+(function(){let tip=null;const show=(el,x,y)=>{if(!tip){tip=document.createElement('div');tip.className='pvtip';tip.setAttribute('role','status');document.body.appendChild(tip)}tip.textContent=el.dataset.tip;tip.hidden=false;const r=tip.getBoundingClientRect();tip.style.left=Math.max(8,Math.min(innerWidth-r.width-8,x-r.width/2))+'px';tip.style.top=Math.max(8,y-r.height-12)+'px'};
+ const hide=()=>{if(tip)tip.hidden=true};
+ document.addEventListener('pointerover',e=>{const el=e.target.closest&&e.target.closest('.pv [data-tip]');if(el&&e.pointerType==='mouse')show(el,e.clientX,e.clientY);else if(e.pointerType==='mouse')hide()});
+ document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!tip||tip.hidden)return;const el=e.target.closest&&e.target.closest('.pv [data-tip]');if(el)show(el,e.clientX,e.clientY)});
+ document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('.pv [data-tip]');if(el)show(el,e.clientX,e.clientY);else hide()});
+ addEventListener('scroll',hide,{passive:true})})();
 
 </script></body></html>

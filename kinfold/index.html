@@ -854,7 +854,7 @@ const lc=l=>l==null?'':l>1?'var(--bad)':l>.85?'var(--wa)':'var(--ok)';
 const lbar=l=>l==null?'':`<div class="bar"><i style="width:${Math.min(100,l*100)}%;background:${lc(l)}"></i></div>`;
 function top3(ds){const m={};P.blocks.filter(b=>b.ds===ds).forEach(b=>m[b.id]=b.it);return Object.values(m).sort((a,b)=>(a.pr-b.pr)||((a.due||'9')<(b.due||'9')?-1:1)).slice(0,3)}
 function row(x,act){const c=x.k==='ev'?x.src:'wk',it=x.b&&x.b.it;
- return`<div class="row ${c} ty-${x.k==='ev'?(String(x.t).indexOf('Trip: ')===0?'trip':'ev'):'task'}"><span class="tm">${x.a<0?'All day':fm(x.a)+'–'+fm(x.b)}</span><span class="tt">${E(x.t)}<span class="tag">${x.k==='ev'?x.src+(x.src==='family'?' · protected':''):(it.real?(it.deep?'deep focus':'light work'):'weekly goal focus')+(gname(it.gid)&&it.real?' · '+E(gname(it.gid)):'')+(it.due?' · due '+lbl(it.due):'')}</span></span>${act&&it&&it.real?`<span class="act"><button onclick="done('${it.id}')">Done</button><button onclick="slip('${it.id}','${x.b.ds}')">Tomorrow</button></span>`:''}</div>`}
+ return`<div class="row ${c} ty-${x.k==='ev'?(String(x.t).indexOf('Trip: ')===0?'trip':'ev'):'task'}"><span class="tm">${x.a<0?'All day':fm(x.a)+'–'+fm(x.b&&typeof x.b==='object'?x.b.b:x.b)}</span><span class="tt">${E(x.t)}<span class="tag">${x.k==='ev'?x.src+(x.src==='family'?' · protected':''):(it.real?(it.deep?'deep focus':'light work'):'weekly goal focus')+(gname(it.gid)&&it.real?' · '+E(gname(it.gid)):'')+(it.due?' · due '+lbl(it.due):'')}</span></span>${act&&it&&it.real?`<span class="act"><button onclick="done('${it.id}')">Done</button><button onclick="slip('${it.id}','${x.b.ds}')">Tomorrow</button></span>`:''}</div>`}
 const done=id=>chg(()=>{const t=S.tasks.find(x=>x.id===id);if(t)t.done=1});
 const slip=(id,ds)=>chg(()=>{const t=S.tasks.find(x=>x.id===id);if(t)t.nb=dk(ad(pd(ds),1))});
 const chg=f=>{f();save();render()};
@@ -5196,5 +5196,26 @@ function fkBack(s){if(!s)return;s.F.forEach(f=>{const el=document.getElementById
  if(s.act){const el=document.getElementById(s.act);if(el&&document.activeElement!==el){try{el.focus({preventScroll:true});if(s.ss!=null&&el.setSelectionRange)el.setSelectionRange(s.ss,s.se)}catch(e){}}}
  [...document.querySelectorAll('.kmd,.cfmc,#ked .kedc,.kedb')].forEach((x,i)=>{if(s.sc[i])x.scrollTop=s.sc[i]})}
 {const r0=render;render=function(){let s=null;try{s=fkSnap()}catch(e){}const x=r0.apply(this,arguments);try{fkBack(s)}catch(e){}return x}}
+/* calendar person filter: household routines belong to the person they name (School is Violet's),
+   ones with nobody named are for the whole household, and group keys count for each member */
+{const w0=cfWhoL;cfWhoL=function(x){let L;
+ if(x&&x.k==='hh'&&x.seg){const c=x.seg.c,w=c&&c.who;L=w?(Array.isArray(w)?w:[w]):S.fam.map(m=>m.id)}else L=w0(x);
+ return[...new Set((L||[]).flatMap(id=>{const g=gMem(id);return g&&g.length?g:[id]}))]}}
+/* capacity: something only a child is doing (school, a class) fills the child's day, not the grown-ups'.
+   It stays on the family and child calendars; it no longer blocks the planner's free time unless a grown-up shares it */
+const fkIds=w=>[...new Set((Array.isArray(w)?w:w?[w]:[]).filter(Boolean).flatMap(id=>{const g=gMem(id);return g&&g.length?g:[id]}))];
+function fkKidOnly(w){const L=fkIds(w);if(!L.length)return false;return L.every(id=>{const m=S.fam.find(x=>x.id===id);return m&&m.kid})}
+function fkOwner(x){if(!x)return null;if(x.hh&&typeof x.key==='string'&&x.key.indexOf('c:')===0){const c=(S.chores||[]).find(r=>r.id===x.key.slice(2));return c?c.who:null}
+ if(x.tseg&&x.eid){const e=S.events.find(v=>v.id===x.eid);return e?e.who:null}if(x.hh)return null;return x.who}
+let FKCAP=0;const fkCap=f=>function(){FKCAP++;try{return f.apply(this,arguments)}finally{FKCAP--}};
+/* while working out free time: leave out what only a child is doing; while drawing a calendar filtered to one person: leave out a child's things unless it is that child */
+{const o3=occ;occ=function(ds){const r=o3(ds);if(FKKID)return r;if(FKCAP)return r.filter(x=>!fkKidOnly(fkOwner(x)));
+ let w='';try{if(typeof CFA!=='undefined'&&CFA)w=cfGet().w||''}catch(e){}if(!w)return r;return r.filter(x=>{const o=fkOwner(x);return!fkKidOnly(o)||fkIds(o).includes(w)})}}
+let FKKID=0;
+free=fkCap(free);dayTot=fkCap(dayTot);freeAny=fkCap(freeAny);
+/* tasks and goals only a child is doing are planned in a pass of their own, so they don't take the grown-ups' time */
+{const p0=fkCap(plan);plan=function(){const T=S.tasks,G=S.goals,kT=T.filter(t=>fkKidOnly(t.who)),kG=G.filter(g=>fkKidOnly(g.who));if(!kT.length&&!kG.length)return p0();
+ let A,B;try{S.tasks=T.filter(t=>!kT.includes(t));S.goals=G.filter(g=>!kG.includes(g));A=p0();S.tasks=kT;S.goals=kG;FKKID++;try{B=p0()}finally{FKKID--}}finally{S.tasks=T;S.goals=G}
+ return{blocks:A.blocks.concat(B.blocks),items:A.items.concat(B.items)}}}
 
 </script></body></html>

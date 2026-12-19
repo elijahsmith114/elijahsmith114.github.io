@@ -636,6 +636,15 @@ body.cfmon{overflow:hidden}
 .hpsr{display:grid;grid-template-columns:110px 1fr;gap:2px 10px;align-items:center;font-size:13px}.hpsr small{grid-column:2;font-size:11.5px;color:var(--mu)}
 .hpab{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu);margin-top:6px}.hpab textarea{width:100%;box-sizing:border-box}
 .hpbar i{background:var(--primary)!important}
+.dlrow{margin-top:8px}.dlb{border-style:dashed!important;color:var(--primary)!important;font-weight:600}
+.dlsg{margin-top:8px;padding:12px;border-radius:12px;background:color-mix(in oklab,var(--primary) 6%,var(--cs));border:1px solid color-mix(in oklab,var(--primary) 25%,var(--bd));display:flex;flex-direction:column;gap:8px}
+#dlsg:empty{display:none}
+.dlh{display:flex;align-items:center;gap:6px;color:var(--primary);font-size:13.5px}.dlh span{flex:1;color:var(--tx)}.dlh .kmx{width:28px;height:28px}
+.dlcs{display:flex;gap:6px;flex-wrap:wrap}
+.dlc{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 11px;border-radius:10px;border:1px solid var(--bd);background:var(--cs);color:var(--tx);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;min-height:44px}
+.dlc small{font-size:11px;font-weight:500;color:var(--mu)}.dlc.on{border-color:var(--primary);background:color-mix(in oklab,var(--primary) 12%,var(--cs));box-shadow:0 0 0 1px var(--primary) inset}
+.dlw{margin:0;padding-left:18px;font-size:12.5px;color:var(--tx);display:flex;flex-direction:column;gap:3px}
+.dlst{display:flex;gap:8px;align-items:flex-start;font-size:13px}.dlst span{display:flex;flex-direction:column;gap:2px}.dlst small{font-size:12px;color:var(--mu)}.dlst input{margin-top:3px}
 </style></head><body><header class="kn"><div class="knw"><a class="klg" href="#" onclick="V.tab='dash';V.dp=0;V.dadd=0;kMenu(false);render();return false"><span class="klt"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="14" r="3"/></svg></span><h1 style="font:inherit;margin:0">Kinfold</h1></a><nav id="nav" aria-label="Sections"></nav><div class="kna"><button class="knp" onclick="kNew()" aria-label="New"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="knl">New</span></button><button class="kav ksb" onclick="shareOpen()" aria-label="Share Kinfold"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg><span>Share</span></button><div class="kuw"><button class="kav" id="kav" onclick="kUser()" aria-haspopup="menu" aria-expanded="false" aria-label="Account and appearance"></button><div id="kud" class="kud" role="menu" hidden></div></div><button class="knm" id="knm" onclick="kMenu()" aria-label="Menu: pages, share and settings" aria-haspopup="true" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div></div><div id="kmp" class="kmp" hidden></div></header><div class="wrap">
 <div class="hd kph"><div class="mu sm" id="sub"></div><div class="mu sm" id="clk"></div></div>
 <main id="app"></main>
@@ -4626,5 +4635,137 @@ function hpPlanSheet(){const p=V.hpp,o=S.outs.find(x=>x.id===p.oid);if(!o)return
   const k=out.indexOf('<div class="pv">');out=k<0?out:out.slice(0,k)+tz+out.slice(k)}
  return out}}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&V.hpp){V.hpp=null;render()}});
+
+/* ---------- Suggested deadlines: for things with no official due date ---------- */
+const dlD=n=>dk(ad(pd(TODAY),n)),dlDays=(a,b)=>Math.round((pd(b)-pd(a))/864e5),dlMax=(a,b)=>a>b?a:b,dlMin=(a,b)=>a<b?a:b;
+const dlV=id=>{const i=document.getElementById(id);return i?i.value:''};
+const dlDow=ds=>pd(ds).getDay();
+function dlNext(m,d,min){const y=+TODAY.slice(0,4);for(let k=0;k<3;k++){const ds=(y+k)+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');if(ds>=(min||TODAY))return ds}return TODAY}
+function dlNth(y,m,dow,n){const d=new Date(y,m-1,1);let c=0;while(true){if(d.getDay()===dow&&++c===n)return dk(d);d.setDate(d.getDate()+1)}}
+function dlNextNth(m,dow,n){const y=+TODAY.slice(0,4);for(let k=0;k<2;k++){const ds=dlNth(y+k,m,dow,n);if(ds>=TODAY)return ds}return TODAY}
+const dlWD=ds=>{const w=dlDow(ds);return w===6?dk(ad(pd(ds),-1)):w===0?dk(ad(pd(ds),1)):ds};/* business day: Sat→Fri, Sun→Mon */
+const dlWE=ds=>{const w=dlDow(ds);return w===6||w===0?ds:dk(ad(pd(ds),6-w))};/* next Saturday */
+const DLACT=/\b(soccer|baseball|softball|t-?ball|basketball|flag football|football|lacrosse|volleyball|hockey|swim(?:ming)?|dance|ballet|gymnastics|cheer(?:leading)?|karate|taekwondo|martial arts|tennis|golf|art class|piano|violin|guitar|music|summer camp|day camp|camp|scouts|girl scouts|league|lessons?|class(?:es)?|team|sports?)\b/i;
+const DLTEAM=/soccer|baseball|softball|t-?ball|basketball|football|lacrosse|volleyball|hockey|league|team|cheer/i;
+function dlKid(t){const k=S.fam.find(m=>new RegExp('\\b'+String(m.n||'').split(/\s+/)[0].replace(/[^\w]/g,'')+'\\b','i').test(t));return k||null}
+function dlTrip(){/* the next known trip, from goals or events */let best=null;
+ S.goals.forEach(g=>{if(!g.done&&g.target>TODAY&&/trip|vacation|travel|visit|cruise|holiday|flight|abroad|belize|mexico|europe|disney/i.test(g.title||''))if(!best||g.target<best.ds)best={ds:g.target,n:g.title}});
+ S.events.forEach(e=>{if(!e.cx&&e.date>TODAY&&(e.trip||/trip|vacation|flight|cruise/i.test(e.title||'')))if(!best||e.date<best.ds)best={ds:e.date,n:e.title}});return best}
+/* Rules: what kind of thing it is, and how far ahead is realistic. Lead times are typical, not official. */
+function dlRule(t,q){const T=String(t||''),L=T.toLowerCase(),kid=dlKid(T),kn=kid?kid.n:'',act=(T.match(DLACT)||[])[1]||'',A=act.toLowerCase(),r={kind:'',why:[],steps:[],hard:null,est:30,check:''};
+ const step=(tt,due,est)=>r.steps.push({t:tt,due,est:est||30});
+ if(q==='goal'){r.wk=2;
+  if(/\b(half[- ]?marathon)\b/.test(L))Object.assign(r,{kind:'Running goal',days:112,wk:4,why:['Most half-marathon plans run about 16 weeks for someone already jogging.']});
+  else if(/\bmarathon\b/.test(L))Object.assign(r,{kind:'Running goal',days:140,wk:6,why:['Typical marathon plans are 18 to 20 weeks with a base already built.']});
+  else if(/\b10k\b/.test(L))Object.assign(r,{kind:'Running goal',days:84,wk:3,why:['10K plans usually take about 12 weeks.']});
+  else if(/\b5k\b|couch to/.test(L))Object.assign(r,{kind:'Running goal',days:63,wk:2.5,why:['Couch-to-5K style plans take about 9 weeks, three short runs a week.']});
+  else if(/\b(lose|drop)\b.*\b(\d+)\s*(lb|lbs|pounds?)\b/.test(L)){const n=+L.match(/(\d+)\s*(lb|lbs|pounds?)/)[1];Object.assign(r,{kind:'Health goal',days:Math.max(28,Math.ceil(n/1)*7+14),wk:4,why:['About 1 pound a week is the pace most doctors call sustainable, plus a little slack.']})}
+  else if(/ride a bike|bike/.test(L))Object.assign(r,{kind:'Kid skill',days:56,wk:1.5,why:['Most kids get riding in a few weeks of short, regular practice; 8 weeks allows for weather and off days.']});
+  else if(/swim/.test(L))Object.assign(r,{kind:'Skill',days:70,wk:1.5,why:['A session of lessons usually runs 8 to 10 weeks.']});
+  else if(/spanish|french|german|italian|japanese|chinese|mandarin|language|asl/.test(L))Object.assign(r,{kind:'Language',days:182,wk:3,why:['Reaching basic conversation usually takes several months of steady practice.']});
+  else if(/piano|guitar|violin|instrument|drums|ukulele/.test(L))Object.assign(r,{kind:'Music',days:91,wk:2,why:['About 3 months of regular practice gets most beginners playing simple songs.']});
+  else if(/\bread\b.*\b(\d+)\s*books?/.test(L)){const n=+L.match(/(\d+)\s*books?/)[1];Object.assign(r,{kind:'Reading',days:Math.max(28,n*21),wk:3,why:['Roughly 3 weeks a book at a few hours a week.']})}
+  else if(/sav(e|ing)|emergency fund|down payment/.test(L)){const n=+(L.replace(/,/g,'').match(/\$?\s*(\d{3,})/)||[0,0])[1];Object.assign(r,{kind:'Savings',days:n>=20000?365:n>=5000?182:n>=1000?91:91,wk:0.5,why:[n?'Sized to $'+n.toLocaleString()+': set a monthly amount you can keep up, then adjust the date.':'Savings goals stick better with a fixed monthly amount; adjust the date once you pick one.']})}
+  else if(/pay off|debt|loan|credit card/.test(L))Object.assign(r,{kind:'Debt',days:365,wk:0.5,why:['A year is a realistic first target for most payoff plans; adjust once you set a monthly amount.']});
+  else if(/organi[sz]e|declutter|garage|closet|basement|attic|reno|remodel|paint/.test(L))Object.assign(r,{kind:'Home project',days:42,wk:3,why:['Spread over about 6 weekends so it doesn’t eat every Saturday.']});
+  else if(/potty|sleep through|read(ing)?|tie (her|his|their)? ?shoes|count|alphabet|letters/.test(L))Object.assign(r,{kind:'Kid milestone',days:56,wk:1,why:['Kid milestones go best with short daily practice over a couple of months, without pressure.']});
+  else Object.assign(r,{kind:'Goal',days:84,wk:2,why:['A 12-week stretch is long enough for real progress and short enough to stay focused.']});
+  if(dlTrip()&&/trip|vacation|travel/.test(L)){const tr=dlTrip();r.days=dlDays(TODAY,tr.ds);r.why=['Lines up with '+tr.n+'.']}
+  return r}
+ if(q==='event'){
+  if(/birthday party|party/.test(L))Object.assign(r,{kind:'Party',days:28,dur:150,wk:1,why:['Invitations go out about 3 to 4 weeks ahead so people can plan around it.']}),step('Send invitations',dlD(7)),step('Order cake and supplies',dlD(21));
+  else if(/date night|dinner|movie night/.test(L))Object.assign(r,{kind:'Date night',days:5,dur:150,eve:1,why:['A few days out gives time to book a sitter and a table.']}),kid||S.fam.some(m=>m.kid)?step('Book a sitter',dlD(2),15):0;
+  else if(/photo|pictures/.test(L))Object.assign(r,{kind:'Family photos',days:21,dur:90,why:['Photographers usually book 2 to 4 weeks out; morning or late-afternoon light looks best.']}),step('Book a photographer',dlD(4)),step('Pick outfits',dlD(18));
+  else if(/visit|grandm|grandp|grandparents|nana|papa|aunt|uncle|cousins?/.test(L))Object.assign(r,{kind:'Visit',days:14,dur:180,fam:1,why:['Two weeks gives everyone time to plan around it.']}),step('Confirm the day with them',dlD(3),10);
+  else if(/playdate|play date/.test(L))Object.assign(r,{kind:'Playdate',days:7,dur:120,fam:1,why:['About a week out is easy for other parents to say yes to.']}),step('Text the other parent',dlD(1),10);
+  else if(/hike|park|zoo|aquarium|museum|beach|outing|trip|picnic/.test(L))Object.assign(r,{kind:'Outing',days:7,dur:180,fam:1,why:['A weekend about a week out, when everyone is free.']});
+  else Object.assign(r,{kind:'Event',days:7,dur:120,why:['About a week out, at a time everyone on it is free.']});
+  return r}
+ /* tasks */
+ const signup=/\b(sign(?:ing|ed)?\b[\w\s']{0,24}\bup|register|registration|enrol+(?:ment)?|try-?outs?)\b/i.test(T);
+ if(signup&&DLACT.test(T)){r.kind=(kid&&kid.kid?'Kid’s ':'')+'activity signup';r.est=30;const wh=kn&&kid.kid?kn+'’s ':'';
+  if(/camp/i.test(A)){const close=dlNext(3,15,dlD(10));r.hard=close;r.due=dlMax(dlD(5),dk(ad(pd(close),-28)));r.why=['Summer camp signups usually open in January and the popular weeks often fill by February or March.','Aim to have camp weeks picked before then so they line up with work.'];
+   step('Shortlist camps and compare weeks with work schedules',dk(ad(pd(r.due),-10)),60);step('Pay deposits',r.due,20);r.check='Check each camp’s site for its exact registration date.'}
+  else if(DLTEAM.test(A)){const sp=dlNext(2,1,dlD(10)),fa=dlNext(7,31,dlD(10)),close=sp<fa?sp:fa,isSp=close===sp,seas=isSp?'spring':'fall',start=isSp?dlNext(3,1,close):dlNext(8,20,close);
+   r.hard=close;r.due=dlMax(dlD(5),dk(ad(pd(close),-21)));
+   r.why=[`${cap1(A)} ${seas} season signups usually open ${isSp?'December to January':'April to June'} and many leagues close by ${isSp?'early February':'late July'}; early-bird prices and teams fill before that.`,`Suggested about 3 weeks ahead of that, so there’s room to compare leagues.`];
+   step(`Find a ${A} league and check its signup deadline`,dlMin(r.due,dlD(7)),30);step(`Get ${wh}${A} gear`,dk(ad(pd(start),-10)),60);step(`Add ${wh}${A} practices to the calendar`,dk(ad(pd(start),-3)),15);
+   r.check=`Leagues set their own dates. Check the league’s site; if it closes sooner, move this up.`}
+  else if(/dance|ballet|gymnastics|cheer/i.test(A)&&!/class|lessons?/i.test(A)){const close=dlNext(8,15,dlD(10));r.hard=close;r.due=dlMax(dlD(7),dk(ad(pd(close),-21)));r.why=['Dance and gymnastics years usually start in late August or September; most studios also take mid-year signups if there’s space.'];step('Book a trial class',dlD(7),30)}
+  else{r.due=dlD(14);r.why=['Lessons and classes usually run in rolling sessions, so two weeks is enough to find one and try a class.'];step('Find a class and book a trial',dlD(7),30)}
+  return r}
+ if(/kindergarten|pre-?k\b|preschool|school (enrol|registration|application)/i.test(T)){const close=dlNext(3,31,dlD(10));r.hard=close;r.due=dlMax(dlD(7),dk(ad(pd(close),-30)));Object.assign(r,{kind:'School enrollment',est:60,why:['School registration for the fall usually runs in spring; preschools often take applications January to March.']});
+  step('Gather birth certificate, shot records and proof of address',dk(ad(pd(r.due),-10)),45);r.check='Check the district’s or school’s site for its dates.';return r}
+ if(/passport/i.test(T)){const tr=dlTrip();if(tr){const by=dk(ad(pd(tr.ds),-84));r.hard=dk(ad(pd(tr.ds),-42));r.due=dlMax(dlD(3),by);r.why=[`For ${tr.n} on ${lbl(tr.ds)}: routine passport processing can take several weeks, so apply about 12 weeks before travel.`]}else{r.due=dlD(21);r.why=['Passports can take several weeks; apply well before booking travel.']}
+  Object.assign(r,{kind:'Passport',est:90});step('Get passport photos',dk(ad(pd(r.due),-5)),30);step('Gather birth certificate and ID',dk(ad(pd(r.due),-5)),20);r.check='See travel.state.gov for current processing times.';return r}
+ if(/\b(flight|flights|hotel|airbnb|book (the )?trip|vacation|resort)\b/i.test(T)){const tr=dlTrip();r.kind='Trip booking';r.est=60;if(tr){r.due=dlMax(dlD(5),dk(ad(pd(tr.ds),-75)));r.hard=dk(ad(pd(tr.ds),-21));r.why=[`For ${tr.n}: prices are usually best 1 to 3 months before domestic trips and 2 to 6 months before international ones.`]}else{r.due=dlD(14);r.why=['Two weeks to compare prices and dates.']}return r}
+ if(/\btax(es)?\b/i.test(T)){const file=dlNext(4,15,dlD(14));r.hard=file;r.due=dlMax(dlD(7),dk(ad(pd(file),-15)));Object.assign(r,{kind:'Taxes',est:180,why:['US returns are due around April 15; W-2s and 1099s arrive by early February.','Filing two weeks early leaves room for a missing form.']});
+  step('Gather W-2s, 1099s and receipts',dlMax(dlD(3),dk(ad(pd(file),-60))),60);r.check='Due dates can shift a day or two; check irs.gov.';return r}
+ const hol=[[/christmas|holiday (gift|card)s?/,dlNext(12,25)],[/valentine/,dlNext(2,14)],[/mother'?s day/,dlNextNth(5,0,2)],[/father'?s day/,dlNextNth(6,0,3)],[/halloween|costume/,dlNext(10,31)],[/thanksgiving/,dlNextNth(11,4,4)],[/easter/,null]];
+ for(const[re,ds]of hol)if(ds&&re.test(L)){r.kind='Holiday';r.hard=ds;r.est=45;const lead=/card/.test(L)?14:/gift|present|order|buy|costume/.test(L)?7:3;r.due=dlMax(TODAY,dk(ad(pd(ds),-lead)));r.why=[`It’s for ${lbl(ds)}.`,/gift|present|order|buy|card|costume/.test(L)?`Leaves about ${lead} days for shipping or mailing.`:'A few days of slack before the day.'];return r}
+ if(/birthday|anniversary/.test(L)&&/gift|present|card|plan|party/.test(L)){Object.assign(r,{kind:'Gift',due:dlD(10),est:45,why:['Without a date set, 10 days leaves time for shipping. Add the date to make this exact.']});return r}
+ if(/dentist|doctor|pediatric|check-?up|physical|well(-| )visit|vet\b|eye exam|optometr|dermatolog|therap|appointment|haircut|mammogram|vaccin|flu shot/.test(L)){Object.assign(r,{kind:'Appointment to book',est:15,due:dlWD(dlD(5)),why:['Booking is a quick call, but offices often book 2 to 6 weeks out, so call this week.']});
+  if(/flu shot|vaccin/.test(L))r.why.push('Flu shots are best by the end of October.');return r}
+ if(/renew|registration|tag|license|insurance|expir/.test(L)){Object.assign(r,{kind:'Renewal',est:30,due:dlD(14),why:['Renewals sometimes need mailed forms or an office visit; two weeks covers delays. If you know the expiry, aim 3 weeks before it.']});return r}
+ if(/gutter|hvac|furnace|\bac\b|air condition|roof|chimney|winteri[sz]e/.test(L)){const m=+TODAY.slice(5,7),spr=dlNext(4,15,dlD(14)),fal=dlNext(10,15,dlD(14));const heat=/furnace|chimney|winteri[sz]e|gutter/.test(L);r.due=heat?(m>=10||m<=2?dlD(14):fal):(m>=3&&m<=5?dlD(14):spr);Object.assign(r,{kind:'Seasonal home care',est:60,why:[heat?'Heating and gutter work is best done in the fall, before cold weather and leaf fall.':'Cooling and outdoor work is best before summer, when contractors get busy.']});step('Get 2–3 quotes',dk(ad(pd(r.due),-10)),45);return r}
+ if(/paint|renovat|remodel|install|replace|landscap|deck|fence|patio/.test(L)){const out=/exterior|fence|deck|patio|landscap|outside/.test(L),m=+TODAY.slice(5,7);r.due=out&&(m>=11||m<=2)?dlNext(4,15):dlD(42);Object.assign(r,{kind:'Home project',est:240,why:[out&&(m>=11||m<=2)?'Outdoor projects go best in spring weather; plan it for April.':'Bigger projects take a few weeks: quotes, materials, then a weekend or two.']});step('Get quotes or price materials',dk(ad(pd(r.due),-28)),60);step('Schedule the work or buy supplies',dk(ad(pd(r.due),-14)),30);return r}
+ if(/fix|repair|leak|broken/.test(L)){Object.assign(r,{kind:'Repair',est:60,due:dlD(/leak/.test(L)?3:14),why:[/leak/.test(L)?'Leaks get worse; handle within a few days.':'Two weeks is enough to get parts or a pro.']});return r}
+ if(/garage|attic|basement|closet|declutter|organi[sz]e|clean out|deep clean/.test(L)){const big=/garage|attic|basement/.test(L);Object.assign(r,{kind:'Clean-up',est:big?240:90,due:dlWE(dlD(big?14:5)),wkend:1,why:[big?'A big clean-out needs a free weekend day; two weekends out gives time to plan donations.':'Fits a weekend morning.']});return r}
+ if(/\b(return)\b/.test(L))return Object.assign(r,{kind:'Return',est:20,due:dlD(7),why:['Most return windows are 30 days; don’t let it slide.']});
+ if(/\b(call|email|text|reply|respond|pay|sign|send|mail|schedule|book|rsvp|confirm)\b/.test(L))return Object.assign(r,{kind:'Quick follow-up',est:15,due:dlWD(dlD(3)),why:['Small and quick; a few days keeps it from piling up.']});
+ if(/\b(buy|order|shop|get|pick up|grocer)/.test(L))return Object.assign(r,{kind:'Errand',est:30,due:dlD(7),why:['About a week, so it can ride along with another trip or order.']});
+ if(/\b(research|plan|decide|compare|look into|figure out|choose|pick)\b/.test(L))return Object.assign(r,{kind:'Planning',est:60,due:dlD(14),why:['Two weeks to look into it without rushing a decision.']});
+ if(/resume|cover letter|apply|application|interview/.test(L))return Object.assign(r,{kind:'Job search',est:90,due:dlD(10),why:['Postings often close within a few weeks.']});
+ return Object.assign(r,{kind:'',due:null,why:[]})}
+function cap1(s){s=String(s||'');return s.charAt(0).toUpperCase()+s.slice(1)}
+/* Fit the date to the people: avoid trips, spread around busy days, never past a hard deadline */
+function dlLoad(ids,ds){return S.tasks.filter(t=>!t.done&&!t.cx&&(t.due===ds||(t.pin&&t.pin.ds===ds))&&whoIds(t).some(w=>ids.includes(w))).length}
+const dlHol=ds=>{const md=ds.slice(5);return['12-24','12-25','12-31','01-01','07-04'].includes(md)||ds===dlNth(+ds.slice(0,4),11,4,4)};
+function dlAway(ids,ds){try{return occRaw(ds).some(e=>!e.cx&&(e.trip||/vacation|trip|travel|out of town/i.test(e.title||''))&&whoIds(e).some(w=>ids.includes(w)))}catch(_){return false}}
+function dlFit(ids,due,hard,o){o=o||{};const open=S.tasks.filter(t=>!t.done&&!t.cx&&whoIds(t).some(w=>ids.includes(w))&&t.due&&t.due>=TODAY&&t.due<=due).length,span=Math.max(1,dlDays(TODAY,due)),why=[];
+ let d=due;if(open>span*2&&!hard){const push=Math.min(14,Math.ceil((open-span*2)/2));d=dk(ad(pd(d),push));why.push(`Pushed ${push} day${push===1?'':'s'}: ${open} other tasks are already due before then.`)}
+ const lim=hard?dk(ad(pd(hard),-1)):null,cand=[];for(let k=-2;k<=3;k++){const x=dk(ad(pd(d),k));if(x<dlD(1)||(lim&&x>lim))continue;if(dlAway(ids,x)||(!o.hol&&dlHol(x)))continue;const w=dlDow(x);if(o.wd&&(w===0||w===6))continue;if(o.we&&w!==0&&w!==6)continue;cand.push([x,dlLoad(ids,x)*2+Math.abs(k)])}
+ cand.sort((a,b)=>a[1]-b[1]);const pick=cand.length?cand[0][0]:(lim&&d>lim?lim:d);if(pick!==due&&!why.length&&dlLoad(ids,due)>1)why.push('Moved to a lighter day nearby.');return{ds:pick,why}}
+function dlEventSlot(ids,r){/* first day after the lead time when everyone on it is free */const dur=r.dur||120;
+ for(let k=Math.max(1,r.days||7);k<(r.days||7)+45;k++){const ds=dlD(k),w=dlDow(ds),we=w===0||w===6;if(dlAway(ids,ds)||dlHol(ds))continue;
+  const wins=r.eve?[[1110,1290]]:r.fam?(we?[[600,960]]:[]):(we?[[600,1020]]:[[1080,1260]]);for(const[a,b]of wins){const f=hpFree(ids,ds,a,b).find(([x,y])=>y-x>=dur);if(f)return{ds,s:f[0],e:f[0]+dur}}}
+ return{ds:dlD(r.days||7),s:r.eve?1140:600,e:(r.eve?1140:600)+dur}}
+function dlSuggest(t,q,ids){const r=dlRule(t,q);ids=ids&&ids.length?ids:[me().id];
+ if(q==='goal'){const due=dlD(r.days);return{...r,due,soon:dlD(Math.round(r.days*.75)),later:dlD(Math.round(r.days*1.4)),start:TODAY}}
+ if(q==='event'){if(r.kind==='Date night'){const ad_=S.fam.filter(m=>!m.kid).map(m=>m.id);if(ad_.length)ids=ad_}const s=dlEventSlot(ids,r);return{...r,due:s.ds,s:s.s,e:s.e,soon:null,later:null}}
+ if(!r.due){/* nothing recognized: size by effort */const m=Math.max(5,+(dlV('dqm')||30));r.est=m;r.due=dlD(m<=15?3:m<=60?7:m<=180?14:21);r.kind='Task';r.why=['Sized to how long it takes ('+m+' min). Give it a clearer name for a smarter pick.']}
+ const f=dlFit(ids,r.due,r.hard,{hol:r.kind==='Holiday',wd:/Appointment|follow-up|Renewal/.test(r.kind),we:!!r.wkend});const due=f.ds;
+ const lim=r.hard?dk(ad(pd(r.hard),-1)):null,span=Math.max(2,dlDays(TODAY,due));
+ let soon=dlD(Math.max(1,Math.round(span*.5))),later=dk(ad(pd(due),Math.max(3,Math.round(span*.5))));if(r.kind!=='Holiday'){while(dlHol(soon))soon=dk(ad(pd(soon),1));while(dlHol(later))later=dk(ad(pd(later),1))}if(lim&&later>lim)later=lim;if(later<=due)later=null;if(soon>=due)soon=null;
+ return{...r,due,soon,later,why:r.why.concat(f.why)}}
+/* ---------- UI in the Add form ---------- */
+function dlGo(){const q=V.dq||'task',t=(dlV('dqt')||'').trim(),box=$('#dlsg');if(!box)return;if(!t){toast('Type what it is first');const i=$('#dqt');if(i)i.focus();return}
+ const s=dlSuggest(t,q,dWhoSel());V.dls={...s,q,t,pick:s.due,stepsOn:true};box.className='dlsg';box.innerHTML=dlCard();dlApply(s.due);setTimeout(()=>{try{box.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(_){}},30)}
+function dlCard(){const s=V.dls;if(!s)return'';const q=s.q,chip=(ds,l)=>ds?`<button class="dlc ${s.pick===ds?'on':''}" aria-pressed="${s.pick===ds}" onclick="dlPick('${ds}')"><small>${l}</small>${E(lbl(ds))}</button>`:'';
+ return`<div class="dlh">${IC('sun',15)} <span><b>${q==='event'?'Suggested time':q==='goal'?'Suggested target':'Suggested deadline'}</b>${s.kind?' · '+E(s.kind):''}</span><button class="kmx" onclick="dlOff()" aria-label="Dismiss suggestion">${IC('x',15)}</button></div>
+ <div class="dlcs">${chip(s.soon,'Sooner')}${chip(s.due,q==='event'?(s.s!=null?fm(s.s)+' – '+fm(s.e):'Suggested'):'Suggested')}${chip(s.later,'More time')}</div>
+ <ul class="dlw">${s.why.map(w=>`<li>${E(w)}</li>`).join('')}${s.hard?`<li>Latest that still works: <b>${E(lbl(dk(ad(pd(s.hard),-1))))}</b>.</li>`:''}${q==='goal'&&s.wk?`<li>About ${s.wk} hour${s.wk===1?'':'s'} a week.</li>`:''}</ul>
+ ${s.steps.length?`<label class="dlst"><input type="checkbox" ${s.stepsOn?'checked':''} onchange="V.dls.stepsOn=this.checked"> <span><b>Also add ${s.steps.length} step${s.steps.length===1?'':'s'}</b>${s.steps.map(x=>`<small>${E(x.t)} · ${E(lbl(x.due))}</small>`).join('')}</span></label>`:''}
+ ${s.check?`<div class="sm mu">${E(s.check)}</div>`:''}`}
+function dlPick(ds){if(!V.dls)return;V.dls.pick=ds;dlApply(ds);const b=$('#dlsg');if(b)b.innerHTML=dlCard()}
+function dlOff(){V.dls=null;const b=$('#dlsg');if(b){b.innerHTML='';b.className=''}}
+function dlSet(id,v){const i=$('#'+id);if(i){i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}))}}
+const dlHM=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+function dlApply(ds){const s=V.dls;if(!s)return;dlSet('dqd',ds);
+ if(s.q==='task'){const m=$('#dqm');if(m&&(!m.value||m.value==='30')&&s.est)m.value=s.est}
+ if(s.q==='event'&&s.s!=null&&ds===s.due){dlSet('dqs',dlHM(s.s));dlSet('dqe',dlHM(s.e))}
+ if(s.q==='goal'){if(!dlV('dqs0'))dlSet('dqs0',TODAY);const w=$('#dqw');if(w&&!w.value&&s.wk)w.value=s.wk}}
+/* ---------- hooks: show the button, add the steps ---------- */
+const _dlForm=dForm;dForm=function(){const h=_dlForm.apply(this,arguments),q=V.dq||'task';if(q==='routine')return h;
+ const i=h.lastIndexOf('<div class="ctl">');if(i<0)return h;V.dls=V.dls&&V.dls.q===q?V.dls:null;if(V.dls)setTimeout(()=>{if(V.dls&&$('#dqd')&&!dlV('dqd'))dlApply(V.dls.pick)},0);
+ return h.slice(0,i)+`<div class="dlrow"><button class="btn dlb" type="button" onclick="dlGo()">✨ ${q==='event'?'No date yet? Suggest a time':q==='goal'?'No end date? Suggest one':'No set deadline? Suggest one'}</button></div><div id="dlsg" class="${V.dls?'dlsg':''}" aria-live="polite">${V.dls?dlCard():''}</div>`+h.slice(i)};
+const _dlAdd=dAdd;dAdd=function(){const s=V.dls,t=(dlV('dqt')||'').trim(),b={t:S.tasks.length,e:S.events.length,g:S.goals.length},q=V.dq||'task';const r=_dlAdd.apply(this,arguments);
+ if(s&&s.q===q&&t){const arr=q==='task'?S.tasks:q==='event'?S.events:q==='goal'?S.goals:null,n=q==='task'?b.t:q==='event'?b.e:b.g;
+  if(arr&&arr.length>n){const it=arr[arr.length-1],who=it.who||dWhoSel();chg(()=>{it.sdl=s.kind||1;
+   if(s.stepsOn&&s.steps.length){const sh=t.length>34?t.slice(0,32)+'…':t,shift=q==='event'||q==='goal'?0:dlDays(s.due,it.due||s.pick),cap=q==='task'?it.due:null;
+    s.steps.forEach(x=>{let d=dk(ad(pd(x.due),x.due<=s.due?Math.min(0,shift):0));if(d<dlD(1))d=dlD(1);if(cap&&d>cap&&x.due<=s.due)d=cap;S.tasks.push({id:uid(),title:(sh+': '+x.t).slice(0,160),est:x.est||30,due:d,pr:2,gid:q==='goal'?it.id:'',deep:false,who:who.slice(),done:0,doneOn:'',pin:null,dlOf:it.id})})}});
+   if(s.stepsOn&&s.steps.length)toast('Added with '+s.steps.length+' step'+(s.steps.length===1?'':'s'))}}
+ V.dls=null;return r};
+const _dlClose=kClose;kClose=function(){V.dls=null;return _dlClose.apply(this,arguments)};
 
 </script></body></html>

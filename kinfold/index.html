@@ -726,6 +726,17 @@ body.cfmon{overflow:hidden}
 .smb>.card:first-child,.smb>.pdw:first-child,.smb>.pvgrid>.card:first-child{margin-top:2px}
 .smb>.kst:empty{display:none}
 @media (prefers-reduced-motion:reduce){.smh i{transition:none}}
+.ndph{margin-top:8px;display:flex;gap:6px;align-items:center}.ndph svg{flex:none}
+.ndoff{justify-content:space-between;background:var(--primary-soft,#e4eef5);border-radius:10px;padding:8px 10px}
+.ndr{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--bd)}.ndr:first-of-type{border-top:0}.ndr.off{opacity:.55}
+.ndrb{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
+.ndrb b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ndrb small{color:var(--mu);font-size:12.5px}.ndrb .ndnx{color:var(--primary)}
+.nded .ndl{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}.nded textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;resize:vertical}
+.ndseg{flex-wrap:wrap}.ndts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}.ndtm{display:inline-flex;gap:4px;align-items:center}
+.ndf{margin-top:8px}.ndck{display:flex;gap:8px;align-items:center;margin:12px 0 4px;font-size:14px}
+.ndac{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ndtx{font-size:20px;line-height:1.4;margin:14px 0 6px}.ndmt .ndtx{font-style:italic;text-align:center;font-size:22px;padding:8px 4px}.ndmt .ndac{justify-content:center}
+.ndsum{display:flex;align-items:center;gap:10px;width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit}.ndsum>span{flex:1;display:flex;flex-direction:column;gap:3px}.ndsum small{color:var(--mu);font-size:12.5px}.ndsum b{font-style:italic;font-weight:600}.nd0 b{font-style:normal}
 </style></head><body><header class="kn"><div class="knw"><a class="klg" href="#" onclick="V.tab='dash';V.dp=0;V.dadd=0;kMenu(false);render();return false"><span class="klt"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="14" r="3"/></svg></span><h1 style="font:inherit;margin:0">Kinfold</h1></a><nav id="nav" aria-label="Sections"></nav><div class="kna"><button class="knp" onclick="kNew()" aria-label="New"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="knl">New</span></button><button class="kav ksb" onclick="shareOpen()" aria-label="Share Kinfold"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg><span>Share</span></button><div class="kuw"><button class="kav" id="kav" onclick="kUser()" aria-haspopup="menu" aria-expanded="false" aria-label="Account and appearance"></button><div id="kud" class="kud" role="menu" hidden></div></div><button class="knm" id="knm" onclick="kMenu()" aria-label="Menu: pages, share and settings" aria-haspopup="true" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div></div><div id="kmp" class="kmp" hidden></div></header><div class="wrap">
 <div class="hd kph"><div class="mu sm" id="sub"></div><div class="mu sm" id="clk"></div></div>
 <main id="app"></main>
@@ -5217,5 +5228,90 @@ free=fkCap(free);dayTot=fkCap(dayTot);freeAny=fkCap(freeAny);
 {const p0=fkCap(plan);plan=function(){const T=S.tasks,G=S.goals,kT=T.filter(t=>fkKidOnly(t.who)),kG=G.filter(g=>fkKidOnly(g.who));if(!kT.length&&!kG.length)return p0();
  let A,B;try{S.tasks=T.filter(t=>!kT.includes(t));S.goals=G.filter(g=>!kG.includes(g));A=p0();S.tasks=kT;S.goals=kG;FKKID++;try{B=p0()}finally{FKKID--}}finally{S.tasks=T;S.goals=G}
  return{blocks:A.blocks.concat(B.blocks),items:A.items.concat(B.items)}}}
+
+/* ---------- Self: mantras and reminders that pop up on a schedule, in the app and as phone notifications ---------- */
+const ND_SEEN='kinfold_ndseen',NDDAY=[1,2,3,4,5,6,0],NDSTART=['Breathe. One thing at a time.','Progress, not perfection.','I can do hard things.','Be here now.','I am calm, capable and enough.'];
+const ndT=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),ndM=s=>{const[h,m]=String(s||'').split(':').map(Number);return isNaN(h)?null:Math.max(0,Math.min(1439,h*60+(m||0)))};
+function ndList(){S.self.nudges=Array.isArray(S.self.nudges)?S.self.nudges:[];return S.self.nudges}
+function ndLines(x){return String(x.text||'').split('\n').map(s=>s.trim()).filter(Boolean)}
+function ndHash(s){let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+/* the minutes of the day it pops up on ds */
+function ndTimes(x,ds){if(!x||!x.on)return[];const d=pd(ds).getDay();if((x.days||[]).length&&!x.days.includes(d))return[];if(x.start&&ds<x.start)return[];
+ const from=x.from!=null?x.from:480,to=x.to!=null?x.to:1260;
+ if(x.mode==='every'){const st=Math.max(15,+x.every||120),o=[];for(let m=from;m<=to&&o.length<48;m+=st)o.push(m);return o}
+ if(x.mode==='random'){const n=Math.max(1,Math.min(12,+x.n||3)),span=Math.max(n,to-from),o=[];let seed=ndHash(x.id+ds);
+  for(let i=0;i<n;i++){seed=Math.imul(seed^(seed>>>15),2246822507)>>>0;const lo=from+Math.floor(span*i/n),hi=from+Math.floor(span*(i+1)/n)-1;o.push(Math.round((lo+(seed%Math.max(1,hi-lo+1)))/5)*5)}return[...new Set(o)].filter(m=>m>=from&&m<=to).sort((a,b)=>a-b)}
+ return[...new Set((x.times||[]).map(Number).filter(m=>m>=0&&m<1440))].sort((a,b)=>a-b)}
+function ndLine(x,ds,i){const L=ndLines(x);if(!L.length)return'';if(L.length===1)return L[0];const day=Math.floor(pd(ds).getTime()/864e5),per=Math.max(1,ndTimes(x,ds).length);return L[((day*per+i)%L.length+L.length)%L.length]}
+function ndWhen(x){const days=(x.days||[]).length===7||!(x.days||[]).length?'Every day':NDDAY.filter(d=>x.days.includes(d)).map(d=>DN[d]).join(', ');
+ const w=x.mode==='every'?'every '+ndDur(+x.every||120)+', '+fm(x.from!=null?x.from:480)+'–'+fm(x.to!=null?x.to:1260):x.mode==='random'?(x.n||3)+' surprise time'+((x.n||3)==1?'':'s')+' between '+fm(x.from!=null?x.from:480)+' and '+fm(x.to!=null?x.to:1260):(x.times||[]).length?'at '+(x.times||[]).slice().sort((a,b)=>a-b).map(fm).join(', '):'no times yet';return days+' · '+w}
+const ndDur=m=>m%60?m+' min':(m/60)+' hour'+(m===60?'':'s');
+function ndNext(x){for(let i=0;i<8;i++){const ds=dk(ad(pd(TODAY),i)),now=new Date(),cur=i?-1:now.getHours()*60+now.getMinutes();const t=ndTimes(x,ds).find(m=>m>cur);if(t!=null)return{ds,m:t}}return null}
+/* phone notifications: the next 7 days go to the Worker with the other reminders */
+if(typeof kpRem==='function'){const N0=kpRem;kpRem=function(){const a=N0.apply(this,arguments)||[];try{const now=Date.now(),add=[];
+ ndList().forEach(x=>{if(!x.on||!x.push&&x.push!==undefined)return;for(let i=0;i<7;i++){const ds=dk(ad(pd(TODAY),i)),d=pd(ds);ndTimes(x,ds).forEach((m,k)=>{const at=new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,0).getTime()+m*60000;if(at<=now)return;
+  add.push({at,msg:{title:x.kind==='mantra'?'Mantra':'Reminder',body:ndLine(x,ds,k).slice(0,300),tag:'nd:'+x.id+':'+ds+':'+m,data:{kind:'nd',id:x.id,ds,m,k}}})})}});
+ add.sort((p,q)=>p.at-q.at);return a.concat(add.slice(0,70)).sort((p,q)=>p.at-q.at).slice(0,190)}catch(e){return a}}}
+/* in the app: pop up when one is due (and once only) */
+function ndSeen(){try{return JSON.parse(localStorage.getItem(ND_SEEN)||'{}')}catch(e){return{}}}
+function ndMark(k){const o=ndSeen();o[k]=Date.now();const c=Date.now()-3*864e5;Object.keys(o).forEach(x=>{if(o[x]<c)delete o[x]});try{localStorage.setItem(ND_SEEN,JSON.stringify(o))}catch(e){}}
+function ndTick(){try{if(document.visibilityState!=='visible'||V.ndp)return;const now=new Date(),cur=now.getHours()*60+now.getMinutes(),seen=ndSeen();
+ for(const x of ndList()){const T=ndTimes(x,TODAY);for(let k=0;k<T.length;k++){const m=T[k];if(m>cur||cur-m>3)continue;const key=x.id+':'+TODAY+':'+m;if(seen[key])continue;ndMark(key);ndPop(x.id,TODAY,m,k);return}}}catch(e){}}
+setInterval(ndTick,30000);document.addEventListener('visibilitychange',()=>setTimeout(ndTick,800));
+function ndPop(id,ds,m,k){const x=ndList().find(y=>y.id===id);if(!x)return;V.ndp={id,ds,m,k:k||0,t:ndLine(x,ds,k||0)};ndDraw()}
+function ndDraw(){let el=document.getElementById('ndm');const p=V.ndp;if(!p){if(el)el.remove();return}const x=ndList().find(y=>y.id===p.id);if(!x){V.ndp=null;if(el)el.remove();return}
+ if(!el){el=document.createElement('div');el.id='ndm';document.body.appendChild(el)}const mt=x.kind==='mantra';
+ el.innerHTML=`<div class="cfmo ndo" onclick="if(event.target===this)ndClose()"><div class="cfmc ndc ${mt?'ndmt':''}" role="dialog" aria-modal="true" aria-labelledby="ndt"><div class="cfmh"><span class="cfmk">${mt?'Mantra':'Reminder'} · ${fm(p.m)}</span><button class="x cfmx" aria-label="Close" onclick="ndClose()">✕</button></div>
+ <p id="ndt" class="ndtx">${E(p.t)}</p><div class="ndac">${mt?`<button class="btn pri" onclick="ndClose()">Breathe it in</button>`:`<button class="btn pri" onclick="ndClose()">Done</button>`}<button class="ab" onclick="ndSnooze(10)">In 10 min</button>${mt&&ndLines(x).length>1?`<button class="ab" onclick="ndAnother()">Another</button>`:''}</div></div></div>`}
+function ndClose(){V.ndp=null;ndDraw()}
+function ndAnother(){const p=V.ndp,x=p&&ndList().find(y=>y.id===p.id);if(!x)return;const L=ndLines(x),i=L.indexOf(p.t);p.t=L[(i+1)%L.length];ndDraw()}
+function ndSnooze(min){const p=V.ndp;if(!p)return;const x=ndList().find(y=>y.id===p.id),t=p.t;V.ndp=null;ndDraw();toast('Again in '+min+' minutes');
+ setTimeout(()=>{if(document.visibilityState==='visible'){V.ndp=Object.assign({},p,{t});ndDraw()}else if(typeof kpLocal==='function')kpLocal(x&&x.kind==='mantra'?'Mantra':'Reminder',{body:t,tag:'nd-snooze:'+p.id})},min*60000)}
+if(typeof rmModal==='function'){const M1=rmModal;rmModal=function(rem){if(rem&&rem.kind==='nd'){V.tab='self';V.ss='nudges';render();setTimeout(()=>ndPop(rem.id,rem.ds||TODAY,+rem.m||0,+rem.k||0),300);return}return M1.apply(this,arguments)}}
+/* ---------- editing ---------- */
+function ndNew(kind){const now=new Date(),m=Math.min(1380,Math.ceil((now.getHours()*60+now.getMinutes()+60)/30)*30);
+ V.ndf={id:'',kind,text:'',mode:kind==='mantra'?'random':'times',times:kind==='mantra'?[480]:[m],every:120,from:480,to:1260,n:3,days:[],on:1,push:1};V.nde='new';render();setTimeout(()=>{const t=document.getElementById('ndtx');if(t)t.focus()},50)}
+function ndEdit(id){const x=ndList().find(y=>y.id===id);if(!x)return;V.ndf=JSON.parse(JSON.stringify(x));if(V.ndf.push===undefined)V.ndf.push=1;V.nde=id;render()}
+function ndF(k,v){if(!V.ndf)return;V.ndf[k]=v}
+function ndFR(k,v){ndF(k,v);render()}
+function ndDay(d){const f=V.ndf;if(!f)return;f.days=(f.days||[]).includes(d)?f.days.filter(x=>x!==d):(f.days||[]).concat([d]);render()}
+function ndTimeSet(i,v){const f=V.ndf,m=ndM(v);if(!f||m==null)return;f.times[i]=m}
+function ndTimeAdd(){const f=V.ndf;if(!f)return;const last=f.times.length?Math.max(...f.times):420;let m=last+180;if(m>1380||f.times.includes(m))m=[480,720,900,1080,1260,600,840,1200].find(x=>!f.times.includes(x));if(m==null)m=720;f.times.push(m);render()}
+function ndTimeDel(i){const f=V.ndf;if(!f)return;f.times.splice(i,1);render()}
+function ndSave(){const f=V.ndf;if(!f)return;const ta=document.getElementById('ndtx');if(ta)f.text=ta.value;if(!ndLines(f).length)return toast(f.kind==='mantra'?'Write at least one mantra':'Write what to remind you of');
+ if(f.mode==='times'&&!f.times.length)return toast('Add a time');if(f.from>=f.to&&f.mode!=='times')return toast('The end time needs to be after the start');
+ const isNew=!f.id;chg(()=>{const L=ndList();if(isNew){f.id=uid();f.created=TODAY;L.push(f)}else{const i=L.findIndex(y=>y.id===f.id);if(i>=0)L[i]=f;else L.push(f)}V.nde=null;V.ndf=null});
+ if(typeof kpSoon==='function')kpSoon();const n=ndNext(f);toast((isNew?'Added':'Saved')+(n?'. Next: '+(n.ds===TODAY?'today':lbl(n.ds))+' at '+fm(n.m):''))}
+function ndDel(id){if(!confirm('Delete this?'))return;chg(()=>{S.self.nudges=ndList().filter(y=>y.id!==id);V.nde=null;V.ndf=null});if(typeof kpSoon==='function')kpSoon()}
+function ndTog(id){const x=ndList().find(y=>y.id===id);if(!x)return;chg(()=>{x.on=x.on?0:1});if(typeof kpSoon==='function')kpSoon()}
+function ndFromIdentity(){const id=(S.self.identity||[]).filter(Boolean);if(!id.length)return;ndNew('mantra');V.ndf.text=id.map(s=>'I am someone who '+s+'.').join('\n');render()}
+function ndStarter(){ndNew('mantra');V.ndf.text=NDSTART.join('\n');render()}
+function ndEditor(){const f=V.ndf;if(!f)return'';const mt=f.kind==='mantra',sel=(k,l)=>`<button class="${f.mode===k?'on':''}" aria-pressed="${f.mode===k}" onclick="ndFR('mode','${k}')">${l}</button>`,win=`<label>From<input type="time" value="${ndT(f.from)}" onchange="ndF('from',ndM(this.value))"></label><label>Until<input type="time" value="${ndT(f.to)}" onchange="ndF('to',ndM(this.value))"></label>`;
+ return`<div class="card nded"><div class="hd"><b>${f.id?'Edit':'New'} ${mt?'mantra':'reminder'}</b></div>
+ <label class="ndl">${mt?'Mantras (one per line; they take turns)':'Remind me to'}<textarea id="ndtx" rows="${mt?4:2}" placeholder="${mt?'I am calm and capable.\nProgress, not perfection.':'Drink a glass of water'}" oninput="ndF('text',this.value)">${E(f.text||'')}</textarea></label>
+ <div class="ndl">How often</div><div class="seg ndseg">${sel('times','At set times')}${sel('every','Every few hours')}${sel('random','Surprise me')}</div>
+ ${f.mode==='times'?`<div class="ndts">${f.times.map((m,i)=>`<span class="ndtm"><input type="time" id="ndt${i}" value="${ndT(m)}" onchange="ndTimeSet(${i},this.value)" aria-label="Time ${i+1}"><button class="ab" aria-label="Remove this time" onclick="ndTimeDel(${i})">✕</button></span>`).join('')}<button class="ab" onclick="ndTimeAdd()">+ Add a time</button></div>`
+ :f.mode==='every'?`<div class="hpf ndf"><label>Every<select onchange="ndF('every',+this.value)">${[30,60,90,120,180,240].map(v=>`<option value="${v}" ${+f.every===v?'selected':''}>${ndDur(v)}</option>`).join('')}</select></label>${win}</div>`
+ :`<div class="hpf ndf"><label>How many a day<select onchange="ndF('n',+this.value)">${[1,2,3,4,5,6,8].map(v=>`<option value="${v}" ${+f.n===v?'selected':''}>${v}</option>`).join('')}</select></label>${win}</div><div class="sm mu">Different times each day, spread out between these hours.</div>`}
+ <div class="ndl">Days <span class="sm mu">(none picked means every day)</span></div><div class="seg ndseg">${NDDAY.map(d=>`<button class="${(f.days||[]).includes(d)?'on':''}" aria-pressed="${(f.days||[]).includes(d)}" onclick="ndDay(${d})">${DN[d]}</button>`).join('')}</div>
+ <label class="ndck"><input type="checkbox" ${f.push?'checked':''} onchange="ndF('push',this.checked?1:0)"> Also send to my phone when Kinfold is closed</label>
+ <div class="ndac"><button class="btn pri" onclick="ndSave()">Save</button><button class="ab" onclick="V.nde=null;V.ndf=null;render()">Cancel</button>${f.id?`<button class="ab czdel" onclick="ndDel('${f.id}')">Delete</button>`:''}</div></div>`}
+function ndPhone(){const sup=typeof kpSup==='function'&&kpSup(),on=typeof KP!=='undefined'&&KP&&KP.on;
+ if(on)return`<div class="sm mu ndph">${IC('check',14)} Phone notifications are on for this device. The next 7 days are sent ahead, and refreshed each time you open Kinfold.</div>`;
+ if(!sup)return`<div class="sm mu ndph">To get these when Kinfold is closed, open Kinfold from its Home Screen icon and turn on phone notifications.</div>`;
+ return`<div class="ndph ndoff"><span class="sm">Phone notifications are off, so these only pop up while Kinfold is open.</span><button class="ab" onclick="kpOn()">Turn on</button></div>`}
+function ndView(){const L=ndList(),M=L.filter(x=>x.kind==='mantra'),R=L.filter(x=>x.kind!=='mantra'),row=x=>{const n=x.on&&ndNext(x),ln=ndLines(x);return`<div class="ndr ${x.on?'':'off'}"><button class="ndrb" onclick="ndEdit('${x.id}')"><b>${E(ln[0]||'')}</b>${ln.length>1?`<small>+${ln.length-1} more, taking turns</small>`:''}<small>${E(ndWhen(x))}</small>${n?`<small class="ndnx">Next: ${n.ds===TODAY?'today':lbl(n.ds)} at ${fm(n.m)}</small>`:''}</button><label class="hpsw"><input type="checkbox" ${x.on?'checked':''} onchange="ndTog('${x.id}')" aria-label="On"> On</label><button class="ab" onclick="ndPop('${x.id}',TODAY,(ndNext(ndList().find(y=>y.id==='${x.id}'))||{m:0}).m,0)">Preview</button></div>`};
+ const ed=V.nde?ndEditor():'';
+ return`<div class="card"><div class="hd"><b>Mantras and reminders</b></div><div class="sm mu">Short lines that pop up during your day at times you choose: in the app, and on your phone when Kinfold is closed.</div>${ndPhone()}</div>
+ ${V.nde==='new'?ed:''}
+ <div class="card"><div class="hd"><b>Mantras</b><button class="ab pr" onclick="ndNew('mantra')">+ Add mantras</button></div>${M.length?M.map(x=>V.nde===x.id?ed:row(x)).join(''):`<div class="sm mu">Words to come back to. Add one or several; several take turns.</div><div class="ctl"><button class="ab" onclick="ndStarter()">Start with a few</button>${(S.self.identity||[]).length?`<button class="ab" onclick="ndFromIdentity()">Use my identity statements</button>`:''}</div>`}</div>
+ <div class="card"><div class="hd"><b>Daily reminders</b><button class="ab pr" onclick="ndNew('rem')">+ Add reminder</button></div>${R.length?R.map(x=>V.nde===x.id?ed:row(x)).join(''):'<div class="sm mu">Small things to remember every day: water, stretch, take a walk, text someone you love.</div>'}</div>`}
+/* the Self page: a new tab, and today's next one on Check-in */
+SFT.push(['nudges','Mantras and reminders']);
+let NDV=0;{const v0=vSelf;vSelf=function(){if(V.ss!=='nudges')return v0.apply(this,arguments);V.ss='today';NDV=1;let h;try{h=v0.apply(this,arguments)}finally{V.ss='nudges';NDV=0}
+ return h.replace(/<button role="tab" aria-selected="true" class="on" onclick="V.ss='today';render\(\)">/,`<button role="tab" aria-selected="false" class="" onclick="V.ss='today';render()">`).replace(`<button role="tab" aria-selected="false" class="" onclick="V.ss='nudges';render()">`,`<button role="tab" aria-selected="true" class="on" onclick="V.ss='nudges';render()">`)}}
+{const T0=sfToday;sfToday=function(){if(NDV)return ndView();const h=T0.apply(this,arguments);try{const L=ndList().filter(x=>x.on);let nx=null;L.forEach(x=>{const n=ndNext(x);if(n&&(!nx||n.ds<nx.n.ds||(n.ds===nx.n.ds&&n.m<nx.n.m)))nx={x,n}});
+ const c=nx?`<button class="card ndsum" onclick="V.ss='nudges';render()"><span><small>Next ${nx.x.kind==='mantra'?'mantra':'reminder'} · ${nx.n.ds===TODAY?'today':lbl(nx.n.ds)} at ${fm(nx.n.m)}</small><b>${E(ndLine(nx.x,nx.n.ds,ndTimes(nx.x,nx.n.ds).indexOf(nx.n.m)))}</b></span>${IC('chev',16)}</button>`:`<button class="card ndsum nd0" onclick="V.ss='nudges';render()"><span><b>Add mantras or daily reminders</b><small>They pop up at times you pick, even when Kinfold is closed.</small></span>${IC('chev',16)}</button>`;
+ const i=h.indexOf('<div class="card"><div class="hd"><b>Check-in</b>');return i<0?h+c:h.slice(0,i)+c+h.slice(i)}catch(e){return h}}}
 
 </script></body></html>

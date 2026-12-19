@@ -637,6 +637,14 @@ body.cfmon{overflow:hidden}
 .hpab{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu);margin-top:6px}.hpab textarea{width:100%;box-sizing:border-box}
 .hpbar i{background:var(--primary)!important}
 .hpsgb svg{vertical-align:-3px;margin-right:2px}
+.hppk.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+.hppk svg{vertical-align:-2px}
+.hpmb{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));z-index:5;display:flex;align-items:center;gap:8px;padding:10px 12px;margin:6px 0 10px;border-radius:14px;background:var(--cs);border:1px solid var(--bd);box-shadow:0 6px 20px rgba(0,0,0,.14)}
+.hpmb>span{flex:1;display:flex;flex-direction:column;min-width:0}.hpmb small{color:var(--mu);font-size:12px}
+.hpmi{border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:0 0 10px}
+.hpmh{display:flex;gap:8px;align-items:center;font-size:15px}.hpmh input{width:18px;height:18px}
+.hpmi .hpf{margin-top:6px}
+.hpms{display:flex;flex-direction:column;gap:4px;margin-top:6px;font-size:13px;color:var(--mu)}.hpms label{display:flex;gap:6px;align-items:center}
 .dlrow{margin-top:8px}.dlb{border-style:dashed!important;color:var(--primary)!important;font-weight:600}
 .dlsg{margin-top:8px;padding:12px;border-radius:12px;background:color-mix(in oklab,var(--primary) 6%,var(--cs));border:1px solid color-mix(in oklab,var(--primary) 25%,var(--bd));display:flex;flex-direction:column;gap:8px}
 #dlsg:empty{display:none}
@@ -694,6 +702,19 @@ body.cfmon{overflow:hidden}
 .lknf{display:flex;gap:6px}.lknf input{flex:1;min-width:0;font-size:16px;padding:6px 10px;border-radius:10px}
 .lkf{display:flex;flex-direction:column;gap:8px;border:1px dashed var(--bd);border-radius:12px;padding:10px}.lkf label{display:flex;flex-direction:column;gap:3px;font-size:13px}.lkf input{font-size:16px}.lkf2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .lkpm{display:flex;align-items:center;gap:4px;color:var(--ok)}.lktag{display:inline-flex;align-items:center;gap:2px;vertical-align:-1px}
+.smtop{display:flex;justify-content:flex-end;margin:-2px 0 2px}
+.smx{margin:0 0 6px}
+.smh{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;padding:8px 2px 4px;color:var(--mu);font:inherit;cursor:pointer;text-align:left;min-height:36px}
+.smh span{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.smh small{font-size:12px;color:var(--mu);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.smh span+i,.smh small+i{margin-left:auto}
+.smh i{display:flex;transition:transform .18s ease}
+.smx.shut .smh i{transform:rotate(-90deg)}
+.smx.shut .smb{display:none}
+.smx.shut .smh{border-bottom:1px solid var(--bd);padding-bottom:8px}
+.smb>.card:first-child,.smb>.pdw:first-child,.smb>.pvgrid>.card:first-child{margin-top:2px}
+.smb>.kst:empty{display:none}
+@media (prefers-reduced-motion:reduce){.smh i{transition:none}}
 </style></head><body><header class="kn"><div class="knw"><a class="klg" href="#" onclick="V.tab='dash';V.dp=0;V.dadd=0;kMenu(false);render();return false"><span class="klt"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="14" r="3"/></svg></span><h1 style="font:inherit;margin:0">Kinfold</h1></a><nav id="nav" aria-label="Sections"></nav><div class="kna"><button class="knp" onclick="kNew()" aria-label="New"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="knl">New</span></button><button class="kav ksb" onclick="shareOpen()" aria-label="Share Kinfold"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg><span>Share</span></button><div class="kuw"><button class="kav" id="kav" onclick="kUser()" aria-haspopup="menu" aria-expanded="false" aria-label="Account and appearance"></button><div id="kud" class="kud" role="menu" hidden></div></div><button class="knm" id="knm" onclick="kMenu()" aria-label="Menu: pages, share and settings" aria-haspopup="true" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div></div><div id="kmp" class="kmp" hidden></div></header><div class="wrap">
 <div class="hd kph"><div class="mu sm" id="sub"></div><div class="mu sm" id="clk"></div></div>
 <main id="app"></main>
@@ -740,13 +761,13 @@ async function kfReq(m,body){const r=await fetch(KF.url+'/v1/data',{method:m,hea
  let j={};try{j=await r.json()}catch(e){}if(r.status===409)return{conflict:1,...j};if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j}
 function kfTake(remote){const mine=kfOut(),merged=KFBASE?kfMerge(KFBASE,mine,remote.data):remote.data;
  KF.rev=remote.rev;KFBASE=remote.data;if(!kfEq(merged,mine))kfIn(merged);kfStore();return!kfEq(merged,remote.data)}
-async function kfSync(force){if(!kfOk())return;if(KFBUSY){KFAGAIN=1;return}KFBUSY=1;KF.st='Syncing…';kfShow();
+async function kfSync(force){if(!kfOk())return;if(KFBUSY){KFAGAIN=1;return}KFBUSY=1;KF.st='Syncing…';kfShow();let kfGot=0;const kfE0=KF.err;
  try{for(let i=0;i<4;i++){const remote=await kfReq('GET');await ksPrep(remote&&remote.data&&remote.data.selfBy||{});let dirty;
-   if(remote.rev!==KF.rev||!KFBASE)dirty=remote.data?kfTake(remote):true;else dirty=!kfEq(kfOut(),KFBASE);
+   if(remote.rev!==KF.rev||!KFBASE){dirty=remote.data?kfTake(remote):true;if(remote.data)kfGot=1}else dirty=!kfEq(kfOut(),KFBASE);
    if(!dirty&&!force)break;force=0;const data=kfOut(),put=await kfReq('PUT',{rev:KF.rev||0,data});
-   if(put.conflict){kfTake(put);continue}KF.rev=put.rev;KFBASE=data;kfStore();break}
+   if(put.conflict){kfTake(put);kfGot=1;continue}KF.rev=put.rev;KFBASE=data;kfStore();break}
   KF.at=Date.now();KF.err='';KF.st=''}catch(e){KF.err=navigator.onLine===false?'Offline. Changes are saved on this device and will sync when you’re back online.':'Couldn’t reach family sync ('+(e.message||e)+'). Changes are safe on this device; it will try again.';KF.st=''}
- kfStore();KFBUSY=0;if(V.tab==='in'||V.tab==='dash')render();else kfShow();if(KFAGAIN){KFAGAIN=0;kfSoon()}}
+ kfStore();KFBUSY=0;if((V.tab==='in'||V.tab==='dash')&&(kfGot||KF.err!==kfE0))render();else kfShow();if(KFAGAIN){KFAGAIN=0;kfSoon()}}
 function kfSoon(){if(!kfOk()||KFAPPLY)return;clearTimeout(KFT);KFT=setTimeout(()=>kfSync(),2500)}
 function kfShow(){const e=document.getElementById('kfst');if(e)e.textContent=kfLine()}
 function kfLine(){if(!KF)return'';if(KF.st)return KF.st;if(KF.err)return KF.err;if(!KF.at)return'Not synced yet.';const m=Math.round((Date.now()-KF.at)/60000);return'Synced '+(m<1?'just now':m<60?m+' min ago':new Date(KF.at).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+'.'}
@@ -4541,14 +4562,25 @@ function hpFree(ids,ds,a,b){const B=hpBusy(ids,ds),o=[];let c=a;if(ds===TODAY){c
 function hpWins(t){const W=(t.tod||[]).map(k=>HPTOD.find(x=>x[0]===k)).filter(Boolean).map(x=>[hpTm(x[2]),hpTm(x[3])]).sort((a,b)=>a[0]-b[0]),o=[];W.forEach(w=>{const l=o[o.length-1];if(l&&w[0]<=l[1])l[1]=Math.max(l[1],w[1]);else o.push(w.slice())});return o}
 /* open slots: at most one a day, up to n a week (or a month) */
 function hpSlots(h,days){const t=h.time||{},ids=hpWho(h),W=hpWins(t),mins=Math.max(15,+t.mins||60),o=[],cnt={},per=t.per==='mo'?'mo':'wk',cap=Math.max(1,+t.n||1);
- for(let i=0;i<(days||28);i++){const ds=dk(ad(pd(TODAY),i)),d=pd(ds);if(!(t.days||[]).includes(d.getDay()))continue;const k=per==='mo'?ds.slice(0,7):dk(wk0(d));if((cnt[k]||0)>=cap)continue;
+ for(let i=0;i<(days||28);i++){const ds=dk(ad(pd(TODAY),i)),d=pd(ds);if(!(t.days||[]).includes(d.getDay()))continue;if(h.kind==='date'&&['12-24','12-25','12-31','01-01'].includes(ds.slice(5)))continue;const k=per==='mo'?ds.slice(0,7):dk(wk0(d));if((cnt[k]||0)>=cap)continue;
   if(h.kind==='date'||h.kind==='family'){if(S.events.some(e=>!e.cx&&e.out&&e.out.help===h.id&&e.date===ds))continue}
   let best=null;W.forEach(([a,b])=>hpFree(ids,ds,a,b).forEach(([x,y])=>{if(y-x>=mins&&(!best||y-x>best.b-best.a))best={ds,a:x,b:y}}));
   if(best){o.push(best);cnt[k]=(cnt[k]||0)+1}}
  return o}
+const hpAhead=h=>{const t=(h&&h.time)||{};return Math.max(7,Math.min(365,Math.round(+t.ahead||60)))};
+const HPAH=[[14,'2 weeks'],[30,'1 month'],[60,'2 months'],[90,'3 months'],[180,'6 months']];
+const hpAheadTxt=h=>{const n=hpAhead(h),f=HPAH.find(x=>x[0]===n);return f?f[1]:n+' days'};
+const HPSHOW=4;
+/* an option is only shown while it can still happen */
+function hpOk(o){if(!o)return false;const cy=+TODAY.slice(0,4);
+ if(o.date){if(!/^\d{4}-\d{2}-\d{2}$/.test(o.date))return false;const last=o.end&&o.end>=o.date?o.end:o.date;if(last<TODAY)return false;if(o.date>dk(ad(pd(TODAY),400)))return false;
+  if(last===TODAY&&o.time&&!o.end){const n=new Date(),t=hpTm(o.time);if(t<n.getHours()*60+n.getMinutes())return false}}
+ else if(o.end&&o.kind==='job'&&o.end<TODAY)return false;
+ const m=String(o.url||'').match(/(?:^|[\/_\-=.])(20\d\d)(?=[\/_\-.?&#]|$)/g);if(m){const ys=m.map(x=>+x.replace(/\D/g,'')),yr=o.date?+o.date.slice(0,4):cy;if(Math.max(...ys)<Math.min(yr,cy)-1)return false}
+ return true}
 const hpWhen=s=>(s.ds===TODAY?'Today':lbl(s.ds))+' · '+fm(s.a)+'–'+fm(s.b);
 /* options that fit a slot */
-function hpOpts(h){return S.outs.filter(o=>o.help===h.id&&(o.st==='new'||o.st==='saved')&&(!o.date||(o.end||o.date)>=TODAY))}
+function hpOpts(h){return S.outs.filter(o=>o.help===h.id&&(o.st==='new'||o.st==='saved')&&hpOk(o))}
 function hpFits(o,s){if(!o.date)return true;if(!(s.ds>=o.date&&s.ds<=(o.end||o.date)))return false;if(!o.time)return true;const t=hpTm(o.time);return t>=s.a-30&&t<=s.b-60}
 /* ---------- taste: what this help has planned, saved and passed on, plus outing-like past events and takeout ---------- */
 const HPKW=[['concert',/concert|music|band|jazz|symphony|orchestra|live at|tour|dj\b|opera/i],['food',/dinner|brunch|restaurant|tasting|wine|brewery|cocktail|food|bbq|sushi|cafe|bakery|chef/i],['outdoor',/hike|trail|park|garden|lake|beach|picnic|camp|kayak|bike|botanical|falls|mountain/i],['arts',/museum|theat|show|play|comedy|ballet|gallery|exhibit|musical|film|movie|cinema/i],['festival',/festival|fest\b|fair|parade|lights|holiday/i],['popup',/market|pop.?up|bazaar|flea|craft/i],['sports',/game|braves|hawks|falcons|united|bowling|golf|skating|climb/i],['unique',/class|workshop|escape|tour|axe|pottery|paint|cooking|spa|aquarium|zoo|ride/i],['kids',/kids|children|family|playground|zoo|aquarium|children's/i]];
@@ -4576,34 +4608,55 @@ const hpGet=id=>{hpDef();return S.help.list.find(h=>h.id===id)};
 function hpSet(id,path,v){const h=hpGet(id);if(!h)return;const k=path.split('.');let o=h;for(let i=0;i<k.length-1;i++){o[k[i]]=o[k[i]]||{};o=o[k[i]]}o[k[k.length-1]]=v;save();hpBriefSoon();render()}
 function hpTog(id,path,v){const h=hpGet(id);if(!h)return;const k=path.split('.'),last=k.pop();let o=h;k.forEach(x=>{o[x]=o[x]||{};o=o[x]});const a=Array.isArray(o[last])?o[last]:[];o[last]=a.includes(v)?a.filter(x=>x!==v):a.concat([v]);save();hpBriefSoon();render()}
 function hpDel(id){if(!confirm('Stop this help and remove its saved options?'))return;chg(()=>{S.help.list=S.help.list.filter(h=>h.id!==id);const gone=S.outs.filter(o=>o.help===id).map(o=>o.id);S.outs=S.outs.filter(o=>o.help!==id||o.st==='planned');hpAckLater(gone)})}
-function hpOptSt(oid,st){const o=S.outs.find(x=>x.id===oid);if(!o)return;chg(()=>{o.st=st})}
+function hpOptSt(oid,st){const o=S.outs.find(x=>x.id===oid);if(!o)return;chg(()=>{o.st=st;if(st==='no'&&V.hpk)V.hpk=V.hpk.filter(x=>x!==oid)});if(st==='no'){const h=hpGet(o.help),left=h?hpOpts(h).length:0;toast(left>=HPSHOW?'Removed. Another idea took its place.':left?'Removed. '+left+' left; the next search brings more.':'Removed. The next search brings more ideas.');hpBriefSoon()}}
 function hpBlock(hid,ds,a,i){const h=hpGet(hid);if(!h)return;const t=h.time||{},L=(t.labels||['']).filter(x=>x!=null),lab=L.length?L[i%L.length]:'',mins=Math.max(15,+t.mins||60),ttl=(h.title||HPK[h.kind].n)+(lab?': '+lab:'');
  chg(()=>S.tasks.push({id:uid(),title:ttl.slice(0,160),est:mins,due:ds,pr:2,gid:'',deep:true,who:[h.pid],done:0,doneOn:'',pin:{ds,s:a},help:h.id}));toast('Added '+lbl(ds)+' at '+fm(a))}
-function hpBlockAll(hid){const h=hpGet(hid);if(!h)return;const S_=hpSlots(h,14);if(!S_.length)return toast('No open times that fit');const t=h.time||{},L=t.labels||[''],mins=Math.max(15,+t.mins||60);
+function hpBlockAll(hid){const h=hpGet(hid);if(!h)return;const S_=hpSlots(h,hpAhead(h));if(!S_.length)return toast('No open times that fit');const t=h.time||{},L=t.labels||[''],mins=Math.max(15,+t.mins||60);
  chg(()=>S_.forEach((s,i)=>{const lab=L.length?L[i%L.length]:'';S.tasks.push({id:uid(),title:((h.title||HPK[h.kind].n)+(lab?': '+lab:'')).slice(0,160),est:mins,due:s.ds,pr:2,gid:'',deep:true,who:[h.pid],done:0,doneOn:'',pin:{ds:s.ds,s:s.a},help:h.id})}));toast(S_.length+' time block'+(S_.length===1?'':'s')+' added')}
 /* plan a picked option */
-function hpPlanOpen(oid,ds,a){const o=S.outs.find(x=>x.id===oid);if(!o)return;const h=hpGet(o.help)||{kind:o.kind==='job'?'job':'custom'};const d=ds||o.date||'',s0=o.time?hpTm(o.time):a!=null?a:1080;
+function hpPlanOpen(oid,ds,a){const p=hpPlanObj(oid,ds,a);if(!p)return;V.hpp=p;render()}
+function hpPlanObj(oid,ds,a){const o=S.outs.find(x=>x.id===oid);if(!o)return null;const h=hpGet(o.help)||{kind:o.kind==='job'?'job':'custom'};const d=ds||o.date||'',s0=o.time?hpTm(o.time):a!=null?a:1080;
  const kid=S.fam.some(m=>m.kid),out=h.kind==='date'||h.kind==='family',dd=n=>{if(!d)return dk(ad(pd(TODAY),n<0?2:n));const x=dk(ad(pd(d),n));return x<TODAY?TODAY:x};
  const st=out?[['tix','Buy tickets or reserve'+(o.price?' ('+o.price+')':''),dd(-7),!!(o.url||o.price)],...(h.kind==='date'&&kid?[['sit','Book a babysitter',dd(-5),true]]:[]),...(h.kind==='date'?[['din','Make a dinner reservation nearby',dd(-3),true]]:[]),['go','Plan the drive and what to bring',dd(-1),true]]
   :o.kind==='job'?[['res','Tailor the resume for this role',dk(ad(pd(TODAY),1)),true],['cov','Write a short cover letter',dk(ad(pd(TODAY),2)),false],['app','Submit the application',o.end&&o.end>=TODAY?dk(ad(pd(o.end),-1))<TODAY?o.end:dk(ad(pd(o.end),-1)):dk(ad(pd(TODAY),3)),true],['fol','Follow up if no reply',dk(ad(pd(TODAY),10)),false]]
   :[['do','Follow up on this',dk(ad(pd(TODAY),2)),true]];
- V.hpp={oid,ds:d,a:s0,b:o.time&&o.until?hpTm(o.until):s0+(o.mins||150),ev:out||(!!d&&o.kind!=='job'),st:st.map(([k,t,due,on])=>({k,t,due,on}))};render()}
-function hpPlanSave(){const p=V.hpp;if(!p)return;const o=S.outs.find(x=>x.id===p.oid);if(!o)return;const h=hpGet(o.help)||{kind:'custom',pid:kfMe()||me().id,id:''},who=h.kind==='date'||h.kind==='family'?hpWho(h):[h.pid||me().id];
+ return{oid,ds:d,a:s0,b:o.time&&o.until?hpTm(o.until):s0+(o.mins||150),ev:out||(!!d&&o.kind!=='job'),st:st.map(([k,t,due,on])=>({k,t,due,on}))}}
+function hpPlanApply(p,ds,s,e){const o=S.outs.find(x=>x.id===p.oid);if(!o)return false;const h=hpGet(o.help)||{kind:'custom',pid:kfMe()||me().id,id:''},who=h.kind==='date'||h.kind==='family'?hpWho(h):[h.pid||me().id];
+ /* steps keep their spacing before the chosen date */
+ const sh=p.ev&&p.ds&&ds&&ds!==p.ds?Math.round((pd(ds)-pd(p.ds))/864e5):0,mv=d=>{if(!sh)return d;const x=dk(ad(pd(d),sh));return x<TODAY?TODAY:x>ds?ds:x};
+ if(p.ev)S.events.push({id:uid(),title:(h.kind==='date'?'Date night: ':'')+o.n,src:'family',date:ds,end:'',s,e:e>s?e:s+120,allDay:false,note:false,rep:'',who,loc:[o.venue,o.area].filter(Boolean).join(', '),url:o.url||'',out:{help:h.id,id:o.id}});
+ p.st.filter(x=>x.on).forEach(x=>S.tasks.push({id:uid(),title:(x.t+' · '+o.n).slice(0,160),est:x.k==='res'||x.k==='cov'?45:x.k==='app'?30:15,due:mv(x.due),pr:x.k==='app'||x.k==='tix'?1:2,gid:'',deep:x.k==='res'||x.k==='cov',who:h.kind==='date'?[kfMe()||me().id]:who,done:0,doneOn:'',pin:null,help:h.id,url:o.url||''}));
+ o.st='planned';o.plan={at:TODAY,ds:p.ev?ds:''};return true}
+function hpPlanSave(){const p=V.hpp;if(!p)return;if(!S.outs.find(x=>x.id===p.oid))return;
  const ds=(document.getElementById('hpd')||{}).value||p.ds,s=hpTm((document.getElementById('hps')||{}).value||tv(p.a)),e=hpTm((document.getElementById('hpe2')||{}).value||tv(p.b));
  if(p.ev&&!ds)return toast('Pick a date');
- chg(()=>{if(p.ev)S.events.push({id:uid(),title:(h.kind==='date'?'Date night: ':'')+o.n,src:'family',date:ds,end:'',s,e:e>s?e:s+120,allDay:false,note:false,rep:'',who,loc:[o.venue,o.area].filter(Boolean).join(', '),url:o.url||'',out:{help:h.id,id:o.id}});
-  p.st.filter(x=>x.on).forEach(x=>S.tasks.push({id:uid(),title:(x.t+' · '+o.n).slice(0,160),est:x.k==='res'||x.k==='cov'?45:x.k==='app'?30:15,due:x.due,pr:x.k==='app'||x.k==='tix'?1:2,gid:'',deep:x.k==='res'||x.k==='cov',who:h.kind==='date'?[kfMe()||me().id]:who,done:0,doneOn:'',pin:null,help:h.id,url:o.url||''}));
-  o.st='planned';o.plan={at:TODAY,ds:p.ev?ds:''};V.hpp=null});toast(p.ev?'Planned for '+lbl(ds)+'. It’s on the calendar with its steps.':'Steps added to the task list.')}
+ chg(()=>{hpPlanApply(p,ds,s,e);V.hpp=null;if(V.hpk)V.hpk=V.hpk.filter(x=>x!==p.oid)});toast(p.ev?'Planned for '+lbl(ds)+'. It’s on the calendar with its steps.':'Steps added to the task list.')}
+/* plan several picks at once: each gets its own event and steps */
+function hpPick(oid){V.hpk=V.hpk||[];V.hpk=V.hpk.includes(oid)?V.hpk.filter(x=>x!==oid):V.hpk.concat([oid]);render()}
+function hpMultiOpen(){const ids=(V.hpk||[]).filter(id=>S.outs.some(o=>o.id===id&&(o.st==='new'||o.st==='saved')));if(!ids.length)return;const used=new Set(S.events.filter(e=>!e.cx&&e.out).map(e=>e.date)),L=[];
+ ids.forEach(id=>{const o=S.outs.find(x=>x.id===id),h=hpGet(o.help);let ds='',a=null;
+  if(h&&(h.kind==='date'||h.kind==='family')){const sl=hpSlots(h,hpAhead(h)).filter(s=>hpFits(o,s));const f=sl.find(s=>!used.has(s.ds))||sl[0];if(f){ds=f.ds;a=o.time?null:f.a}}
+  if(!ds&&o.date)ds=o.date<TODAY?TODAY:o.date;if(ds)used.add(ds);const p=hpPlanObj(id,ds,a);if(p)L.push(p)});
+ V.hpm=L;render()}
+function hpMultiSave(){const L=V.hpm||[];if(!L.length)return;const vals=L.map((p,i)=>({p,ds:(document.getElementById('hpmd'+i)||{}).value||p.ds,s:hpTm((document.getElementById('hpms'+i)||{}).value||tv(p.a)),e:hpTm((document.getElementById('hpme'+i)||{}).value||tv(p.b)),on:(document.getElementById('hpmo'+i)||{checked:true}).checked})).filter(v=>v.on);
+ const miss=vals.find(v=>v.p.ev&&!v.ds);if(miss)return toast('Pick a date for each');if(!vals.length)return toast('Nothing picked');
+ let n=0,st=0;chg(()=>{vals.forEach(v=>{if(hpPlanApply(v.p,v.ds,v.s,v.e)){n++;st+=v.p.st.filter(x=>x.on).length}});V.hpm=null;V.hpk=[]});
+ toast(n+' plan'+(n===1?'':'s')+' added'+(st?' with '+st+' step'+(st===1?'':'s'):'')+'.')}
+function hpMultiSheet(){const L=V.hpm||[];return`<div class="cfmo" onclick="if(event.target===this){V.hpm=null;render()}"><div class="cfmc" role="dialog" aria-modal="true" aria-labelledby="hpmt"><div class="cfmh"><span class="cfmk">Plan ${L.length} picks</span><button class="x cfmx" aria-label="Close" onclick="V.hpm=null;render()">✕</button></div><h2 id="hpmt">Each one gets its own plan</h2><div class="cfmw">Dates start on open times that fit. Change any of them.</div>
+ ${L.map((p,i)=>{const o=S.outs.find(x=>x.id===p.oid)||{},on=p.st.filter(x=>x.on);const rng=o.date?(o.end&&o.end!==o.date?'Runs '+lbl(o.date)+' – '+lbl(o.end):'On '+lbl(o.date)):'';return`<div class="hpmi"><label class="hpmh"><input type="checkbox" id="hpmo${i}" checked><b>${E(o.n||'')}</b></label>${rng?`<small class="sm mu">${E(rng)}</small>`:''}
+ ${p.ev?`<div class="hpf"><label>Date<input id="hpmd${i}" type="date" min="${o.date&&o.date>TODAY?o.date:TODAY}" ${o.end?`max="${o.end}"`:o.date?`max="${o.date}"`:''} value="${E(p.ds)}"></label><label>Starts<input id="hpms${i}" type="time" value="${tv(p.a)}"></label><label>Ends<input id="hpme${i}" type="time" value="${tv(Math.min(p.b,1439))}"></label></div>`:''}
+ <div class="hpms">${p.st.map((x,j)=>`<label><input type="checkbox" ${x.on?'checked':''} onchange="V.hpm[${i}].st[${j}].on=this.checked"> ${E(x.t)}</label>`).join('')}</div></div>`}).join('')}
+ <button class="btn pri cfmdone" onclick="hpMultiSave()">Add ${L.length} plan${L.length===1?'':'s'}</button></div></div>`}
 /* ---------- the ideas inbox ---------- */
 let HPBUSY=0,HPLAST=0,HPBT=null;const HPBK='kinfold_hpbrief';
 function hpAckLater(ids){if(!ids||!ids.length)return;S.help.ack=[...new Set((S.help.ack||[]).concat(ids))].slice(-2000)}
 function hpBrief(){hpDef();const H=S.help.list.filter(h=>h.on&&h.find);if(!H.length)return null;const kids=S.fam.filter(m=>m.kid).length;
  return{v:1,asOf:TODAY,tz:'America/New_York',adults:hpAdults().length,kids,
   helps:H.map(h=>{const c=h.crit||{},b={id:h.id,kind:h.kind,title:String(h.title||HPK[h.kind].n).slice(0,80)};
-   if(h.kind==='date'||h.kind==='family'){Object.assign(b,{aud:HPK[h.kind].aud,city:String(c.city||'Atlanta, GA').slice(0,60),miles:+c.miles||25,budget:+c.budget||0,cats:(c.cats||[]).slice(0,9),open:hpSlots(h,35).slice(0,10).map(s=>({date:s.ds,from:tv(s.a),to:tv(s.b)})),about:String(c.about||'').slice(0,600),creative:!!c.creative});if((h.kind==='date'||h.kind==='family')&&c.hist!==0){const T=hpTaste(h);b.taste={likes:T.rank.slice(0,6),liked:T.liked,passed:T.passed,past:T.past,eat:T.eat}}}
+   if(h.kind==='date'||h.kind==='family'){Object.assign(b,{aud:HPK[h.kind].aud,city:String(c.city||'Atlanta, GA').slice(0,60),miles:+c.miles||25,budget:+c.budget||0,cats:(c.cats||[]).slice(0,9),open:hpSlots(h,hpAhead(h)).slice(0,24).map(s=>({date:s.ds,from:tv(s.a),to:tv(s.b)})),ahead:hpAhead(h),until:dk(ad(pd(TODAY),hpAhead(h))),about:String(c.about||'').slice(0,600),creative:!!c.creative});if((h.kind==='date'||h.kind==='family')&&c.hist!==0){const T=hpTaste(h);b.taste={likes:T.rank.slice(0,6),liked:T.liked,passed:T.passed,past:T.past,eat:T.eat}}}
    else if(h.kind==='job')Object.assign(b,{roles:String(c.roles||'').slice(0,200),where:String(c.where||'').slice(0,100),mode:c.mode||'any',salary:String(c.salary||'').slice(0,40),keys:String(c.keys||'').slice(0,200),avoid:String(c.avoid||'').slice(0,200)});
    else b.what=String(c.what||h.title||'').slice(0,400);
-   b.skip=S.outs.filter(o=>o.help===h.id&&o.st!=='new').slice(-40).map(o=>String(o.n).slice(0,60));return b})}}
+   const act=hpOpts(h).length;b.have=act;b.need=Math.max(0,HPSHOW+4-act);b.skip=S.outs.filter(o=>o.help===h.id&&o.st!=='new').slice(-60).map(o=>String(o.n).slice(0,60));return b})}}
 function hpBriefSoon(){clearTimeout(HPBT);HPBT=setTimeout(()=>hpSend(),4000)}
 async function hpSend(force){try{if(!kfOk())return;const b=hpBrief();if(!b)return;const sig=JSON.stringify(b),old=JSON.parse(localStorage.getItem(HPBK)||'{}');if(!force&&old.sig===sig&&Date.now()-(old.at||0)<12*3600e3)return;
  const r=await ibReq('/v1/ideas/brief',{brief:b});if(r.old){S.help.old=1;return}S.help.old=0;localStorage.setItem(HPBK,JSON.stringify({sig,at:Date.now()}))}catch(e){}}
@@ -4625,7 +4678,7 @@ const hpOptCard=(o,h,slot)=>{const when=o.date?(o.date===TODAY?'Today':lbl(o.dat
  <div class="hpom">${[o.venue,o.area].filter(Boolean).map(E).join(' · ')}${when?(o.venue||o.area?' · ':'')+E(when):''}</div>
  ${(o.cats||[]).length?`<div class="hpcs">${o.cats.map(c=>`<span>${E((HPCAT.find(x=>x[0]===c)||[0,c])[1])}</span>`).join('')}</div>`:''}
  ${o.why?`<div class="hpow">${E(o.why)}</div>`:''}
- <div class="hpoa"><button class="btn pri" onclick="hpPlanOpen('${o.id}'${slot?`,'${slot.ds}',${slot.a}`:''})">${o.kind==='job'?'Plan to apply':'Plan it'}</button>${o.url?`<a class="ab" href="${E(o.url)}" target="_blank" rel="noopener">${IC('ext',14)} ${o.kind==='job'?'Posting':'Details'}</a>`:''}<button class="ab" onclick="hpOptSt('${o.id}','${o.st==='saved'?'new':'saved'}')">${o.st==='saved'?'Saved ★':'Save'}</button><button class="ab" onclick="hpOptSt('${o.id}','no')">Not for ${h&&h.kind==='job'?'me':'us'}</button></div></div>`};
+ <div class="hpoa">${h&&h.plan!==0?`<button class="ab hppk ${(V.hpk||[]).includes(o.id)?'on':''}" aria-pressed="${(V.hpk||[]).includes(o.id)}" onclick="hpPick('${o.id}')">${(V.hpk||[]).includes(o.id)?IC('check',14)+' Picked':'Pick'}</button>`:''}<button class="btn pri" onclick="hpPlanOpen('${o.id}'${slot?`,'${slot.ds}',${slot.a}`:''})">${o.kind==='job'?'Plan to apply':'Plan it'}</button>${o.url?`<a class="ab" href="${E(o.url)}" target="_blank" rel="noopener">${IC('ext',14)} ${o.kind==='job'?'Posting':'Details'}</a>`:''}<button class="ab" onclick="hpOptSt('${o.id}','${o.st==='saved'?'new':'saved'}')">${o.st==='saved'?'Saved ★':'Save'}</button><button class="ab" onclick="hpOptSt('${o.id}','no')">Not for ${h&&h.kind==='job'?'me':'us'}</button></div></div>`};
 function hpEditor(h){const P=HPK[h.kind],c=h.crit||{},t=h.time||{},id=h.id,inp=(k,l,ph,ty)=>`<label>${l}<input ${ty?`type="${ty}"`:''} value="${E(c[k]==null?'':c[k])}" placeholder="${E(ph||'')}" onchange="hpSet('${id}','crit.${k}',${ty==='number'?'+this.value':'this.value'})"></label>`;
  let what='';
  if(h.kind==='date'||h.kind==='family')what=`<div class="hpf">${inp('city','Where','Atlanta, GA')}${inp('miles','Within (miles)','25','number')}${inp('budget','Budget per outing ($)','150','number')}</div><div class="hpl">Kinds of things</div><div class="seg hpseg">${HPCAT.map(([k,n])=>hpChip((c.cats||[]).includes(k),n,`hpTog('${id}','crit.cats','${k}')`)).join('')}<button class="hpsgb ${V.hpg===id?'on':''}" aria-expanded="${V.hpg===id}" onclick="V.hpg=V.hpg==='${id}'?null:'${id}';render()">${IC('bulb',16)} Suggest for us</button></div>${V.hpg===id||c.about||c.creative?hpSuggest(h):''}`;
@@ -4636,36 +4689,40 @@ function hpEditor(h){const P=HPK[h.kind],c=h.crit||{},t=h.time||{},id=h.id,inp=(
  <div class="hpsec"><div class="hpsh">${IC('list',15)} What</div>${what}</div>
  <div class="hpsec"><div class="hpsh">${IC('cal',15)} When</div><div class="hpl">Days</div><div class="seg hpseg">${[1,2,3,4,5,6,0].map(d=>hpChip((t.days||[]).includes(d),DN[d],`hpTog('${id}','time.days',${d})`)).join('')}</div>
  <div class="hpl">Time of day</div><div class="seg hpseg">${HPTOD.map(([k,n])=>hpChip((t.tod||[]).includes(k),n,`hpTog('${id}','time.tod','${k}')`)).join('')}</div>
- <div class="hpf"><label>How often<span class="hpin"><input type="number" min="1" max="14" value="${E(t.n||1)}" onchange="hpSet('${id}','time.n',Math.max(1,+this.value||1))"><select onchange="hpSet('${id}','time.per',this.value)"><option value="wk" ${t.per!=='mo'?'selected':''}>a week</option><option value="mo" ${t.per==='mo'?'selected':''}>a month</option></select></span></label><label>${h.kind==='date'||h.kind==='family'?'At least (minutes free)':'Each time (minutes)'}<input type="number" min="15" step="15" value="${E(t.mins||60)}" onchange="hpSet('${id}','time.mins',Math.max(15,+this.value||60))"></label>${h.kind==='date'||h.kind==='family'?'':`<label class="w2">Sessions (rotate through, comma separated)<input value="${E(labs)}" placeholder="Update resume, Submit applications" onchange="hpSet('${id}','time.labels',this.value.split(',').map(s=>s.trim()).filter(Boolean))"></label>`}</div></div>
+ <div class="hpf"><label>How often<span class="hpin"><input type="number" min="1" max="14" value="${E(t.n||1)}" onchange="hpSet('${id}','time.n',Math.max(1,+this.value||1))"><select onchange="hpSet('${id}','time.per',this.value)"><option value="wk" ${t.per!=='mo'?'selected':''}>a week</option><option value="mo" ${t.per==='mo'?'selected':''}>a month</option></select></span></label><label>Look ahead<span class="hpin"><select onchange="if(this.value==='c'){const v=prompt('How many days ahead? (7 to 365)',String(hpAhead(hpGet('${id}'))));if(v&&+v>0)hpSet('${id}','time.ahead',Math.max(7,Math.min(365,Math.round(+v))));else render()}else hpSet('${id}','time.ahead',+this.value)">${HPAH.map(([v,l])=>`<option value="${v}" ${hpAhead(h)===v?'selected':''}>${l}</option>`).join('')}${HPAH.some(x=>x[0]===hpAhead(h))?'':`<option value="${hpAhead(h)}" selected>${hpAhead(h)} days</option>`}<option value="c">Custom…</option></select></span></label><label>${h.kind==='date'||h.kind==='family'?'At least (minutes free)':'Each time (minutes)'}<input type="number" min="15" step="15" value="${E(t.mins||60)}" onchange="hpSet('${id}','time.mins',Math.max(15,+this.value||60))"></label>${h.kind==='date'||h.kind==='family'?'':`<label class="w2">Sessions (rotate through, comma separated)<input value="${E(labs)}" placeholder="Update resume, Submit applications" onchange="hpSet('${id}','time.labels',this.value.split(',').map(s=>s.trim()).filter(Boolean))"></label>`}</div></div>
  <div class="hpsec"><div class="hpsh">${IC('check',15)} How</div>
  <label class="hpck"><input type="checkbox" ${h.find?'checked':''} onchange="hpSet('${id}','find',this.checked?1:0)"><span><b>Find options for me</b><small>A daily search looks online for ${h.kind==='job'?'open postings that match':h.kind==='custom'?'what you described':'real events on your open dates'} and adds them here. Every option links to its source.</small></span></label>
  ${h.kind==='date'||h.kind==='family'?'':`<label class="hpck"><input type="checkbox" ${h.make?'checked':''} onchange="hpSet('${id}','make',this.checked?1:0)"><span><b>Make time on my calendar</b><small>Suggests open times that match the days and times above, and adds them as blocks when you tap.</small></span></label>`}
  <label class="hpck"><input type="checkbox" ${h.plan!==0?'checked':''} onchange="hpSet('${id}','plan',this.checked?1:0)"><span><b>Turn a pick into a plan</b><small>${h.kind==='job'?'Resume, cover letter, apply-by and follow-up tasks':h.kind==='date'?'Calendar event plus tickets, sitter and dinner steps':h.kind==='family'?'Calendar event plus tickets and drive steps':'Follow-up steps'} with due dates.</small></span></label></div>
  <div class="hpedf"><button class="btn pri" onclick="V.hpe=null;hpSend(1);render()">Done</button><button class="ab czdel" onclick="hpDel('${id}')">Remove</button></div></div>`}
 function hpCard(h,pid){const P=HPK[h.kind]||HPK.custom,open=V.hpx===h.id,ed=V.hpe===h.id,t=h.time||{},out=h.kind==='date'||h.kind==='family';
- const sl=hpSlots(h,out?35:14),op=hpOpts(h),nw=op.filter(o=>o.st==='new').length,planned=S.outs.filter(o=>o.help===h.id&&o.st==='planned'),blocks=S.tasks.filter(x=>x.help===h.id&&!x.done&&!x.cx&&x.pin&&x.pin.ds>=TODAY);
+ const sl=hpSlots(h,hpAhead(h)),op=hpOpts(h),nw=op.filter(o=>o.st==='new').length,planned=S.outs.filter(o=>o.help===h.id&&o.st==='planned'),blocks=S.tasks.filter(x=>x.help===h.id&&!x.done&&!x.cx&&x.pin&&x.pin.ds>=TODAY);
  const sum=[(t.days||[]).length===7?'Any day':(t.days||[]).length?[1,2,3,4,5,6,0].filter(d=>t.days.includes(d)).map(d=>DN[d]).join(', '):'No days picked',(t.tod||[]).map(k=>(HPTOD.find(x=>x[0]===k)||[0,k])[1].toLowerCase()).join(' or '),(t.n||1)+'× '+(t.per==='mo'?'a month':'a week')].filter(Boolean).join(' · ');
  const how=[h.find?'finds options':'',h.make&&!out?'makes time':'',h.plan!==0?'plans picks':''].filter(Boolean).join(', ');
  let body='';if(open&&!ed){
   if(out){const by={};sl.forEach(s=>by[s.ds]=op.filter(o=>hpFits(o,s)));const sel=sl.find(s=>s.ds===V.hps)||null,list=sel?op.filter(o=>hpFits(o,sel)):op.slice().sort((a,b)=>(a.date||'9')<(b.date||'9')?-1:1);
-   body=`<div class="hpsh2"><b>Open ${h.kind==='date'?'evenings':'times'}</b><span>${sl.length?'when '+(h.kind==='date'?'you’re both':'everyone is')+' free':'none in the next 5 weeks'}</span></div>
+   body=`<div class="hpsh2"><b>Open ${h.kind==='date'?'evenings':'times'}</b><span>${sl.length?sl.length+' in the next '+hpAheadTxt(h)+', when '+(h.kind==='date'?'you’re both':'everyone is')+' free':'none in the next '+hpAheadTxt(h)}</span></div>
    ${sl.length?`<div class="hpgs">${sl.map(s=>{const n=(by[s.ds]||[]).filter(o=>o.date).length,d=pd(s.ds);return`<button class="hpg ${sel&&sel.ds===s.ds?'on':''}" onclick="V.hps=V.hps==='${s.ds}'?null:'${s.ds}';render()" aria-pressed="${!!(sel&&sel.ds===s.ds)}"><small>${DN[d.getDay()]}</small><b>${d.getDate()}</b><small>${d.toLocaleString('en-US',{month:'short'})}</small><em>${fm(s.a)}–${fm(s.b)}</em><i>${n?n+' on this day':'ideas'}</i></button>`}).join('')}</div>`:''}
-   <div class="hpsh2"><b>${sel?'Options for '+lbl(sel.ds):'Options'}</b><span>${list.length} ${sel?'that fit':'found'}${S.help.found?' · updated '+hpAgo(S.help.found):''}</span>${sel?`<button class="pvlnk" onclick="V.hps=null;render()">Show all</button>`:''}</div>
-   ${list.length?list.slice(0,V.hpn||8).map(o=>hpOptCard(o,h,sel)).join('')+(list.length>(V.hpn||8)?`<button class="ab czmore" onclick="V.hpn=(V.hpn||8)+10;render()">Show more</button>`:''):hpNone(h)}`}
-  else{body=(h.make?`<div class="hpsh2"><b>Open times for this</b><span>next 2 weeks, ${t.mins||60} min each</span>${sl.length?`<button class="pvlnk" onclick="hpBlockAll('${h.id}')">Add all ${sl.length}</button>`:''}</div>
-   ${sl.length?`<div class="hpts">${sl.map((s,i)=>{const L=t.labels||[''],lab=L.length?L[i%L.length]:'';return`<div class="hpt"><span><b>${s.ds===TODAY?'Today':lbl(s.ds)}</b> · ${fm(s.a)}${lab?`<small>${E(lab)}</small>`:''}</span><button class="ab" onclick="hpBlock('${h.id}','${s.ds}',${s.a},${i})">Add</button></div>`}).join('')}</div>`:'<div class="sm mu hpcap">No open times match. Try more days or times of day.</div>'}
+   <div class="hpsh2"><b>${sel?'Options for '+lbl(sel.ds):'Options'}</b><span>${Math.min(list.length,V.hpn||HPSHOW)} of ${list.length} ${sel?'that fit':'showing'}${S.help.found?' · updated '+hpAgo(S.help.found):''}</span>${sel?`<button class="pvlnk" onclick="V.hps=null;render()">Show all</button>`:''}</div>
+   ${list.length?hpList(list,h,sel):hpNone(h)}`}
+  else{body=(h.make?`<div class="hpsh2"><b>Open times for this</b><span>next ${hpAheadTxt(h)}, ${t.mins||60} min each</span>${sl.length?`<button class="pvlnk" onclick="hpBlockAll('${h.id}')">Add all ${sl.length}</button>`:''}</div>
+   ${sl.length?`<div class="hpts">${sl.slice(0,V.hpn2||8).map((s,i)=>{const L=t.labels||[''],lab=L.length?L[i%L.length]:'';return`<div class="hpt"><span><b>${s.ds===TODAY?'Today':lbl(s.ds)}</b> · ${fm(s.a)}${lab?`<small>${E(lab)}</small>`:''}</span><button class="ab" onclick="hpBlock('${h.id}','${s.ds}',${s.a},${i})">Add</button></div>`}).join('')}</div>${sl.length>(V.hpn2||8)?`<button class="ab czmore" onclick="V.hpn2=(V.hpn2||8)+8;render()">Show more times (${sl.length-(V.hpn2||8)} left)</button>`:''}`:'<div class="sm mu hpcap">No open times match. Try more days or times of day.</div>'}
    ${blocks.length?`<div class="sm mu hpcap">${blocks.length} block${blocks.length===1?'':'s'} already on the calendar, next ${lbl(blocks.map(b=>b.pin.ds).sort()[0])}.</div>`:''}`:'')
-   +(h.find?`<div class="hpsh2"><b>${h.kind==='job'?'Postings':'Options'}</b><span>${op.length} found${S.help.found?' · updated '+hpAgo(S.help.found):''}</span></div>${op.length?op.slice(0,V.hpn||8).map(o=>hpOptCard(o,h)).join('')+(op.length>(V.hpn||8)?`<button class="ab czmore" onclick="V.hpn=(V.hpn||8)+10;render()">Show more</button>`:''):hpNone(h)}`:'')}
+   +(h.find?`<div class="hpsh2"><b>${h.kind==='job'?'Postings':'Options'}</b><span>${op.length} found${S.help.found?' · updated '+hpAgo(S.help.found):''}</span></div>${op.length?hpList(op,h,null):hpNone(h)}`:'')}
   if(planned.length)body+=`<div class="hpsh2"><b>Planned</b><span>${planned.length}</span></div>${planned.map(o=>{const T=S.tasks.filter(x=>x.help===h.id&&String(x.title).endsWith(' · '+o.n)),dn=T.filter(x=>x.done).length;return`<div class="hpo pl"><div class="hpot"><b>${E(o.n)}</b><span class="hpp">${o.plan&&o.plan.ds?lbl(o.plan.ds):''}</span></div>${T.length?`<div class="pvbar hpbar"><i style="width:${(dn/T.length*100).toFixed(0)}%"></i></div><small class="sm mu">${dn} of ${T.length} steps done</small>`:''}</div>`}).join('')}`}
- return`<div class="card hpc ${open?'op':''}"><button class="hph" onclick="V.hpx=V.hpx==='${h.id}'?null:'${h.id}';V.hpe=null;V.hps=null;V.hpn=0;render()" aria-expanded="${open}"><span class="hpi hp-${h.kind}">${IC(P.ic,18)}</span><span class="hpm"><b>${E(h.title||P.n)}${h.on?'':' <em>paused</em>'}</b><small>${E(sum)}</small><small>${how?'Kinfold '+how:'Pick how Kinfold helps'}</small></span>${nw?`<span class="hpb">${nw} new</span>`:''}<span class="hpch">${IC(open?'down':'chev',16)}</span></button>
+ return`<div class="card hpc ${open?'op':''}"><button class="hph" onclick="V.hpx=V.hpx==='${h.id}'?null:'${h.id}';V.hpe=null;V.hps=null;V.hpn=0;V.hpn2=0;render()" aria-expanded="${open}"><span class="hpi hp-${h.kind}">${IC(P.ic,18)}</span><span class="hpm"><b>${E(h.title||P.n)}${h.on?'':' <em>paused</em>'}</b><small>${E(sum)}</small><small>${how?'Kinfold '+how:'Pick how Kinfold helps'}</small></span>${nw?`<span class="hpb">${nw} new</span>`:''}<span class="hpch">${IC(open?'down':'chev',16)}</span></button>
  ${open?`<div class="hpbar"><label class="hpsw"><input type="checkbox" ${h.on?'checked':''} onchange="hpSet('${h.id}','on',this.checked?1:0)"> On</label><button class="ab" onclick="V.hpe=V.hpe==='${h.id}'?null:'${h.id}';render()">${ed?'Close settings':'Change what, when, how'}</button></div>${ed?hpEditor(h):body}`:''}</div>`}
 const hpAgo=t=>{const m=Math.round((Date.now()-t)/60000);return m<60?m+' min ago':m<1440?Math.round(m/60)+'h ago':Math.round(m/1440)+'d ago'};
+function hpList(list,h,sel){const n=V.hpn||HPSHOW,shown=list.slice(0,n),more=list.length-shown.length,pk=(V.hpk||[]).filter(id=>list.some(o=>o.id===id));
+ return shown.map(o=>hpOptCard(o,h,sel)).join('')+(more>0?`<button class="ab czmore" onclick="V.hpn=(V.hpn||HPSHOW)+4;render()">Show ${Math.min(4,more)} more (${more} waiting)</button>`:'')
+ +(list.length<HPSHOW&&!sel&&h.find&&h.on?`<div class="sm mu hpcap">${list.length} left here. The next search adds more so there are always 3–4 to choose from.</div>`:'')
+ +(pk.length?`<div class="hpmb"><span><b>${pk.length} picked</b><small>Each becomes its own plan</small></span><button class="ab" onclick="V.hpk=[];render()">Clear</button><button class="btn pri" onclick="hpMultiOpen()">Plan ${pk.length}</button></div>`:'')}
 function hpNone(h){return`<div class="hpnone">${S.help.old?'<b>The sync service needs a small update first.</b> Paste the new kinfold-sync/worker.js into Cloudflare, then options start arriving.':!kfOk()?'Turn on family sync in Settings so the daily search can send options here.':h.on&&h.find?'No options yet. The daily search looks for '+(h.kind==='job'?'postings':'ideas')+' that fit and adds them here, usually within a day of a change.':'Turn on “Find options for me” to get suggestions.'}</div>`}
 function hpView(pid){hpDef();const p=fp(pid);if(!p)return'';const mine=hpFor(pid),adult=!p.kid,have=new Set(mine.map(h=>h.kind));
  const picks=Object.entries(HPK).filter(([k,P])=>(adult||!P.adult)&&(k==='custom'||k==='job'||!have.has(k))&&(k!=='job'||adult));
  return`<div class="hpw"><div class="hph0"><b>How can Kinfold help ${E(p.n)}?</b><span>Pick what, when and how. Change it any time.</span></div>
  ${mine.map(h=>hpCard(h,pid)).join('')||''}
- ${V.hpp?hpPlanSheet():''}
+ ${V.hpp?hpPlanSheet():''}${V.hpm?hpMultiSheet():''}
  <div class="hpsh2"><b>${mine.length?'Add more help':'Pick something to start'}</b></div><div class="hppick">${picks.map(([k,P])=>`<button onclick="hpAdd('${k}','${pid}')"><span class="hpi hp-${k}">${IC(P.ic,18)}</span><span><b>${P.n}</b><small>${P.d}</small></span></button>`).join('')}</div></div>`}
 function hpPlanSheet(){const p=V.hpp,o=S.outs.find(x=>x.id===p.oid);if(!o)return'';
  return`<div class="cfmo" onclick="if(event.target===this){V.hpp=null;render()}"><div class="cfmc" role="dialog" aria-modal="true" aria-labelledby="hppt"><div class="cfmh"><span class="cfmk">Make a plan</span><button class="x cfmx" aria-label="Close" onclick="V.hpp=null;render()">✕</button></div><h2 id="hppt">${E(o.n)}</h2><div class="cfmw">${E([o.venue,o.area,o.price].filter(Boolean).join(' · '))}</div>
@@ -4681,11 +4738,11 @@ function hpPlanSheet(){const p=V.hpp,o=S.outs.find(x=>x.id===p.oid);if(!o)return
  if(help){const k=h.indexOf('<div class="kmb"');return h.slice(0,i)+tabs+'</div>'+hpView(f)+(k>j?h.slice(k):'')}
  let out=h.slice(0,i)+tabs+h.slice(j);
  if((V.dt||'sum')==='sum'){const L=hpFor(f).filter(x=>x.on);let tz='';
-  if(L.length){tz=`<div class="card hptz"><div class="pvh"><b>Help</b><span>${L.length} thing${L.length===1?'':'s'}</span><button class="pvlnk" onclick="V.dt='help';render()">Open</button></div>${L.slice(0,4).map(x=>{const out_=x.kind==='date'||x.kind==='family',s=hpSlots(x,out_?35:14)[0],nw=hpOpts(x).filter(o=>o.st==='new').length;return`<button class="hptzr" onclick="V.dt='help';V.hpx='${x.id}';render()"><span class="hpi hp-${x.kind}">${IC((HPK[x.kind]||HPK.custom).ic,16)}</span><span><b>${E(x.title||HPK[x.kind].n)}</b><small>${s?'Next open: '+hpWhen(s):'No open time that fits'}</small></span>${nw?`<span class="hpb">${nw} new</span>`:''}</button>`}).join('')}</div>`}
+  if(L.length){tz=`<div class="card hptz"><div class="pvh"><b>Help</b><span>${L.length} thing${L.length===1?'':'s'}</span><button class="pvlnk" onclick="V.dt='help';render()">Open</button></div>${L.slice(0,4).map(x=>{const out_=x.kind==='date'||x.kind==='family',s=hpSlots(x,hpAhead(x))[0],nw=hpOpts(x).filter(o=>o.st==='new').length;return`<button class="hptzr" onclick="V.dt='help';V.hpx='${x.id}';render()"><span class="hpi hp-${x.kind}">${IC((HPK[x.kind]||HPK.custom).ic,16)}</span><span><b>${E(x.title||HPK[x.kind].n)}</b><small>${s?'Next open: '+hpWhen(s):'No open time that fits'}</small></span>${nw?`<span class="hpb">${nw} new</span>`:''}</button>`}).join('')}</div>`}
   else if(!fp(f).kid)tz=`<button class="card hptz hptz0" onclick="V.dt='help';render()"><span class="hpi hp-date">${IC('heart',18)}</span><span><b>Want help with something?</b><small>Date nights, family outings, a job search or anything else: pick what, when and how.</small></span>${IC('chev',16)}</button>`;
   const k=out.indexOf('<div class="pv">');out=k<0?out:out.slice(0,k)+tz+out.slice(k)}
  return out}}
-addEventListener('keydown',e=>{if(e.key==='Escape'&&V.hpp){V.hpp=null;render()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&(V.hpp||V.hpm)){V.hpp=null;V.hpm=null;render()}});
 
 /* ---------- Suggested deadlines: for things with no official due date ---------- */
 const dlD=n=>dk(ad(pd(TODAY),n)),dlDays=(a,b)=>Math.round((pd(b)-pd(a))/864e5),dlMax=(a,b)=>a>b?a:b,dlMin=(a,b)=>a<b?a:b;
@@ -5060,5 +5117,54 @@ function lkPick(k,id,lid,on){const r=rcRec(k,id);if(!r)return;chg(()=>{(r.links|
  const L2=q==='task'?S.tasks:q==='event'?S.events:q==='goal'?S.goals:null;if(u&&L2&&L2.length>n){const it=L2[n];chg(()=>{it.links=[{id:uid(),u,t:'',by:lkMe(),at:Date.now(),likes:[],notes:[]}]})}return r}}
 /* show a link count on rows */
 const lkTag=r=>{const n=(r&&r.links||[]).length;return n?` · <span class="lktag">${IC('link',12)} ${n}</span>`:''};
+
+/* ---------- Summary: Today near the top, every section can fold ---------- */
+const SMK='kinfold_sumc';
+function smGet(){try{return JSON.parse(localStorage.getItem(SMK)||'{}')||{}}catch(e){return{}}}
+function smPut(o){try{localStorage.setItem(SMK,JSON.stringify(o))}catch(e){}}
+function smTog(k){const o=smGet();o[k]=o[k]?0:1;if(!o[k])delete o[k];smPut(o);const el=document.querySelector('.smx[data-k="'+k+'"]');
+ if(el){const shut=!!o[k];el.classList.toggle('shut',shut);const b=el.querySelector('.smh');if(b)b.setAttribute('aria-expanded',String(!shut));smBar()}else render()}
+function smAll(shut){const o=smGet();document.querySelectorAll('.smx[data-k]').forEach(el=>{const k=el.dataset.k;if(shut)o[k]=1;else delete o[k];el.classList.toggle('shut',shut);const b=el.querySelector('.smh');if(b)b.setAttribute('aria-expanded',String(!shut))});smPut(o);smBar()}
+function smBar(){const b=document.querySelector('.smtop button');if(!b)return;const all=[...document.querySelectorAll('.smx[data-k]')],shut=all.filter(x=>x.classList.contains('shut')).length;
+ const open=shut<all.length;b.textContent=open?'Collapse all':'Expand all';b.setAttribute('onclick','smAll('+open+')')}
+const smSlug=t=>String(t||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30);
+/* the visible title of a block, and the element that carries it */
+function smTitle(el){const h=el.querySelector(':scope>.pvh>b, :scope>.kst, :scope>.hd>b, :scope .pvh>b');if(!h)return null;
+ const tn=[...h.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());return{el:h,txt:tn?tn.textContent.trim():h.textContent.trim(),tn}}
+function smSec(k,label,nodes,note,dedupe){const shut=!!smGet()[k];const w=document.createElement('section');w.className='smx'+(shut?' shut':'');w.dataset.k=k;
+ w.innerHTML=`<button class="smh" aria-expanded="${!shut}" onclick="smTog('${k}')"><span>${E(label)}</span>${note?`<small>${E(note)}</small>`:''}<i>${IC('down',16)}</i></button><div class="smb"></div>`;
+ const body=w.querySelector('.smb');nodes.forEach(n=>{if(dedupe){const t=smTitle(n);if(t&&t.txt.toLowerCase()===label.toLowerCase()){if(t.tn&&t.el.classList.contains('kst'))t.tn.remove();else if(t.el.tagName==='B')t.el.remove()}}body.appendChild(n)});return w}
+function smWrap(h){const T=document.createElement('template');T.innerHTML=h;const R=T.content,ktb=R.querySelector('.ktb');if(!ktb)return h;const host=ktb.parentNode,pv=[...host.children].find(x=>x.classList.contains('pv'));if(!pv)return h;
+ const after=[];let n=pv.nextElementSibling;while(n){if(n.classList.contains('card')&&!n.classList.contains('kmb'))after.push(n);n=n.nextElementSibling}
+ const kids=[...pv.children],take=sel=>{const i=kids.findIndex(x=>x.matches(sel));return i<0?null:kids.splice(i,1)[0]};
+ const tiles=take('.pvks'),pdue=take('.pdw'),help=take('.hptz');
+ const named=el=>{const t=smTitle(el);return t?t.txt:''},cardBy=re=>{const i=after.findIndex(x=>re.test(named(x)));return i<0?null:after.splice(i,1)[0]};
+ const today=cardBy(/^today$/i),overview=cardBy(/^overview$/i),self=cardBy(/^self$/i);
+ const S_=[];
+ if(tiles)S_.push(smSec('glance','At a glance',[tiles]));
+ if(pdue){const c=pdue.querySelectorAll('.pdc').length;S_.push(smSec('pdue','Past due',[pdue],c?c+' to sort out':''))}
+ if(today){const c=today.querySelectorAll('[data-rid],.kr,.drow').length;S_.push(smSec('today','Today',[today],'',true))}
+ if(help)S_.push(smSec('help','Help',[help],'',true));
+ kids.flatMap(el=>el.classList.contains('pvgrid')?[...el.children]:[el]).forEach(el=>{{const t=named(el);S_.push(smSec('ch-'+smSlug(t||'chart'),t||'Chart',[el],'',true))}});
+ if(overview)S_.push(smSec('overview','Overview',[overview],'',true));
+ if(self)S_.push(smSec('self','Self',[self],'',true));
+ after.forEach(el=>{const t=named(el);S_.push(smSec('x-'+smSlug(t||'more'),t||'More',[el],'',true))});
+ const top=document.createElement('div');top.className='smtop';const anyOpen=S_.some(s=>!s.classList.contains('shut'));top.innerHTML=`<button class="pvlnk" onclick="smAll(${anyOpen})">${anyOpen?'Collapse all':'Expand all'}</button>`;
+ pv.replaceChildren(top,...S_);return T.innerHTML}
+{const v0=vDashP;vDashP=function(){const h=v0.apply(this,arguments);if((V.dt||'sum')!=='sum')return h;try{return smWrap(h)}catch(e){console.warn(e);return h}}}
+
+/* ---------- keep what's typed in open forms when the page redraws ---------- */
+const fkDef=el=>{if(el.tagName==='SELECT'){const o=[...el.options].find(x=>x.defaultSelected)||el.options[0];return o?o.value:''}if(el.type==='checkbox'||el.type==='radio')return el.defaultChecked;return el.defaultValue};
+const fkVal=el=>el.type==='checkbox'||el.type==='radio'?el.checked:el.value;
+function fkSnap(){const F=[];document.querySelectorAll('input[id],select[id],textarea[id]').forEach(el=>{if(el.type==='file'||el.type==='hidden'||el.type==='password')return;const d=fkDef(el),v=fkVal(el);if(v!==d)F.push({id:el.id,t:el.tagName+(el.type||''),v,d})});
+ const a=document.activeElement,act=a&&a.id&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)?a.id:'';let ss=null,se=null;try{if(act&&a.selectionStart!=null){ss=a.selectionStart;se=a.selectionEnd}}catch(e){}
+ const sc=[...document.querySelectorAll('.kmd,.cfmc,#ked .kedc,.kedb')].map(x=>x.scrollTop);return{F,act,ss,se,sc}}
+function fkBack(s){if(!s)return;s.F.forEach(f=>{const el=document.getElementById(f.id);if(!el||el.tagName+(el.type||'')!==f.t)return;
+  /* the redraw wanted a new value (a suggestion was picked, the form changed): leave it */
+  if(fkDef(el)!==f.d||fkVal(el)!==f.d)return;
+  if(el.type==='checkbox'||el.type==='radio')el.checked=f.v;else if(el.tagName==='SELECT'){if([...el.options].some(o=>o.value===f.v))el.value=f.v}else el.value=f.v});
+ if(s.act){const el=document.getElementById(s.act);if(el&&document.activeElement!==el){try{el.focus({preventScroll:true});if(s.ss!=null&&el.setSelectionRange)el.setSelectionRange(s.ss,s.se)}catch(e){}}}
+ [...document.querySelectorAll('.kmd,.cfmc,#ked .kedc,.kedb')].forEach((x,i)=>{if(s.sc[i])x.scrollTop=s.sc[i]})}
+{const r0=render;render=function(){let s=null;try{s=fkSnap()}catch(e){}const x=r0.apply(this,arguments);try{fkBack(s)}catch(e){}return x}}
 
 </script></body></html>

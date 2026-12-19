@@ -636,6 +636,7 @@ body.cfmon{overflow:hidden}
 .hpsr{display:grid;grid-template-columns:110px 1fr;gap:2px 10px;align-items:center;font-size:13px}.hpsr small{grid-column:2;font-size:11.5px;color:var(--mu)}
 .hpab{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu);margin-top:6px}.hpab textarea{width:100%;box-sizing:border-box}
 .hpbar i{background:var(--primary)!important}
+.hpsgb svg{vertical-align:-3px;margin-right:2px}
 .dlrow{margin-top:8px}.dlb{border-style:dashed!important;color:var(--primary)!important;font-weight:600}
 .dlsg{margin-top:8px;padding:12px;border-radius:12px;background:color-mix(in oklab,var(--primary) 6%,var(--cs));border:1px solid color-mix(in oklab,var(--primary) 25%,var(--bd));display:flex;flex-direction:column;gap:8px}
 #dlsg:empty{display:none}
@@ -645,6 +646,19 @@ body.cfmon{overflow:hidden}
 .dlc small{font-size:11px;font-weight:500;color:var(--mu)}.dlc.on{border-color:var(--primary);background:color-mix(in oklab,var(--primary) 12%,var(--cs));box-shadow:0 0 0 1px var(--primary) inset}
 .dlw{margin:0;padding-left:18px;font-size:12.5px;color:var(--tx);display:flex;flex-direction:column;gap:3px}
 .dlst{display:flex;gap:8px;align-items:flex-start;font-size:13px}.dlst span{display:flex;flex-direction:column;gap:2px}.dlst small{font-size:12px;color:var(--mu)}.dlst input{margin-top:3px}
+.dlb{display:inline-flex;align-items:center;gap:6px}
+.fzp{margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--bd);background:var(--cs);display:flex;flex-direction:column;gap:8px}
+#fzp:empty{display:none}
+.fzh{display:flex;align-items:center;gap:8px;font-size:14px}.fzh b{flex:1;min-width:0}.fzh em{font-style:normal;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.fzdot{width:10px;height:10px;border-radius:50%;flex:none}
+.fzh.ok .fzdot{background:var(--ok)}.fzh.ok em{color:var(--ok);background:color-mix(in oklab,var(--ok) 14%,transparent)}
+.fzh.wa .fzdot{background:var(--wa)}.fzh.wa em{color:color-mix(in oklab,var(--wa) 70%,var(--tx));background:color-mix(in oklab,var(--wa) 16%,transparent)}
+.fzh.bad .fzdot{background:var(--bad)}.fzh.bad em{color:var(--bad);background:color-mix(in oklab,var(--bad) 12%,transparent)}
+.fzd{display:flex;flex-direction:column;gap:4px}
+.fzb{display:grid;grid-template-columns:52px minmax(0,1fr) 72px;gap:8px;align-items:center;font-size:12.5px}.fzb span{color:var(--mu);white-space:nowrap}.fzb small{color:var(--mu);text-align:right;font-variant-numeric:tabular-nums}
+.fzb i{display:block;height:8px;border-radius:99px;background:color-mix(in oklab,var(--bd) 60%,var(--cs));overflow:hidden}.fzb i b{display:block;height:100%;border-radius:99px}
+.fzb b.ok{background:var(--ok)}.fzb b.wa{background:var(--wa)}.fzb b.bad{background:var(--bad)}
+.fzu{align-self:flex-start}
 </style></head><body><header class="kn"><div class="knw"><a class="klg" href="#" onclick="V.tab='dash';V.dp=0;V.dadd=0;kMenu(false);render();return false"><span class="klt"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="14" r="3"/></svg></span><h1 style="font:inherit;margin:0">Kinfold</h1></a><nav id="nav" aria-label="Sections"></nav><div class="kna"><button class="knp" onclick="kNew()" aria-label="New"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="knl">New</span></button><button class="kav ksb" onclick="shareOpen()" aria-label="Share Kinfold"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg><span>Share</span></button><div class="kuw"><button class="kav" id="kav" onclick="kUser()" aria-haspopup="menu" aria-expanded="false" aria-label="Account and appearance"></button><div id="kud" class="kud" role="menu" hidden></div></div><button class="knm" id="knm" onclick="kMenu()" aria-label="Menu: pages, share and settings" aria-haspopup="true" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div></div><div id="kmp" class="kmp" hidden></div></header><div class="wrap">
 <div class="hd kph"><div class="mu sm" id="sub"></div><div class="mu sm" id="clk"></div></div>
 <main id="app"></main>
@@ -4461,6 +4475,8 @@ function pvViz(f){const many=S.fam.length>1,ids=f==='fam'?S.fam.map(m=>m.id):(gM
  document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('.pv [data-tip]');if(el)show(el,e.clientX,e.clientY);else hide()});
  addEventListener('scroll',hide,{passive:true})})();
 
+ICP.bulb='<path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/>';
+ICP.calq='<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M12 14v3l2 1"/>';
 /* Help: each person picks what Kinfold should help with, when, and how.
    What: date nights, family outings, a job search, or anything custom.
    When: days, times of day, how often and how long.
@@ -4513,7 +4529,7 @@ function hpTaste(h){const sc={},why={},add=(c,n,w)=>{sc[c]=(sc[c]||0)+n;(why[c]=
 function hpUseTaste(id){const h=hpGet(id);if(!h)return;const T=hpTaste(h);let c=T.rank.slice(0,4);if(c.length<3)c=[...new Set(c.concat((h.crit.cats||[])))].slice(0,Math.max(3,c.length));hpSet(id,'crit.cats',c);toast(T.rank.length?'Picked from your history':'Not much history yet, so your current picks stay')}
 function hpSuggest(h){const T=hpTaste(h),c=h.crit||{},id=h.id,mx=Math.max(1,...Object.values(T.sc).map(Math.abs)),nm=k=>(HPCAT.find(x=>x[0]===k)||[0,k])[1],lab={planned:'planned',saved:'saved',no:'passed on',past:'past outing',takeout:'takeout'};
  const rows=Object.entries(T.sc).sort((a,b)=>b[1]-a[1]).slice(0,6);
- return`<div class="hpsg"><div class="hpsgh">${IC('sun',15)} <b>Suggest for ${h.kind==='date'?'the two of you':'your family'}</b></div>
+ return`<div class="hpsg"><div class="hpsgh">${IC('bulb',15)} <b>Suggest for ${h.kind==='date'?'the two of you':'your family'}</b></div>
  ${rows.length?`<div class="hpl">From what you’ve done, planned, saved and passed on</div>${rows.map(([k,v])=>{const w={};(T.why[k]||[]).forEach(x=>w[x]=(w[x]||0)+1);return`<div class="hpsr"><span>${E(nm(k))}</span><span class="pvbar hpbar"><i style="width:${Math.max(4,Math.abs(v)/mx*100).toFixed(0)}%;${v<0?'background:var(--mu)':''}"></i></span><small>${Object.entries(w).map(([a,n])=>n+' '+lab[a]).join(', ')}</small></div>`}).join('')}<button class="ab pr" onclick="hpUseTaste('${id}')">Use these kinds</button>`:`<div class="sm mu">Not much history yet. As you plan, save and pass on options, this learns what you like. For now, tell it about you below.</div>`}
  <label class="hpab">About ${h.kind==='date'?'us':'our family'}: how we like to spend time together<textarea rows="3" placeholder="${h.kind==='date'?'e.g. We love live music and trying new restaurants. Low-key over loud, home by 11. Anniversary in June.':'e.g. Violet loves animals and dancing. We like being outside, nothing past 7pm.'}" onchange="hpSet('${id}','crit.about',this.value)">${E(c.about||'')}</textarea></label>
  <label class="hpck"><input type="checkbox" ${c.creative?'checked':''} onchange="hpSet('${id}','crit.creative',this.checked?1:0)"><span><b>Get creative for us</b><small>Each search adds a few ideas made for you, not just listed events: new spins on things you like, at-home ideas, little surprises.</small></span></label>
@@ -4577,7 +4593,7 @@ const hpOptCard=(o,h,slot)=>{const when=o.date?(o.date===TODAY?'Today':lbl(o.dat
  <div class="hpoa"><button class="btn pri" onclick="hpPlanOpen('${o.id}'${slot?`,'${slot.ds}',${slot.a}`:''})">${o.kind==='job'?'Plan to apply':'Plan it'}</button>${o.url?`<a class="ab" href="${E(o.url)}" target="_blank" rel="noopener">${IC('ext',14)} ${o.kind==='job'?'Posting':'Details'}</a>`:''}<button class="ab" onclick="hpOptSt('${o.id}','${o.st==='saved'?'new':'saved'}')">${o.st==='saved'?'Saved ★':'Save'}</button><button class="ab" onclick="hpOptSt('${o.id}','no')">Not for ${h&&h.kind==='job'?'me':'us'}</button></div></div>`};
 function hpEditor(h){const P=HPK[h.kind],c=h.crit||{},t=h.time||{},id=h.id,inp=(k,l,ph,ty)=>`<label>${l}<input ${ty?`type="${ty}"`:''} value="${E(c[k]==null?'':c[k])}" placeholder="${E(ph||'')}" onchange="hpSet('${id}','crit.${k}',${ty==='number'?'+this.value':'this.value'})"></label>`;
  let what='';
- if(h.kind==='date'||h.kind==='family')what=`<div class="hpf">${inp('city','Where','Atlanta, GA')}${inp('miles','Within (miles)','25','number')}${inp('budget','Budget per outing ($)','150','number')}</div><div class="hpl">Kinds of things</div><div class="seg hpseg">${HPCAT.map(([k,n])=>hpChip((c.cats||[]).includes(k),n,`hpTog('${id}','crit.cats','${k}')`)).join('')}<button class="hpsgb ${V.hpg===id?'on':''}" aria-expanded="${V.hpg===id}" onclick="V.hpg=V.hpg==='${id}'?null:'${id}';render()">✨ Suggest for us</button></div>${V.hpg===id||c.about||c.creative?hpSuggest(h):''}`;
+ if(h.kind==='date'||h.kind==='family')what=`<div class="hpf">${inp('city','Where','Atlanta, GA')}${inp('miles','Within (miles)','25','number')}${inp('budget','Budget per outing ($)','150','number')}</div><div class="hpl">Kinds of things</div><div class="seg hpseg">${HPCAT.map(([k,n])=>hpChip((c.cats||[]).includes(k),n,`hpTog('${id}','crit.cats','${k}')`)).join('')}<button class="hpsgb ${V.hpg===id?'on':''}" aria-expanded="${V.hpg===id}" onclick="V.hpg=V.hpg==='${id}'?null:'${id}';render()">${IC('bulb',16)} Suggest for us</button></div>${V.hpg===id||c.about||c.creative?hpSuggest(h):''}`;
  else if(h.kind==='job')what=`<div class="hpf">${inp('roles','Roles or titles','Marketing manager, project coordinator')}${inp('where','Location','Atlanta, GA or remote')}${inp('salary','Pay at least','$70,000')}${inp('keys','Must include','healthcare, part-time, flexible')}${inp('avoid','Leave out','sales quotas, travel')}</div><div class="hpl">Work setting</div><div class="seg hpseg">${HPMODE.map(([k,n])=>hpChip((c.mode||'any')===k,n,`hpSet('${id}','crit.mode','${k}')`)).join('')}</div>`;
  else what=`<div class="hpf"><label class="w2">What do you want help with?<textarea rows="3" placeholder="e.g. find a Saturday art class for Violet, or plan time to train for a 10K" onchange="hpSet('${id}','crit.what',this.value)">${E(c.what||'')}</textarea></label></div>`;
  const labs=(t.labels||[]).join(', ');
@@ -4742,7 +4758,7 @@ function dlSuggest(t,q,ids){const r=dlRule(t,q);ids=ids&&ids.length?ids:[me().id
 function dlGo(){const q=V.dq||'task',t=(dlV('dqt')||'').trim(),box=$('#dlsg');if(!box)return;if(!t){toast('Type what it is first');const i=$('#dqt');if(i)i.focus();return}
  const s=dlSuggest(t,q,dWhoSel());V.dls={...s,q,t,pick:s.due,stepsOn:true};box.className='dlsg';box.innerHTML=dlCard();dlApply(s.due);setTimeout(()=>{try{box.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(_){}},30)}
 function dlCard(){const s=V.dls;if(!s)return'';const q=s.q,chip=(ds,l)=>ds?`<button class="dlc ${s.pick===ds?'on':''}" aria-pressed="${s.pick===ds}" onclick="dlPick('${ds}')"><small>${l}</small>${E(lbl(ds))}</button>`:'';
- return`<div class="dlh">${IC('sun',15)} <span><b>${q==='event'?'Suggested time':q==='goal'?'Suggested target':'Suggested deadline'}</b>${s.kind?' · '+E(s.kind):''}</span><button class="kmx" onclick="dlOff()" aria-label="Dismiss suggestion">${IC('x',15)}</button></div>
+ return`<div class="dlh">${IC('calq',15)} <span><b>${q==='event'?'Suggested time':q==='goal'?'Suggested target':'Suggested deadline'}</b>${s.kind?' · '+E(s.kind):''}</span><button class="kmx" onclick="dlOff()" aria-label="Dismiss suggestion">${IC('x',15)}</button></div>
  <div class="dlcs">${chip(s.soon,'Sooner')}${chip(s.due,q==='event'?(s.s!=null?fm(s.s)+' – '+fm(s.e):'Suggested'):'Suggested')}${chip(s.later,'More time')}</div>
  <ul class="dlw">${s.why.map(w=>`<li>${E(w)}</li>`).join('')}${s.hard?`<li>Latest that still works: <b>${E(lbl(dk(ad(pd(s.hard),-1))))}</b>.</li>`:''}${q==='goal'&&s.wk?`<li>About ${s.wk} hour${s.wk===1?'':'s'} a week.</li>`:''}</ul>
  ${s.steps.length?`<label class="dlst"><input type="checkbox" ${s.stepsOn?'checked':''} onchange="V.dls.stepsOn=this.checked"> <span><b>Also add ${s.steps.length} step${s.steps.length===1?'':'s'}</b>${s.steps.map(x=>`<small>${E(x.t)} · ${E(lbl(x.due))}</small>`).join('')}</span></label>`:''}
@@ -4758,7 +4774,7 @@ function dlApply(ds){const s=V.dls;if(!s)return;dlSet('dqd',ds);
 /* ---------- hooks: show the button, add the steps ---------- */
 const _dlForm=dForm;dForm=function(){const h=_dlForm.apply(this,arguments),q=V.dq||'task';if(q==='routine')return h;
  const i=h.lastIndexOf('<div class="ctl">');if(i<0)return h;V.dls=V.dls&&V.dls.q===q?V.dls:null;if(V.dls)setTimeout(()=>{if(V.dls&&$('#dqd')&&!dlV('dqd'))dlApply(V.dls.pick)},0);
- return h.slice(0,i)+`<div class="dlrow"><button class="btn dlb" type="button" onclick="dlGo()">✨ ${q==='event'?'No date yet? Suggest a time':q==='goal'?'No end date? Suggest one':'No set deadline? Suggest one'}</button></div><div id="dlsg" class="${V.dls?'dlsg':''}" aria-live="polite">${V.dls?dlCard():''}</div>`+h.slice(i)};
+ return h.slice(0,i)+`<div class="dlrow"><button class="btn dlb" type="button" onclick="dlGo()">${IC('calq',16)} ${q==='event'?'No date yet? Suggest a time':q==='goal'?'No end date? Suggest one':'No set deadline? Suggest one'}</button></div><div id="dlsg" class="${V.dls?'dlsg':''}" aria-live="polite">${V.dls?dlCard():''}</div>`+h.slice(i)};
 const _dlAdd=dAdd;dAdd=function(){const s=V.dls,t=(dlV('dqt')||'').trim(),b={t:S.tasks.length,e:S.events.length,g:S.goals.length},q=V.dq||'task';const r=_dlAdd.apply(this,arguments);
  if(s&&s.q===q&&t){const arr=q==='task'?S.tasks:q==='event'?S.events:q==='goal'?S.goals:null,n=q==='task'?b.t:q==='event'?b.e:b.g;
   if(arr&&arr.length>n){const it=arr[arr.length-1],who=it.who||dWhoSel();chg(()=>{it.sdl=s.kind||1;
@@ -4767,5 +4783,66 @@ const _dlAdd=dAdd;dAdd=function(){const s=V.dls,t=(dlV('dqt')||'').trim(),b={t:S
    if(s.stepsOn&&s.steps.length)toast('Added with '+s.steps.length+' step'+(s.steps.length===1?'':'s'))}}
  V.dls=null;return r};
 const _dlClose=kClose;kClose=function(){V.dls=null;return _dlClose.apply(this,arguments)};
+
+/* ---------- Feasibility check in the Add form: capacity on the day and the days before ---------- */
+const FZW=m=>m&&m.kid?[420,1230]:[420,1320];/* waking window: 7am–10pm, kids 7am–8:30pm */
+function fzBusy(id,ds){const B=[],m=S.fam.find(x=>x.id===id),dow=pd(ds).getDay();let dem=0;
+ try{occRaw(ds).forEach(e=>{if(e.cx||e.note||!whoIds(e).includes(id))return;if(e.allDay){if(!(e.end&&e.end>e.date)||e.trip)B.push([0,1440,e.title]);return}B.push([e.s,e.e>e.s?e.e:e.s+60,e.title]);
+  if(e.trip){try{const p=tripPlan(e,ds);if(p)B.push([p.start,p.homeBy!=null?p.homeBy:e.e,'Travel for '+e.title])}catch(_){}}})}catch(_){}
+ try{const ad_=S.fam.filter(x=>!x.kid).map(x=>x.id);rtDue(ds,new Set()).forEach(c=>{if(!rtW(c).includes(id))return;const mn=+c.mins||30;if(rtT(c))B.push([+c.tm,+c.tm+mn,c.n]);else if(c.kind!=='act'&&!c.who)dem+=ad_.includes(id)?mn/ad_.length:0;else dem+=mn})}catch(_){}
+ const off=['12-25','01-01','07-04'].includes(ds.slice(5))||ds===dlNth(+ds.slice(0,4),11,4,4);
+ if(!off&&m&&m.work&&(m.work.days||[]).includes(dow)&&!B.some(b=>b[0]===0&&b[1]===1440))B.push([m.work.s-(+m.work.com||0),m.work.e+(+m.work.com||0),'Work']);
+ S.tasks.forEach(t=>{if(t.done||t.cx||!whoIds(t).includes(id))return;if(t.pin&&t.pin.ds===ds)B.push([t.pin.s,t.pin.s+(+t.est||30),t.title]);else if(!t.pin&&t.due===ds)dem+=+t.est||30});
+ return{B:B.sort((a,b)=>a[0]-b[0]),dem}}
+function fzFreeIn(B,a,b){let c=a,f=0;B.forEach(([x,y])=>{if(y<=c||x>=b)return;if(x>c)f+=Math.min(x,b)-c;c=Math.max(c,y)});if(c<b)f+=b-c;return f}
+function fzDay(ids,ds){/* the tightest person on the record decides; with a grown-up on it, kids' school days don't */let w=null;const gr=ids.filter(id=>{const m=S.fam.find(x=>x.id===id);return m&&!m.kid});
+ (gr.length?gr:ids).forEach(id=>{const m=S.fam.find(x=>x.id===id),[a,b]=FZW(m),{B,dem}=fzBusy(id,ds),fr=fzFreeIn(B,a,b),left=Math.round(fr-dem),tot=b-a;const r={id,ds,tot,left,pct:Math.max(0,Math.min(1,1-left/tot)),B};if(!w||r.left<w.left)w=r});
+ return w||{ds,tot:900,left:900,pct:0,B:[]}}
+function fzClash(ids,ds,s,e){const o=[];ids.forEach(id=>fzBusy(id,ds).B.forEach(([x,y,t])=>{if(x<e&&y>s&&!o.includes(t))o.push(t)}));return o}
+const fzH=m=>{m=Math.max(0,Math.round(m));const h=Math.floor(m/60),r=m%60;return h?(h+'h'+(r?' '+r+'m':'')):r+'m'};
+const fzTM=v=>{if(!v)return null;const[h,m]=v.split(':').map(Number);return h*60+m};
+const fzS=ds=>{const d=pd(ds);return['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]+' '+d.getDate()};
+const fzLv=p=>p>=.9?'bad':p>=.7?'wa':'ok';
+function fzCheck(){const q=V.dq||'task';if(q==='routine')return null;const ids=dWhoSel(),D=dlV('dqd'),title=(dlV('dqt')||'').trim();
+ if(q==='goal'){const s0=dlV('dqs0')||TODAY,e0=D,wk=+dlV('dqw')||0;if(!e0||!wk)return null;if(e0<=s0)return{lv:'bad',head:'The end is before the start',days:[],why:[]};
+  const n=Math.min(56,Math.max(7,dlDays(s0,e0))),days=[...Array(n)].map((_,i)=>dk(ad(pd(s0<TODAY?TODAY:s0),i)));const per=days.map(d=>fzDay(ids,d).left),avg=per.reduce((a,b)=>a+Math.max(0,b),0)/n*7/60;
+  const share=wk/Math.max(.1,avg),weeks=Math.max(1,dlDays(s0,e0)/7),lv=share<=.35?'ok':share<=.6?'wa':'bad';const r={lv,days:[],why:[]};
+  r.head=lv==='ok'?`${wk}h a week fits`:lv==='wa'?`${wk}h a week is a stretch`:`${wk}h a week won’t fit`;
+  r.why.push(`About ${Math.round(avg)}h a week is free after work, events, routines and other tasks${ids.length>1?' for the busiest person on it':''}.`);
+  if(lv!=='ok'){const wk2=Math.max(.5,Math.round(avg*.3*2)/2),ne=dk(ad(pd(s0),Math.ceil(wk*weeks/wk2)*7));r.why.push(`At a steadier ${wk2}h a week, the same total (${Math.round(wk*weeks)}h) ends around ${lbl(ne)}.`);r.rec={ds:ne,l:'End '+lbl(ne),wk:wk2}}
+  return r}
+ if(!D)return null;if(D<TODAY)return{lv:'bad',head:'That date has passed',days:[],why:['Pick today or later.'],rec:{ds:TODAY,l:'Use today'}};
+ const s=fzTM(dlV('dqs')),e0=fzTM(dlV('dqe')),from=dk(ad(pd(D),-3)),days=[];for(let x=from<TODAY?TODAY:from;x<=D;x=dk(ad(pd(x),1)))days.push(fzDay(ids,x));
+ const r={days,why:[]},last=days[days.length-1];
+ if(q==='event'||(q==='task'&&s!=null)){if(s==null){/* all-day event: just the day load */r.lv=fzLv(last.pct);r.head=r.lv==='ok'?'That day has room':r.lv==='wa'?'That day is busy':'That day is full';if(r.lv!=='ok')r.why.push(`${fzH(last.left)} free on ${lbl(D)}.`);return r}
+  const dur=e0!=null?(e0>s?e0-s:1440-s):q==='task'?Math.max(5,+dlV('dqm')||30):60,e=s+dur,cl=fzClash(ids,D,s,e),after=last.left-dur;
+  r.lv=cl.length?'bad':after<45?'wa':'ok';r.head=cl.length?'Conflicts with '+cl.slice(0,2).join(', ')+(cl.length>2?' and '+(cl.length-2)+' more':''):r.lv==='wa'?'Fits, but leaves the day packed':'Fits at that time';
+  if(!cl.length)r.why.push(`${fzH(Math.max(0,after))} still free that day after this.`);
+  const prev=days.slice(0,-1).filter(d=>d.pct>=.85);if(prev.length)r.why.push(`The days before are heavy too: ${prev.map(d=>lbl(d.ds).split(',')[0]).join(', ')}.`);
+  if(r.lv!=='ok'){/* same time on the nearest day that's clear, else a free slot the same day */let best=null;
+   for(let k=1;k<=10&&!best;k++)for(const sg of[1,-1]){const x=dk(ad(pd(D),k*sg));if(x<TODAY)continue;if(!fzClash(ids,x,s,e).length&&fzDay(ids,x).left-dur>=60){best={ds:x,s,l:lbl(x)+' at '+fm(s)};break}}
+   const [a,b]=FZW(S.fam.find(m=>m.id===ids[0]));let same=null;if(cl.length){const d0=fzDay(ids,D);let c=Math.max(a,D===TODAY?Math.ceil(dNowM()/15)*15+30:a);const BB=ids.flatMap(id=>fzBusy(id,D).B).sort((x,y)=>x[0]-y[0]);for(const[x,y]of BB){if(x-c>=dur&&c+dur<=b){same=c;break}c=Math.max(c,y)}if(same==null&&b-c>=dur)same=c;if(same!=null&&d0.left>=dur)same={ds:D,s:same,l:fm(same)+' the same day'};else same=null}
+   r.rec=same||best;if(r.rec)r.why.push('Recommended: '+r.rec.l+'.')}
+  return r}
+ /* a task with a due date and no set time: is there room to do it on the day or the days before? */
+ const est=Math.max(5,+dlV('dqm')||30),cap=days.reduce((a,d)=>a+Math.max(0,d.left),0),best=days.slice().sort((a,b)=>b.left-a.left)[0];
+ r.lv=cap>=est*2&&last.pct<.9?'ok':cap>=est?'wa':'bad';
+ r.head=r.lv==='ok'?'Doable by then':r.lv==='wa'?'Tight, but doable':'Not enough room before then';
+ r.why.push(`${fzH(cap)} free across ${days.length===1?lbl(D):lbl(days[0].ds).split(',')[0]+'–'+lbl(D).split(',')[0]} for ${fzH(est)} of work.`);
+ if(best&&best.left>=est&&r.lv!=='bad')r.why.push(`Most room on ${lbl(best.ds)} (${fzH(best.left)} free).`);
+ if(r.lv!=='ok'){let x=dk(ad(pd(D),1)),k=0;while(k++<21){const ws=[];for(let j=3;j>=0;j--){const y=dk(ad(pd(x),-j));if(y>=TODAY)ws.push(fzDay(ids,y))}const c2=ws.reduce((a,d)=>a+Math.max(0,d.left),0);if(c2>=est*2&&ws[ws.length-1].pct<.9)break;x=dk(ad(pd(x),1))}
+  if(k<=21){r.rec={ds:x,l:'Due '+lbl(x)};r.why.push(`Recommended: due ${lbl(x)}, when the days before have room.`)}}
+ return r}
+function fzCard(r){if(!r)return'';const lvT={ok:'Looks doable',wa:'Tight',bad:'Needs a change'};
+ const bars=r.days.length?`<div class="fzd" role="list">${r.days.map(d=>`<div class="fzb" role="listitem" aria-label="${E(lbl(d.ds))}: ${Math.round(d.pct*100)}% booked, ${E(fzH(d.left))} free"><span>${E(fzS(d.ds))}</span><i><b class="${fzLv(d.pct)}" style="width:${Math.round(d.pct*100)}%"></b></i><small>${E(fzH(d.left))} free</small></div>`).join('')}</div>`:'';
+ return`<div class="fzh ${r.lv}"><span class="fzdot" aria-hidden="true"></span><b>${E(r.head)}</b><em>${lvT[r.lv]}</em></div>${bars}${r.why.length?`<ul class="dlw">${r.why.map(w=>`<li>${E(w)}</li>`).join('')}</ul>`:''}${r.rec?`<button type="button" class="btn fzu" onclick="fzUse()">Use ${E(r.rec.l)}</button>`:''}`}
+let FZT=0,FZR=null;
+function fzUpdate(){clearTimeout(FZT);FZT=setTimeout(()=>{const box=document.getElementById('fzp');if(!box)return;let r=null;try{r=fzCheck()}catch(e){r=null}FZR=r;box.className=r?'fzp':'';box.innerHTML=fzCard(r)},120)}
+function fzUse(){const r=FZR&&FZR.rec;if(!r)return;if(V.dq==='goal'){dlSet('dqd',r.ds);if(r.wk)dlSet('dqw',String(r.wk))}else{dlSet('dqd',r.ds);if(r.s!=null){const s0=fzTM(dlV('dqs')),e0=fzTM(dlV('dqe'));dlSet('dqs',dlHM(r.s));if(s0!=null&&e0!=null&&e0>s0)dlSet('dqe',dlHM(r.s+(e0-s0)))}}fzUpdate()}
+/* hooks: the panel sits above the suggest button and refreshes as fields change */
+const _fzForm=dForm;dForm=function(){const h=_fzForm.apply(this,arguments),q=V.dq||'task';if(q==='routine')return h;const i=h.indexOf('<div class="dlrow">');if(i<0)return h;setTimeout(fzUpdate,0);
+ return h.slice(0,i)+'<div id="fzp" aria-live="polite"></div>'+h.slice(i)};
+['input','change'].forEach(t=>document.addEventListener(t,e=>{const id=e.target&&e.target.id||'';if(/^dq/.test(id)&&document.getElementById('fzp'))fzUpdate()},true));
+if(typeof dWhoTog==='function'){const _fzWho=dWhoTog;dWhoTog=function(){const r=_fzWho.apply(this,arguments);fzUpdate();return r}}
 
 </script></body></html>

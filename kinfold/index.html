@@ -5196,5 +5196,10 @@ function fkBack(s){if(!s)return;s.F.forEach(f=>{const el=document.getElementById
  if(s.act){const el=document.getElementById(s.act);if(el&&document.activeElement!==el){try{el.focus({preventScroll:true});if(s.ss!=null&&el.setSelectionRange)el.setSelectionRange(s.ss,s.se)}catch(e){}}}
  [...document.querySelectorAll('.kmd,.cfmc,#ked .kedc,.kedb')].forEach((x,i)=>{if(s.sc[i])x.scrollTop=s.sc[i]})}
 {const r0=render;render=function(){let s=null;try{s=fkSnap()}catch(e){}const x=r0.apply(this,arguments);try{fkBack(s)}catch(e){}return x}}
+/* calendar person filter: household routines belong to the person they name (School is Violet's),
+   ones with nobody named are for the whole household, and group keys count for each member */
+{const w0=cfWhoL;cfWhoL=function(x){let L;
+ if(x&&x.k==='hh'&&x.seg){const c=x.seg.c,w=c&&c.who;L=w?(Array.isArray(w)?w:[w]):S.fam.map(m=>m.id)}else L=w0(x);
+ return[...new Set((L||[]).flatMap(id=>{const g=gMem(id);return g&&g.length?g:[id]}))]}}
 
 </script></body></html>

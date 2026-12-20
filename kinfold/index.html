@@ -747,6 +747,21 @@ body.cfmon{overflow:hidden}
 .rstm{margin-top:10px;display:flex;flex-direction:column;gap:6px}.rstr{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
 .rstr label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mu)}.rstr input{min-width:120px}.rstr input[type=number]{min-width:80px;width:90px}
 .omin{margin-top:8px}.oml .rec{align-items:center;gap:10px}.oml .rec .btn{white-space:nowrap}
+.pytop .pyhd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.pyq{width:100%;margin:10px 0 8px;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;font:inherit;background:transparent;color:inherit}
+.pychips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.pychips .chip{border:1px solid var(--bd);background:transparent;border-radius:999px;padding:5px 10px;font:inherit;font-size:13px;color:inherit;cursor:pointer}
+.pychips .chip.on{background:var(--primary);color:#fff;border-color:transparent}.pychips .chip b{font-weight:700;margin-left:2px}
+.pyadd{margin-top:10px}.pyadd summary{cursor:pointer;font-weight:600;color:var(--primary);padding:4px 0}
+.pyc{padding:6px 12px}.pyh{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:baseline;gap:8px;padding:8px 0;cursor:pointer}.pyh b{font-size:15px}.pyh .pychev,.pygh .pychev{margin-left:auto;color:var(--mu)}
+.pyr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--bd)}.pyr.ing{padding-left:14px}
+.pyn{all:unset;box-sizing:border-box;flex:1;min-width:0;display:flex;align-items:center;gap:10px;cursor:pointer}
+.pyn img{width:34px;height:34px;border-radius:7px;object-fit:cover;flex:none}
+.pyt{display:flex;flex-direction:column;min-width:0}.pyt b{font-weight:600;font-size:14px;text-transform:capitalize;overflow:hidden;text-overflow:ellipsis}.pyt small{color:var(--mu);font-size:12.5px;display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}
+.pyst{display:flex;gap:4px;flex:none}.pyst button{width:34px;height:34px;border-radius:9px;border:1px solid var(--bd);background:transparent;font-size:18px;line-height:1;color:inherit;cursor:pointer}
+.pyb{font-size:11px;font-weight:600;padding:1px 6px;border-radius:999px;background:rgba(200,140,0,.14);color:var(--wa,#a60)}.pyb.bad{background:rgba(200,40,40,.12);color:var(--bad,#c33)}.pyb.out{background:var(--bd);color:var(--mu)}
+.pyg{border-top:1px solid var(--bd)}.pygh{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:8px;padding:8px 0;cursor:pointer}.pyn2{font-weight:500;font-size:12px;color:var(--mu);text-transform:none;margin-left:4px}.pygh .pyb{margin-left:6px}
+.pyed{flex-basis:100%;padding:8px 0 4px;display:flex;flex-direction:column;gap:6px}
+:root[data-theme=dark] .pychips .chip.on{color:#0b1419}
 </style></head><body><header class="kn"><div class="knw"><a class="klg" href="#" onclick="V.tab='dash';V.dp=0;V.dadd=0;kMenu(false);render();return false"><span class="klt"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="14" r="3"/></svg></span><h1 style="font:inherit;margin:0">Kinfold</h1></a><nav id="nav" aria-label="Sections"></nav><div class="kna"><button class="knp" onclick="kNew()" aria-label="New"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="knl">New</span></button><button class="kav ksb" onclick="shareOpen()" aria-label="Share Kinfold"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg><span>Share</span></button><div class="kuw"><button class="kav" id="kav" onclick="kUser()" aria-haspopup="menu" aria-expanded="false" aria-label="Account and appearance"></button><div id="kud" class="kud" role="menu" hidden></div></div><button class="knm" id="knm" onclick="kMenu()" aria-label="Menu: pages, share and settings" aria-haspopup="true" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div></div><div id="kmp" class="kmp" hidden></div></header><div class="wrap">
 <div class="hd kph"><div class="mu sm" id="sub"></div><div class="mu sm" id="clk"></div></div>
 <main id="app"></main>
@@ -5441,5 +5456,67 @@ function omLater(){omDef();const L=S.ordLater.slice().sort((a,b)=>a.ds<b.ds?1:a.
 {const a0=ibImportAll;ibImportAll=function(){ibDef();const before=S.ib.o.slice(),n0=S.orders.length,r=a0.apply(this,arguments);const left=new Set(S.ib.o.map(o=>o.key)),gone=before.filter(o=>!left.has(o.key));
  if(gone.length){gone.forEach(o=>{const nf=o.items.filter(i=>i.nf);if(!nf.length)return;const oo=S.orders.slice(n0).find(x=>x.ds===o.ds&&(x.store||'')===(o.store||''));omKeep(nf.map(i=>({...i,szl:i.sz||''})),o.ds,o.store,oo&&oo.id,'nf')});save();render()}return r}}
 try{omDef()}catch(e){}
+
+/* ---------- Pantry, easier to use: aisles, like items grouped with totals, compact rows with +/−, tap to edit ---------- */
+const PYCAT=[['frozen','Frozen',/frozen|edamame|waffle|dumpling|pizza|ice cream|popsicle/],
+ ['snacks','Snacks and sweets',/cracker|chip|pretzel|cookie|oreo|candy|snack|popcorn|straws|pouch|squeeze|protein bar|granola bar|\bbars?\b|macaron|chocolate(?! milk)|gummy|cheez/],
+ ['drinks','Drinks',/juice|water|seltzer|(?<!baking )soda|wine|beer|kombucha|coffee|\btea\b|cider|lemonade|smoothie/],
+ ['bakery','Bread and bakery',/\bbread\b|bagel|muffin|cheesecake|cake|tortilla|\bbuns?\b|rolls?$|croissant|pastr|loaf/],
+ ['dairy','Dairy and eggs',/cheese|gouda|gruyere|cheddar|babybel|yogurt|skyr|milk|kefir|^(?!.*peanut).*butter$|\beggs?\b|cream|hummus/],
+ ['meat','Meat and fish',/chicken(?!.*broth)|beef|turkey|salmon|pork|fish|filet|steak|bacon|sausage|shrimp|ham\b|tuna(?!.*can)/],
+ ['produce','Fruit and vegetables',/apple|banana|avocado|pepper|lettuce|squash|cabbage|carrot|garlic|onion|potato|tomato$|grape|berr|lemon|lime|orange$|spinach|kale|herb|cilantro|basil|cucumber|celery|broccoli|mushroom|zucchini|ginger$|fruit|melon|pear|peach/],
+ ['staples','Pasta, grains and baking',/flour|rice|pasta|penne|fusilli|rotini|spaghetti|noodle|ramen|ravioli|oat|cereal|lentil|bean|quinoa|sugar|baking|cocoa|yeast/],
+ ['jars','Sauces, cans and condiments',/sauce|broth|stock|soup|vinegar|oil\b|soy|crunch|pickle|pickled|peanut butter|jam|jelly|honey|syrup|ketchup|mustard|mayo|salsa|spice|salt\b|seasoning|can\b|canned/],
+ ['other','Other',/./]];
+const PYCN=Object.fromEntries(PYCAT.map(c=>[c[0],c[1]]));
+const PYPRE=[['dairy',/(cheese|yogurt|milk|kefir)$/],['jars',/pickle/],['staples',/baking|flour/],['meat',/chicken (tender|breast|thigh|wing|nugget)|tenders$/]];
+const pyCat=p=>{if(p.cat&&PYCN[p.cat])return p.cat;const n=String(p.n||'').toLowerCase();return((PYPRE.find(c=>c[1].test(n))||PYCAT.find(c=>c[2].test(n)))||['other'])[0]};
+const PYFAM=[['Butter',/^(?!.*peanut).*\bbutter$/],['Cheese',/cheese$|gouda|gruyere|babybel/],['Pasta',/pasta$|penne|fusilli|rotini|spaghetti|macaroni|linguine/],['Bread',/bread$|loaf$/],['Peppers',/peppers?$/],['Grapes',/grapes?$/],['Ramen',/ramen/],['Tea',/\btea$/],['Yogurt',/yogurt|skyr/],['Wine',/wine$/],['Pickles',/pickles?\b/],['Onions',/onions?$/],['Milk',/milk$/],['Beans',/beans?$/],['Apples',/apples?$/],['Oats',/oats$|oatmeal$/],['Rice',/rice$/],['Sparkling water',/seltzer|sparkling water/],['Chicken',/chicken(?!.*broth)/],['Butter',/butter$/]];
+function pyFam(p){if(p.fam)return String(p.fam).trim().replace(/^./,c=>c.toUpperCase());const n=String(p.n||'').toLowerCase(),r=PYFAM.find(f=>f[1].test(n));if(r)return r[0];const w0=n.replace(/[^a-z0-9 ]/g,' ').trim().split(/\s+/).pop()||n,w=/^(sauce|snacks?|powder|crunch|slices|mix|soup|spread|pack|bag)$/.test(w0)?n:w0;return w.replace(/^./,c=>c.toUpperCase())}
+/* amounts in words people use */
+const pyR=(n,d=1)=>{const f=10**d;return String(Math.round(n*f)/f)};
+const pyImp=p=>!/\bml\b|\bliters?\b|\bl\b|\bkg\b|\d\s*g\b/i.test(p&&p.szl||'');
+function pyNice(q,u,imp=true){u=nu(u);const t=UT[u];if(!t)return pyR(q,2)+(!u?(+q===1?' pack':' packs'):['ea','each','ct','count'].includes(u)?'':' '+u);
+ if(t[0]==='m'){const g=q*t[1];if(!imp)return g>=1000?pyR(g/1000,2)+' kg':pyR(g,0)+' g';const oz=g/28.3495;return oz>=16?pyR(oz/16,oz/16>=10?0:1)+' lb':pyR(oz,1)+' oz'}
+ const ml=q*t[1];if(!imp)return ml>=1000?pyR(ml/1000,2)+' L':pyR(ml,0)+' ml';const fo=ml/29.5735;return fo>=128?pyR(fo/128,1)+' gal':pyR(fo,fo>=20?0:1)+' fl oz'}
+function pyPack(p){const sz=p.szl&&parseSize(p.szl);if(!sz)return null;const per=nu(sz.u)===nu(p.u)?sz.n:cvu(sz.n,sz.u,p.u);return per>0?per:null}
+function pyAmt(p){if(p.q===''||p.q==null)return'have some, not counting';const q=+p.q;if(!(q>0))return'used up';const per=pyPack(p);
+ if(per){const k=q/per,r=Math.round(k);const sl=String(p.szl).replace(/\s+x\s+/gi,' × ');if(r>=1&&Math.abs(k-r)<.08)return r>1?(/×/.test(sl)?r+' packs of '+sl:r+' × '+sl):sl;if(k<1)return pyNice(q,p.u,pyImp(p))+' left of '+sl}
+ return pyNice(q,p.u,pyImp(p))}
+function pyStep(p){const per=pyPack(p);if(per)return per;const u=nu(p.u),t=UT[u];if(!t)return 1;return{oz:1,lb:.5,g:50,kg:.25,ml:236.588,l:.25,tsp:1,tbsp:1,cup:.5}[u]||1}
+const pyLow=p=>p.q!==''&&p.low!==''&&p.low!=null&&+p.q<=+p.low&&+p.q>0,pyOut=p=>p.q!==''&&p.q!=null&&!(+p.q>0),pyExp=p=>p.exp&&p.exp<TODAY,pySoon=p=>p.exp&&p.exp>=TODAY&&dsince(p.exp)>=-3;
+/* totals for a group: weight, volume and counts kept apart */
+function pyTot(L){const m={w:0,v:0,c:0,k:0,some:0},imp=L.every(pyImp);L.forEach(p=>{if(p.q===''||p.q==null){m.some++;return}const q=+p.q;if(!(q>0))return;const u=nu(p.u),t=UT[u];if(t){t[0]==='m'?m.w+=q*t[1]:m.v+=q*t[1]}else if(!u&&!/\b(ct|count)\b/i.test(p.szl||''))m.k+=q;else m.c+=q});
+ const out=[];if(m.w)out.push(pyNice(m.w,'g',imp));if(m.v)out.push(pyNice(m.v,'ml',imp));if(m.c)out.push(pyR(m.c,1)+' pcs');if(m.k)out.push(pyR(m.k,1)+(m.k===1?' pack':' packs'));if(m.some&&!out.length)out.push('have some');return out.join(' + ')||'none left'}
+function pyMatch(p){const q=(V.pyq||'').trim().toLowerCase();if(q&&!(p.n+' '+(p.prod||'')+' '+pyFam(p)).toLowerCase().includes(q))return false;const f=V.pyf||'all';
+ return f==='all'?!pyOut(p)||!!q:f==='low'?pyLow(p)||pyOut(p):f==='soon'?pyExp(p)||pySoon(p):f==='out'?pyOut(p):true}
+function pyAdj(id,dir){const p=S.pantry.find(x=>x.id===id);if(!p)return;chg(()=>{const s=pyStep(p),q=p.q===''?0:+p.q||0;p.q=Math.max(0,Math.round((q+dir*s)*100)/100);if(p.q===0&&dir<0)toast(p.n+' is used up')})}
+function pyBadges(p){return(pyOut(p)?'<span class="pyb out">used up</span>':pyLow(p)?'<span class="pyb lo">low</span>':'')+(pyExp(p)?'<span class="pyb bad">past use-by</span>':pySoon(p)?'<span class="pyb lo">use by '+E(lbl(p.exp))+'</span>':'')}
+function pyRow(p,inG){const open=V.pyo===p.id,u=p.img||p.iu;
+ return`<div class="pyr${open?' on':''}${inG?' ing':''}" data-id="${p.id}"><button class="pyn" onclick="V.pyo=V.pyo==='${p.id}'?null:'${p.id}';pyDraw()" aria-expanded="${open}">${u?`<img src="${E(u)}" alt="" width="34" height="34" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<span class="pyt"><b>${E(p.n)}</b><small>${E(pyAmt(p))}${pyBadges(p)}</small></span></button>
+ <span class="pyst"><button aria-label="One less ${E(p.n)}" onclick="pyAdj('${p.id}',-1)">−</button><button aria-label="One more ${E(p.n)}" onclick="pyAdj('${p.id}',1)">+</button></span>${open?pyEd(p):''}</div>`}
+function pyEd(p){return`<div class="pyed"><div class="f"><label>Name<input value="${E(p.n)}" onchange="if(this.value.trim())pnSet('${p.id}','n',this.value.trim())"></label><label>Amount<input type="number" min="0" step="any" value="${E(p.q)}" style="width:6em" onchange="pnSet('${p.id}','q',this.value)"></label><label>Unit<input value="${E(p.u)}" style="width:5em" onchange="pnSet('${p.id}','u',this.value)"></label><label>Low at<input type="number" min="0" step="any" value="${E(p.low)}" style="width:5em" onchange="pnSet('${p.id}','low',this.value)"></label><label>Use by<input type="date" value="${E(p.exp||'')}" onchange="pnSet('${p.id}','exp',this.value)"></label></div>
+ <div class="f"><label>Aisle<select onchange="pnSet('${p.id}','cat',this.value)">${PYCAT.map(c=>`<option value="${c[0]}" ${pyCat(p)===c[0]?'selected':''}>${c[1]}</option>`).join('')}</select></label><label>Group with<input value="${E(p.fam||'')}" placeholder="${E(pyFam(Object.assign({},p,{fam:''})))}" style="width:9em" onchange="pnSet('${p.id}','fam',this.value.trim())"></label></div>
+ ${p.from?`<div class="sm mu">From orders, last bought ${lbl(p.buy)}${paFrom(p)?' · '+(p.bq>1?p.bq+' × ':'')+paFrom(p):''}</div>`:''}${thumbBox(p)}
+ <div class="ctl"><button class="ab" onclick="V.pyo=null;pyDraw()">Done</button><button class="ab" onclick="pyGroc('${p.id}')">Add to grocery</button><button class="ab" style="color:var(--bad)" onclick="pyRm('${p.id}')">Remove</button></div></div>`}
+function pyList(){const L=S.pantry.filter(pyMatch),q=(V.pyq||'').trim();if(!S.pantry.length)return'<div class="card mu">Nothing recorded yet. Add what you have so suggestions and “used up” tracking are real. A blank amount means “have it, not counting”.</div>';
+ if(!L.length)return`<div class="card mu">${q?'Nothing matches “'+E(q)+'”.':V.pyf==='low'?'Nothing is running low.':V.pyf==='soon'?'Nothing needs using up soon.':V.pyf==='out'?'Nothing is used up.':'Nothing to show.'}</div>`;
+ const fx=V.pyfx||(V.pyfx={}),cx=V.pycx||(V.pycx={});
+ return PYCAT.map(([c,cn])=>{const A=L.filter(p=>pyCat(p)===c);if(!A.length)return'';const F={};A.forEach(p=>{const f=pyFam(p),k=nn(f);(F[k]=F[k]||{l:f,L:[]}).L.push(p);if(/s$/i.test(f))F[k].l=f});
+  const kn=k=>F[k].L.length>1?F[k].l:F[k].L[0].n,keys=Object.keys(F).sort((a,b)=>kn(a).localeCompare(kn(b))),shut=cx[c]&&!q;
+  return`<div class="card pyc"><button class="pyh" onclick="V.pycx[${JSON.stringify(c).replace(/"/g,'&quot;')}]=!V.pycx['${c}'];pyDraw()" aria-expanded="${!shut}"><b>${E(cn)}</b><span class="mu sm">${A.length} item${A.length===1?'':'s'}</span><span class="pychev">${shut?'▸':'▾'}</span></button>
+  ${shut?'':keys.map(k=>{const G=F[k].L.sort((a,b)=>a.n.localeCompare(b.n)),lb=F[k].l;if(G.length===1)return pyRow(G[0],0);const key=c+'|'+k,op=fx[key]||!!q||G.some(p=>p.id===V.pyo),warn=G.some(p=>pyLow(p)||pyExp(p)||pySoon(p));
+   return`<div class="pyg${op?' on':''}"><button class="pygh" onclick="V.pyfx[${JSON.stringify(key).replace(/"/g,'&quot;')}]=!${op?1:0};pyDraw()" aria-expanded="${op}"><span class="pyt"><b>${E(lb)} <span class="pyn2">${G.length} kinds</span>${warn?'<span class="pyb lo">check</span>':''}</b><small>${E(pyTot(G))} in all${op?'':' · '+G.map(p=>E(p.n)).join(', ')}</small></span><span class="pychev">${op?'▾':'▸'}</span></button>${op?G.map(p=>pyRow(p,1)).join(''):''}</div>`}).join('')}</div>`}).join('')}
+function pyDraw(){const el=document.getElementById('pyl');if(!el)return render();const y=window.scrollY;el.innerHTML=pyList();pyHead();window.scrollTo(0,y)}
+function pyHead(){const el=document.getElementById('pyh');if(el)el.innerHTML=pyChips()}
+function pyChips(){const P=S.pantry,n={all:P.filter(p=>!pyOut(p)).length,low:P.filter(p=>pyLow(p)||pyOut(p)).length,soon:P.filter(p=>pyExp(p)||pySoon(p)).length,out:P.filter(pyOut).length},f=V.pyf||'all';
+ return[['all','In the house'],['low','Low or used up'],['soon','Use soon'],['out','Used up']].map(([k,l])=>`<button class="chip${f===k?' on':''}" aria-pressed="${f===k}" onclick="V.pyf='${k}';pyDraw()">${l} <b>${n[k]}</b></button>`).join('')+``}
+hmPantry=function(){return`${paCard()}<div class="card"><b>What’s in the house</b><div class="f"><label>Item<input id="pn"></label><label>Amount<input id="pq" type="number" min="0" step="any"></label><label>Unit<input id="pu" placeholder="cup, lb, g, can…" style="width:7em"></label><label>Low at<input id="pl" type="number" min="0" step="any" style="width:5em"></label><label>Use by<input id="pe" type="date"></label><button class="btn pri" onclick="pnAdd()">Add</button></div>
+ <label class="sm">Or paste a list (one per line, like “2 lb chicken thighs”)<textarea id="pp" rows="3" style="width:100%"></textarea></label><div class="ctl"><button class="btn" onclick="pnPaste()">Add pasted items</button></div></div>
+ <div class="card pytop"><div class="pyhd"><b>Pantry</b><span class="sm mu">${S.pantry.filter(p=>!pyOut(p)).length} items on hand</span></div><div class="sm mu">Like items are grouped with their total. Tap an item to edit it; − and + change it by one package. Amounts also drop when you tick a planned meal as made, and anything that runs low lands on the grocery list.</div>
+ <input class="pyq" type="search" placeholder="Search the pantry" value="${E(V.pyq||'')}" oninput="V.pyq=this.value;pyDraw()" aria-label="Search the pantry"><div class="pychips" id="pyh">${pyChips()}</div></div>
+ <div id="pyl">${pyList()}</div>`}
+function pyGroc(id){const p=S.pantry.find(x=>x.id===id);if(!p)return;let ok;chg(()=>{ok=addGroc(p.n,'','','from the pantry')});toast(ok?'Added to the grocery list':'Already on the grocery list')}
+function pyRm(id){const p=S.pantry.find(x=>x.id===id);if(!p||!confirm('Remove '+p.n+' from the pantry?'))return;V.pyo=null;del('pantry',id)}
 
 </script></body></html>

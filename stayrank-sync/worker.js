@@ -1,10 +1,13 @@
 // StayRank sync: stores each shared trip in Workers KV so everyone with the trip link sees the same stays, votes, rooms and costs.
-// Deploy: create a Cloudflare Worker named "stayrank-sync", paste this whole file, and bind a KV namespace
+// Deploy: the GitHub workflow .github/workflows/stayrank-sync.yml deploys it (see README). By hand: create a Worker named "stayrank-sync", paste this file, and bind a KV namespace
 // to it under the variable name STAYRANK (Settings → Bindings → KV namespace). No secrets or cron are needed.
 // Each trip is identified by a private trip code that StayRank creates; the code is never stored,
 // only a SHA-256 hash of it is used as the storage key.
 // It also looks up listing details (GET /v1/import?url=…) so pasting an Airbnb, VRBO or Booking.com link fills
 // in the stay. Optional: add a secret named FIRECRAWL_API_KEY to fall back to Firecrawl when a site blocks the lookup.
+// Accounts: people sign in with a passkey (Face ID, Touch ID, Windows Hello, Android screen lock) or a backup code,
+// and their account remembers which trips they belong to, so every device they sign in on shows the same trips.
+// Group codes: a short code like K7QM-4XPA stands in for a trip's long private code when inviting people.
 
 const ORIGINS = ['https://elijahsmith114.github.io', 'http://localhost:8766'];
 const MAX = 5 * 1024 * 1024; // 5 MB per trip
@@ -13,7 +16,7 @@ function cors(req) {
   const o = req.headers.get('Origin') || '';
   return {
     'Access-Control-Allow-Origin': ORIGINS.includes(o) ? o : ORIGINS[0],
-    'Access-Control-Allow-Methods': 'GET, PUT, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, PUT, POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Authorization, Content-Type',
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
@@ -139,13 +142,235 @@ async function handleImport(req, env, url) {
   return json(req, { ok: true, via, url: target.toString(), fields: result.fields, text: result.text.slice(0, 200000) });
 }
 
+
+/* ---------- helpers for accounts and group codes ---------- */
+const b64u = buf => { let s = ''; new Uint8Array(buf).forEach(c => s += String.fromCharCode(c)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64u = s => Uint8Array.from(atob(String(s).replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((String(s).length + 3) % 4)), c => c.charCodeAt(0));
+const rand = n => b64u(crypto.getRandomValues(new Uint8Array(n)));
+const sha = async s => new Uint8Array(await crypto.subtle.digest('SHA-256', typeof s === 'string' ? enc.encode(s) : s));
+const shaHex = async s => hex(await sha(s));
+const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // no 0/O, 1/I/L
+const readable = n => { const b = crypto.getRandomValues(new Uint8Array(n)); let o = ''; for (const x of b) o += ALPHA[x % 31]; return o; };
+const bodyOf = async req => { try { return await req.json(); } catch { return null; } };
+const isB64u = (s, min = 16, max = 1400) => typeof s === 'string' && s.length >= min && s.length <= max && /^[A-Za-z0-9_-]+$/.test(s);
+const YEAR = 365 * 24 * 3600, SESSION = 180 * 24 * 3600;
+
+/* passkeys are tied to the site that asked for them */
+function rpFor(req) {
+  const origin = req.headers.get('Origin') || '';
+  if (!ORIGINS.includes(origin)) return null;
+  return { origin, id: new URL(origin).hostname };
+}
+async function takeChallenge(env, ch, type, rp) {
+  if (!isB64u(ch, 20, 100)) return null;
+  const k = 'chal:' + ch, c = await env.STAYRANK.get(k, 'json');
+  if (!c) return null;
+  await env.STAYRANK.delete(k); // each challenge works once
+  return c.type === type && c.origin === rp.origin && c.exp > Date.now() ? c : null;
+}
+function checkClient(cdBytes, type, ch, rp) {
+  let cd; try { cd = JSON.parse(new TextDecoder().decode(cdBytes)); } catch { return false; }
+  return cd.type === type && cd.challenge === ch && cd.origin === rp.origin;
+}
+async function importKey(spki, alg) {
+  if (alg === -7) return crypto.subtle.importKey('spki', spki, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+  if (alg === -257) return crypto.subtle.importKey('spki', spki, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+  throw new Error('alg');
+}
+// ECDSA signatures arrive DER-encoded; WebCrypto wants the raw 64-byte form
+function derToRaw(der) {
+  let i = 2; if (der[1] & 0x80) i = 2 + (der[1] & 0x7f);
+  const part = () => { if (der[i++] !== 2) throw new Error('der'); const len = der[i++]; let v = der.slice(i, i + len); i += len; while (v.length > 32 && v[0] === 0) v = v.slice(1); const o = new Uint8Array(32); o.set(v, 32 - v.length); return o; };
+  const out = new Uint8Array(64); out.set(part(), 0); out.set(part(), 32); return out;
+}
+const pub = u => ({ name: u.name, created: u.created, passkeys: u.creds.length, trips: u.trips || {} });
+async function newSession(env, uid) {
+  const token = rand(32);
+  await env.STAYRANK.put('sess:' + await shaHex(token), JSON.stringify({ uid, at: Date.now() }), { expirationTtl: SESSION });
+  return token;
+}
+async function newRecovery(env, user) {
+  if (user.rec) await env.STAYRANK.delete('rec:' + user.rec);
+  const code = readable(16).match(/.{4}/g).join('-');
+  user.rec = await shaHex('stayrank-rec:' + code.replace(/-/g, ''));
+  await env.STAYRANK.put('rec:' + user.rec, user.uid);
+  return code;
+}
+async function sessionUser(req, env) {
+  const tok = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '').trim();
+  if (!isB64u(tok, 40, 60)) return null;
+  const s = await env.STAYRANK.get('sess:' + await shaHex(tok), 'json');
+  if (!s) return null;
+  const user = await env.STAYRANK.get('user:' + s.uid, 'json');
+  return user ? { user, tok } : null;
+}
+const saveUser = (env, u) => env.STAYRANK.put('user:' + u.uid, JSON.stringify(u));
+const cleanName = n => String(n || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+const TRIP_CODE = /^[A-Za-z0-9-]{24,128}$/;
+
+async function handleAuth(req, env, path) {
+  const rp = rpFor(req);
+  if (!rp) return json(req, { error: 'origin' }, 403);
+  if (req.method !== 'POST') return json(req, { error: 'method' }, 405);
+  const b = (await bodyOf(req)) || {};
+
+  // a new passkey: a new account, or another device for a signed-in account
+  if (path === '/v1/auth/register/options') {
+    const me = await sessionUser(req, env);
+    const ch = rand(32), uid = me ? me.user.uid : rand(16);
+    await env.STAYRANK.put('chal:' + ch, JSON.stringify({ type: 'reg', uid, existing: !!me, origin: rp.origin, exp: Date.now() + 300000 }), { expirationTtl: 300 });
+    return json(req, { challenge: ch, rp: { id: rp.id, name: 'StayRank' }, user: { id: uid }, exclude: me ? me.user.creds.map(c => c.id) : [] });
+  }
+  if (path === '/v1/auth/register/verify') {
+    const c = await takeChallenge(env, b.challenge, 'reg', rp);
+    if (!c) return json(req, { error: 'challenge' }, 400);
+    if (!isB64u(b.id, 16, 1400) || !isB64u(b.clientDataJSON, 20, 4000) || !isB64u(b.publicKey, 40, 1400) || ![-7, -257].includes(b.alg)) return json(req, { error: 'bad_body' }, 400);
+    if (!checkClient(unb64u(b.clientDataJSON), 'webauthn.create', b.challenge, rp)) return json(req, { error: 'client_data' }, 400);
+    try { await importKey(unb64u(b.publicKey), b.alg); } catch { return json(req, { error: 'bad_key' }, 400); }
+    if (await env.STAYRANK.get('cred:' + b.id)) return json(req, { error: 'exists' }, 409);
+    let user = c.existing ? await env.STAYRANK.get('user:' + c.uid, 'json') : null;
+    if (c.existing && !user) return json(req, { error: 'no_account' }, 400);
+    let recovery = null;
+    if (!user) {
+      const name = cleanName(b.name);
+      if (!name) return json(req, { error: 'name' }, 400);
+      user = { uid: c.uid, name, created: Date.now(), creds: [], trips: {} };
+      recovery = await newRecovery(env, user);
+    }
+    user.creds.push({ id: b.id, pk: b.publicKey, alg: b.alg, at: Date.now(), label: cleanName(b.label).slice(0, 40) });
+    await env.STAYRANK.put('cred:' + b.id, user.uid);
+    await saveUser(env, user);
+    const token = c.existing ? null : await newSession(env, user.uid);
+    return json(req, { token, recovery, user: pub(user) });
+  }
+  if (path === '/v1/auth/login/options') {
+    const ch = rand(32);
+    await env.STAYRANK.put('chal:' + ch, JSON.stringify({ type: 'login', origin: rp.origin, exp: Date.now() + 300000 }), { expirationTtl: 300 });
+    return json(req, { challenge: ch, rpId: rp.id });
+  }
+  if (path === '/v1/auth/login/verify') {
+    const c = await takeChallenge(env, b.challenge, 'login', rp);
+    if (!c) return json(req, { error: 'challenge' }, 400);
+    if (!isB64u(b.id, 16, 1400) || !isB64u(b.clientDataJSON, 20, 4000) || !isB64u(b.authenticatorData, 40, 4000) || !isB64u(b.signature, 40, 1400)) return json(req, { error: 'bad_body' }, 400);
+    const uid = await env.STAYRANK.get('cred:' + b.id);
+    const user = uid && await env.STAYRANK.get('user:' + uid, 'json');
+    const cred = user && user.creds.find(x => x.id === b.id);
+    if (!cred) return json(req, { error: 'unknown_passkey' }, 404);
+    const cd = unb64u(b.clientDataJSON), ad = unb64u(b.authenticatorData);
+    if (!checkClient(cd, 'webauthn.get', b.challenge, rp)) return json(req, { error: 'client_data' }, 400);
+    const rpHash = await sha(rp.id);
+    if (ad.length < 37 || rpHash.some((x, i) => ad[i] !== x) || !(ad[32] & 1)) return json(req, { error: 'auth_data' }, 400);
+    const signed = new Uint8Array(ad.length + 32); signed.set(ad); signed.set(await sha(cd), ad.length);
+    let ok = false;
+    try {
+      const key = await importKey(unb64u(cred.pk), cred.alg), sig = unb64u(b.signature);
+      ok = cred.alg === -7
+        ? await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, derToRaw(sig), signed)
+        : await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, sig, signed);
+    } catch { ok = false; }
+    if (!ok) return json(req, { error: 'signature' }, 401);
+    return json(req, { token: await newSession(env, user.uid), user: pub(user) });
+  }
+  if (path === '/v1/auth/recover') {
+    const code = String(b.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (code.length !== 16) return json(req, { error: 'bad_code' }, 400);
+    const uid = await env.STAYRANK.get('rec:' + await shaHex('stayrank-rec:' + code));
+    const user = uid && await env.STAYRANK.get('user:' + uid, 'json');
+    if (!user) return json(req, { error: 'unknown_code' }, 404);
+    return json(req, { token: await newSession(env, user.uid), user: pub(user) });
+  }
+  if (path === '/v1/auth/logout') {
+    const tok = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '').trim();
+    if (isB64u(tok, 40, 60)) await env.STAYRANK.delete('sess:' + await shaHex(tok));
+    return json(req, { ok: true });
+  }
+  return json(req, { error: 'not_found' }, 404);
+}
+
+/* the signed-in person's account: name and the trips they belong to */
+async function handleMe(req, env, path) {
+  const me = await sessionUser(req, env);
+  if (!me) return json(req, { error: 'signed_out' }, 401);
+  const u = me.user;
+  if (path === '/v1/me' && req.method === 'GET') return json(req, { user: pub(u) });
+  if (path === '/v1/me' && req.method === 'PUT') {
+    const b = (await bodyOf(req)) || {};
+    if (b.name !== undefined) { const n = cleanName(b.name); if (n) u.name = n; }
+    // trips merge one by one, newest change wins, so two devices can update at once
+    const incoming = b.trips && typeof b.trips === 'object' ? b.trips : {};
+    u.trips = u.trips || {};
+    for (const [code, e] of Object.entries(incoming).slice(0, 500)) {
+      if (!TRIP_CODE.test(code) || !e || typeof e.u !== 'number') continue;
+      const cur = u.trips[code];
+      if (cur && cur.u >= e.u) continue;
+      u.trips[code] = e.del ? { del: 1, u: e.u } : { name: cleanName(e.name), me: typeof e.me === 'string' ? e.me.slice(0, 40) : '', u: e.u };
+    }
+    if (Object.keys(u.trips).length > 1000) return json(req, { error: 'too_many' }, 413);
+    await saveUser(env, u);
+    return json(req, { user: pub(u) });
+  }
+  if (path === '/v1/me/recovery' && req.method === 'POST') {
+    const code = await newRecovery(env, u); await saveUser(env, u);
+    return json(req, { recovery: code });
+  }
+  return json(req, { error: 'not_found' }, 404);
+}
+
+/* short group codes: the trip's long code is stored encrypted with a key made from the short code */
+async function inviteKey(short) {
+  const raw = await sha('stayrank-invite-key:' + short);
+  return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+}
+const inviteSlot = async short => 'inv:' + await shaHex('stayrank-invite:' + short);
+const cleanShort = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+async function handleInvite(req, env, url) {
+  if (req.method === 'GET') {
+    const short = cleanShort(url.searchParams.get('c'));
+    if (short.length !== 8 || [...short].some(ch => !ALPHA.includes(ch))) return json(req, { error: 'bad_code' }, 400);
+    const rec = await env.STAYRANK.get(await inviteSlot(short), 'json');
+    if (!rec) return json(req, { error: 'unknown_code' }, 404);
+    try {
+      const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64u(rec.iv) }, await inviteKey(short), unb64u(rec.ct));
+      return json(req, { code: new TextDecoder().decode(pt) });
+    } catch { return json(req, { error: 'unknown_code' }, 404); }
+  }
+  if (req.method === 'POST') {
+    // only someone who already has the trip's long code can make a group code for it
+    const code = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '').trim();
+    if (!TRIP_CODE.test(code)) return json(req, { error: 'bad_code' }, 401);
+    const b = (await bodyOf(req)) || {}, tripHash = await keyFor(code);
+    const store = async short => {
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await inviteKey(short), enc.encode(code));
+      await env.STAYRANK.put(await inviteSlot(short), JSON.stringify({ trip: tripHash, iv: b64u(iv), ct: b64u(ct) }), { expirationTtl: YEAR });
+    };
+    const want = cleanShort(b.short);
+    if (want.length === 8) {
+      const cur = await env.STAYRANK.get(await inviteSlot(want), 'json');
+      if (cur && cur.trip === tripHash) { await store(want); return json(req, { short: want }); }
+      if (!cur && [...want].every(ch => ALPHA.includes(ch))) { await store(want); return json(req, { short: want }); }
+    }
+    for (let i = 0; i < 5; i++) {
+      const short = readable(8);
+      if (await env.STAYRANK.get(await inviteSlot(short))) continue;
+      await store(short);
+      return json(req, { short });
+    }
+    return json(req, { error: 'busy' }, 503);
+  }
+  return json(req, { error: 'method' }, 405);
+}
+
 export default {
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
     const url = new URL(req.url);
-    if (url.pathname === '/') return json(req, { ok: true, app: 'stayrank-sync', import: true, firecrawl: !!env.FIRECRAWL_API_KEY });
+    if (url.pathname === '/') return json(req, { ok: true, app: 'stayrank-sync', import: true, accounts: true, invites: true, firecrawl: !!env.FIRECRAWL_API_KEY });
     if (url.pathname === '/v1/import' && req.method === 'GET') return handleImport(req, env, url);
     if (!env.STAYRANK) return json(req, { error: 'kv_not_bound' }, 500);
+    if (url.pathname.startsWith('/v1/auth/')) return handleAuth(req, env, url.pathname);
+    if (url.pathname === '/v1/me' || url.pathname.startsWith('/v1/me/')) return handleMe(req, env, url.pathname);
+    if (url.pathname === '/v1/invite') return handleInvite(req, env, url);
     if (url.pathname !== '/v1/trip') return json(req, { error: 'not_found' }, 404);
 
     const code = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '').trim();

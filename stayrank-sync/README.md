@@ -61,3 +61,33 @@ are missing, and only when the trip has dates.
 - Only `https://elijahsmith114.github.io` (and `http://localhost:8766` for testing) may call it.
 - Trips untouched for a year expire. Limit: 5 MB per trip.
 - `/v1/import` only fetches pages from listing sites (Airbnb, VRBO, Booking.com, Expedia, Hotels.com and a few others).
+
+## Accounts (passkeys)
+
+People can sign in so their trips follow them to every device. There is no password and nothing to
+configure: sign-in uses passkeys (Face ID, Touch ID, Windows Hello, an Android screen lock, or a phone
+scanned from a computer), with a backup code for devices that can't use passkeys.
+
+- `POST /v1/auth/register/options` and `/v1/auth/register/verify` create an account, or add a passkey
+  to a signed-in account. `POST /v1/auth/login/options` and `/v1/auth/login/verify` sign in.
+  `POST /v1/auth/recover` signs in with a backup code. `POST /v1/auth/logout` ends the session.
+- The Worker checks each passkey signature itself (WebCrypto, ES256 or RS256). Challenges work once
+  and expire after 5 minutes. Passkeys are tied to the site that made them (`elijahsmith114.github.io`).
+- `GET /v1/me` and `PUT /v1/me` (with `Authorization: Bearer <session>`) read and update the account's
+  name and its list of trips (trip code, trip name, and which person you are in it). Changes merge
+  per trip, newest first. `POST /v1/me/recovery` makes a new backup code and retires the old one.
+- Sessions last 180 days. Session tokens and backup codes are only stored as SHA-256 hashes.
+
+## Group codes
+
+`POST /v1/invite` (with the trip code) returns a short group code like `K7QM-4XPA`, and
+`GET /v1/invite?c=K7QM4XPA` turns it back into the trip code. The trip code is stored encrypted
+(AES-GCM) with a key made from the group code, under a hashed key, so the stored data alone doesn't
+reveal any trip. Group codes use 8 characters without look-alikes (no 0/O or 1/I/L) and last a year
+from their last use.
+
+## Free plan limits
+
+Workers KV's free plan allows about 1,000 writes and 100,000 reads a day. Every trip save, sign-in
+and group code uses a few writes, which is plenty for friends and family. If the app ever reports
+sync errors on a busy day, the paid Workers plan raises these limits.

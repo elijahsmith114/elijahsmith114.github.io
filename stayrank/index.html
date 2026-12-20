@@ -172,6 +172,11 @@ details>summary{cursor:pointer;font-weight:650}
 .note.info{background:var(--accent-soft)}
 .note.bad{background:var(--danger-soft)}
 .note.warn{background:var(--warn-soft)}
+.avatar{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;font-weight:800;font-size:13px;flex:none;vertical-align:middle}
+.groupcode{background:var(--panel2);border-radius:14px;padding:12px 16px;margin-top:10px;text-align:center}
+.groupcode .gc{font:800 34px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em;user-select:all}
+.qrbox{display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff;border-radius:14px;padding:12px;width:max-content}
+.qrbox svg{width:220px;height:220px;display:block}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
 .confetti i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall 2.6s linear forwards}
 @keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
@@ -329,7 +334,7 @@ function mergeTrip(a, b) {
   });
   return out;
 }
-function shareable(t) { const c = JSON.parse(JSON.stringify(t)); delete c.rev; delete c.changed; delete c.synced; delete c.dirty; return c; }
+function shareable(t) { const c = JSON.parse(JSON.stringify(t)); delete c.rev; delete c.changed; delete c.synced; delete c.dirty; delete c.acctAt; delete c.acctMe; delete c.demo; return c; }
 
 /* ---------- sync with the StayRank Worker ---------- */
 function syncUrl() { return (DB.settings.syncUrl || DEFAULT_SYNC).replace(/\/+$/, ''); }
@@ -379,30 +384,190 @@ async function pullTrip(t, quiet) {
   } catch (e) { setSync(t, 'err', 'Offline'); }
 }
 function newCode() { return 'sr-' + uid(30); }
-async function startSharing(t) {
+async function startSharing(t, quiet) {
   t.code = newCode(); t.rev = 0; persist();
   setSync(t, 'busy', 'Saving…');
   await pushTrip(t);
-  render();
+  if (!quiet) render();
+  ensureInvite(t);
+}
+/* group codes like K7QM-4XPA: short to type, the sync service turns them back into the trip's private code */
+const GROUP_ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+function groupCodeOf(txt) {
+  const s = String(txt || '').trim(), m = s.match(/[#&?]j=([A-Za-z0-9-]+)/);
+  const c = (m ? m[1] : s).toUpperCase().replace(/[^A-Z0-9]/g, '');
+  return c.length === 8 && [...c].every(ch => GROUP_ALPHA.includes(ch)) ? c : '';
+}
+const fmtGroup = c => c ? c.slice(0, 4) + '-' + c.slice(4) : '';
+const groupLink = t => location.origin + location.pathname + '#j=' + fmtGroup(t.meta.invite);
+const inviteChecked = {};
+async function ensureInvite(t) {
+  if (!t || !t.code || inviteChecked[t.id]) return;
+  inviteChecked[t.id] = true;
+  try {
+    const r = await fetch(syncUrl() + '/v1/invite', { method: 'POST', headers: { Authorization: 'Bearer ' + t.code, 'Content-Type': 'application/json' }, body: JSON.stringify({ short: t.meta.invite || '' }), cache: 'no-store' });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.short && j.short !== t.meta.invite) { patch('meta', null, { invite: j.short }, t); safeRender(); }
+    if (!r.ok) inviteChecked[t.id] = false;
+  } catch (e) { inviteChecked[t.id] = false; }
+}
+async function addRemoteTrip(code, opts = {}) {
+  const { status, j } = await api(code, 'GET');
+  if (status !== 200 || !j.data) return { status, t: null };
+  const t = normalizeTrip(j.data);
+  t.id = uid(); t.code = code; t.rev = j.rev; t.created = now(); t.acctAt = opts.acctAt || now();
+  DB.trips[t.id] = t; DB.order[opts.end ? 'push' : 'unshift'](t.id);
+  if (opts.me && t.people[opts.me] && !t.people[opts.me].del) DB.me[t.id] = t.acctMe = opts.me;
+  persist();
+  return { status, t };
 }
 async function joinTrip(code) {
   code = code.trim();
+  const g = groupCodeOf(code);
+  if (g && !/sr-[A-Za-z0-9-]{20,}/.test(code)) {
+    toast('Looking up the group code…');
+    try {
+      const r = await fetch(syncUrl() + '/v1/invite?c=' + g, { cache: 'no-store' }); const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.code) { toast(r.status === 404 ? 'No trip found for that group code. Check the letters and try again.' : 'Could not reach the sync service (' + r.status + ')'); return false; }
+      code = j.code;
+    } catch (e) { toast('Could not reach the sync service. Check your connection.'); return false; }
+  }
   const m = code.match(/sr-[A-Za-z0-9-]{20,}/); if (m) code = m[0];
   if (!/^[A-Za-z0-9-]{24,128}$/.test(code)) { toast('That does not look like a StayRank trip link'); return false; }
   const existing = Object.values(DB.trips).find(x => x.code === code);
   if (existing) { openTrip(existing.id); return true; }
   toast('Joining trip…');
   try {
-    const { status, j } = await api(code, 'GET');
-    if (status !== 200 || !j.data) { toast(status === 200 ? 'No trip found for that link' : 'Could not reach the sync service (' + status + ')'); return false; }
-    const t = normalizeTrip(j.data);
-    t.id = uid(); t.code = code; t.rev = j.rev; t.created = now();
-    DB.trips[t.id] = t; DB.order.unshift(t.id); persist();
-    openTrip(t.id);
+    const { status, t } = await addRemoteTrip(code);
+    if (!t) { toast(status === 200 ? 'No trip found for that link' : 'Could not reach the sync service (' + status + ')'); return false; }
+    openTrip(t.id); acctSoon();
     setTimeout(() => askWho(t), 200);
     return true;
   } catch (e) { toast('Could not reach the sync service. Check your connection.'); return false; }
 }
+/* ---------- accounts: sign in with a passkey, and your trips follow you to every device ---------- */
+const b64u = buf => { let s = ''; new Uint8Array(buf).forEach(c => s += String.fromCharCode(c)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+const signedIn = () => !!(DB.acct && DB.acct.token);
+const passkeysOk = () => !!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.create && window.isSecureContext);
+async function acctApi(path, method = 'GET', body) {
+  const h = { 'Content-Type': 'application/json' }; if (signedIn()) h.Authorization = 'Bearer ' + DB.acct.token;
+  const r = await fetch(syncUrl() + path, { method, headers: h, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' });
+  return { status: r.status, j: await r.json().catch(() => ({})) };
+}
+// challenges are fetched ahead of time so the passkey prompt opens straight from the tap (Safari needs that)
+const AUTH = {};
+async function authOpts(kind, fresh) {
+  const c = AUTH[kind]; if (c && !fresh && now() - c.at < 240000) return c;
+  const path = kind === 'login' ? '/v1/auth/login/options' : '/v1/auth/register/options';
+  const { status, j } = await acctApi(path, 'POST', {});
+  if (status !== 200) throw new Error(status === 403 ? 'origin' : 'service');
+  return (AUTH[kind] = Object.assign(j, { at: now() }));
+}
+function prefetchAuth() { if (!passkeysOk()) return; (signedIn() ? ['add'] : ['login', 'reg']).forEach(k => authOpts(k).catch(() => { })); }
+function deviceLabel() { const u = navigator.userAgent; return /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) ? 'iPad' : /Android/.test(u) ? 'Android' : /Mac/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows' : /CrOS/.test(u) ? 'Chromebook' : /Linux/.test(u) ? 'Linux' : 'Device'; }
+function passkeyError(e) {
+  if (e && e.name === 'NotAllowedError') return 'Passkey cancelled or timed out.';
+  if (e && e.name === 'InvalidStateError') return 'This device already has a StayRank passkey for that account.';
+  if (e && e.message === 'old') return 'This browser can’t make passkeys. Update it, or use a backup code.';
+  if (e && e.message === 'origin') return 'Passkeys only work on the StayRank website.';
+  return 'Could not reach the sync service. Check your connection.';
+}
+async function passkeyCreate(kind, name) {
+  AUTH[kind] = AUTH[kind] && now() - AUTH[kind].at < 240000 ? AUTH[kind] : null;
+  const o = AUTH[kind] || await authOpts(kind, true); AUTH[kind] = null;
+  const cred = await navigator.credentials.create({ publicKey: {
+    challenge: unb64u(o.challenge), rp: o.rp, user: { id: unb64u(o.user.id), name, displayName: name },
+    pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+    authenticatorSelection: { residentKey: 'required', requireResidentKey: true, userVerification: 'preferred' },
+    excludeCredentials: (o.exclude || []).map(id => ({ type: 'public-key', id: unb64u(id) })), attestation: 'none', timeout: 120000 } });
+  const r = cred.response, pk = r.getPublicKey && r.getPublicKey();
+  if (!pk) throw new Error('old');
+  return acctApi('/v1/auth/register/verify', 'POST', { challenge: o.challenge, id: cred.id, clientDataJSON: b64u(r.clientDataJSON), publicKey: b64u(pk), alg: r.getPublicKeyAlgorithm(), name, label: deviceLabel() });
+}
+async function signedInWith(res) {
+  const { status, j } = res;
+  if (status !== 200 || !j.token) return false;
+  DB.acct = { token: j.token, name: j.user.name, passkeys: j.user.passkeys, count: 0, at: 0 };
+  DB.settings.myName = DB.settings.myName || j.user.name;
+  persist(); AUTH.login = AUTH.reg = null;
+  await acctSync(true);
+  return true;
+}
+async function createAccount(name) {
+  try {
+    const res = await passkeyCreate('reg', name);
+    if (res.status !== 200) { toast(res.j.error === 'name' ? 'Add your name first' : 'Could not create the account (' + res.status + ')'); return; }
+    const rec = res.j.recovery;
+    await signedInWith(res);
+    openModal('recovery', { code: rec, first: true });
+  } catch (e) { toast(passkeyError(e)); prefetchAuth(); }
+}
+async function signIn() {
+  try {
+    const o = AUTH.login && now() - AUTH.login.at < 240000 ? AUTH.login : await authOpts('login', true); AUTH.login = null;
+    const cred = await navigator.credentials.get({ publicKey: { challenge: unb64u(o.challenge), rpId: o.rpId, userVerification: 'preferred', timeout: 120000 } });
+    const r = cred.response;
+    const res = await acctApi('/v1/auth/login/verify', 'POST', { challenge: o.challenge, id: cred.id, clientDataJSON: b64u(r.clientDataJSON), authenticatorData: b64u(r.authenticatorData), signature: b64u(r.signature) });
+    if (await signedInWith(res)) { closeModal(); toast('Signed in as ' + DB.acct.name); }
+    else toast(res.status === 404 ? 'That passkey isn’t linked to a StayRank account. Create an account or use a backup code.' : 'Sign-in failed (' + res.status + ')');
+  } catch (e) { toast(passkeyError(e)); }
+  prefetchAuth();
+}
+async function recoverWith(code) {
+  try {
+    const res = await acctApi('/v1/auth/recover', 'POST', { code });
+    if (await signedInWith(res)) { closeModal(); toast('Signed in as ' + DB.acct.name + (passkeysOk() ? '. Add a passkey in Settings to sign in faster next time.' : '')); }
+    else toast(res.status === 404 || res.status === 400 ? 'That backup code didn’t match an account.' : 'Could not sign in (' + res.status + ')');
+  } catch (e) { toast(passkeyError(e)); }
+}
+function dropTrip(t) { delete DB.trips[t.id]; delete DB.me[t.id]; DB.order = DB.order.filter(x => x !== t.id); if (UI.trip === t.id) goHome(); }
+function signOutLocal(msg) { DB.acct = null; DB.acctOut = {}; persist(); render(); prefetchAuth(); if (msg) toast(msg); }
+/* keeps the account's trip list and this device's trips in step */
+let acctBusy = false, acctAgain = false, acctSig = '';
+const tripSig = () => Object.values(DB.trips).filter(t => !t.demo).map(t => (t.code || '') + '|' + t.meta.name + '|' + (DB.me[t.id] || '')).sort().join(';') + JSON.stringify(DB.acctOut || {});
+async function acctSync(first) {
+  if (!signedIn()) return;
+  if (acctBusy) { acctAgain = true; return; }
+  acctBusy = true;
+  try {
+    // every trip on this device belongs in the account, so each one gets synced
+    for (const t of Object.values(DB.trips)) if (!t.code && !t.demo) await startSharing(t, true);
+    const got = await acctApi('/v1/me');
+    if (got.status === 401) { signOutLocal('You’ve been signed out. Sign in again to keep your trips in step.'); return; }
+    if (got.status !== 200) return;
+    let remote = got.j.user.trips || {}, user = got.j.user;
+    const changes = Object.assign({}, DB.acctOut || {});
+    for (const t of Object.values(DB.trips)) {
+      if (!t.code || t.demo) continue;
+      const r = remote[t.code], me = DB.me[t.id] || '';
+      if (r && r.del && r.u > (t.acctAt || t.created || 0)) { dropTrip(t); continue; } // deleted on another device
+      // who you are in the trip comes from the account, unless you changed it on this device
+      if (r && !r.del && !me && r.me && t.people[r.me] && !t.people[r.me].del) { DB.me[t.id] = t.acctMe = r.me; }
+      const meChanged = !!me && me !== (t.acctMe || '') && me !== (r && r.me);
+      if (r && !r.del && me && me === r.me) t.acctMe = me;
+      if (!r || r.del || r.name !== t.meta.name || meChanged) changes[t.code] = { name: t.meta.name, me: meChanged ? me : (r && !r.del && r.me) || me || '', u: now() };
+    }
+    if (Object.keys(changes).length) {
+      const put = await acctApi('/v1/me', 'PUT', { trips: changes });
+      if (put.status === 200) { user = put.j.user; DB.acctOut = {}; Object.values(DB.trips).forEach(t => { if (changes[t.code]) { t.acctAt = changes[t.code].u; t.acctMe = changes[t.code].me || t.acctMe; } }); }
+    }
+    remote = user.trips || {};
+    // trips saved to the account on other devices
+    const here = new Set(Object.values(DB.trips).map(t => t.code).filter(Boolean)); let added = 0;
+    for (const [code, e] of Object.entries(remote)) {
+      if (e.del || here.has(code)) continue;
+      try { const { t } = await addRemoteTrip(code, { acctAt: e.u, me: e.me, end: true }); if (t) added++; } catch (err) { }
+    }
+    Object.assign(DB.acct, { name: user.name, passkeys: user.passkeys, count: Object.values(remote).filter(e => !e.del).length, at: now() });
+    acctSig = tripSig(); persist(); safeRender();
+    if (added && !first) toast(plural(added, 'trip') + ' added from your account');
+  } catch (e) { } finally { acctBusy = false; if (acctAgain) { acctAgain = false; acctSoon(); } }
+}
+const acctSoon = debounce(() => acctSync(), 1200);
+setInterval(() => { if (signedIn() && tripSig() !== acctSig) acctSoon(); }, 3000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && signedIn()) acctSoon(); });
+
 setInterval(() => { const t = T(); if (t && t.code && document.visibilityState === 'visible') pullTrip(t, false); }, 20000);
 document.addEventListener('visibilitychange', () => { const t = T(); if (t && t.code && document.visibilityState === 'visible') pullTrip(t, false); });
 
@@ -529,7 +694,7 @@ function syncBadge(t) {
 }
 function renderTop() {
   const t = T();
-  if (!t) { $('#top').innerHTML = `<div class="topin"><div class="brand" data-act="home">${LOGO}StayRank</div><div class="spacer"></div><button class="btn ghost sm" data-act="settings">Settings</button></div>`; return; }
+  if (!t) { $('#top').innerHTML = `<div class="topin"><div class="brand" data-act="home">${LOGO}StayRank</div><div class="spacer"></div>${signedIn() ? `<button class="btn ghost sm" data-act="settings" title="Account and settings"><span class="avatar" style="width:22px;height:22px;font-size:10px;background:var(--accent);color:var(--accent-ink)">${esc(initials(DB.acct.name))}</span> <span class="hide-sm">${esc(DB.acct.name)}</span></button>` : '<button class="btn ghost sm" data-act="signin-top">Sign in</button><button class="btn ghost sm" data-act="settings">Settings</button>'}</div>`; return; }
   const me = meId(t);
   const counts = { stays: stays(t).length, people: people(t).length };
   $('#top').innerHTML = `<div class="topin">
@@ -563,12 +728,12 @@ function toast(msg, action, fn) {
   toast.fn = fn;
   toast.t = setTimeout(() => $('#toast').innerHTML = '', action ? 7000 : 3200);
 }
-function openModal(kind, data) { UI.modal = { kind, data: data || {} }; renderModal(); setTimeout(() => { const f = $('#modal [autofocus]'); if (f) f.focus(); }, 30); }
+function openModal(kind, data) { UI.modal = { kind, data: data || {} }; renderModal(); setTimeout(() => { const f = $('#modal [autofocus]'); if (f && !$('#modal').contains(document.activeElement)) f.focus(); }, 30); }
 function closeModal() { UI.modal = null; renderModal(); }
 function renderModal() {
   const m = UI.modal;
   if (!m) { $('#modal').innerHTML = ''; return; }
-  const views = { stay: mStayForm, detail: mStayDetail, newtrip: mNewTrip, who: mWho, settings: mSettings, rooms: mRoomEditor, tripinfo: mTripInfo, join: mJoin };
+  const views = { stay: mStayForm, detail: mStayDetail, newtrip: mNewTrip, who: mWho, settings: mSettings, rooms: mRoomEditor, tripinfo: mTripInfo, join: mJoin, signup: mSignup, recover: mRecover, recovery: mRecovery };
   const v = views[m.kind]; if (!v) return;
   const scroll = $('#modal .modal-bg')?.scrollTop || 0;
   const body = v(m.data);
@@ -594,20 +759,28 @@ function vHome() {
   return `<section class="hero">
     <h1>Pick the group rental together.</h1>
     <p>Collect listings from Airbnb, VRBO and anywhere else, let everyone vote, rank by what your group cares about, then plan beds, carpools and who owes what — all in one shared link.</p>
-    <div class="row mt"><button class="btn lg gold" data-act="newtrip">+ Plan a trip</button><button class="btn ghost" data-act="joinmodal">Join with a link</button><button class="btn ghost" data-act="demo">Try a sample trip</button></div>
+    <div class="row mt"><button class="btn lg gold" data-act="newtrip">+ Plan a trip</button><button class="btn ghost" data-act="joinmodal">Join with a code</button><button class="btn ghost" data-act="demo">Try a sample trip</button></div>
   </section>
+  ${acctCard()}
   ${trips.length ? `<h2>Your trips</h2><div class="grid g3">${trips.map(tripCard).join('')}</div>` : ''}
   <div class="grid g2 mt2">
-    <div class="card flat"><h3>Moving from the old StayRank?</h3><p class="small muted">Choose the <span class="kbd">d1_dump.sql</span> file from your Mocha export. Your trips, guests, listings, votes and cost settings are copied into this browser. Nothing is uploaded unless you share the trip.</p>
+    <div class="card flat"><h3>Moving from the old StayRank?</h3><p class="small muted">Choose the <span class="kbd">d1_dump.sql</span> file from your Mocha export. Your trips, guests, listings, votes and cost settings are copied into this browser${signedIn() ? ' and saved to your account' : '. Nothing is uploaded unless you share the trip or sign in'}.</p>
       <label class="btn line sm">Import Mocha export (.sql)<input type="file" accept=".sql,text/plain" data-act="importsql" hidden></label></div>
-    <div class="card flat"><h3>Backups</h3><p class="small muted">Trips are saved in this browser. Shared trips are also kept by the sync service, so you can open them on any device from their link.</p>
+    <div class="card flat"><h3>Backups</h3><p class="small muted">${signedIn() ? 'Your trips are saved to your account and this device. You can also download a copy.' : 'Trips are saved in this browser. Shared trips are also kept by the sync service, so you can open them on any device from their link or group code.'}</p>
       <div class="row"><label class="btn line sm">Restore a backup (.json)<input type="file" accept=".json,application/json" data-act="importjson" hidden></label>${trips.length ? '<button class="btn line sm" data-act="exportall">Download all trips</button>' : ''}</div></div>
   </div>`;
+}
+function acctCard() {
+  setTimeout(prefetchAuth, 0);
+  if (signedIn()) return `<div class="card flat row between" style="margin:14px 0"><div class="row nw" style="gap:10px"><span class="avatar" style="background:var(--accent);color:var(--accent-ink)">${esc(initials(DB.acct.name))}</span><div><div class="b">Signed in as ${esc(DB.acct.name)}</div><div class="tiny muted">Your trips are saved to your account and show up on every device you sign in on.${DB.acct.at ? ' Synced ' + ago(DB.acct.at) + '.' : ''}</div></div></div><button class="btn sm ghost" data-act="settings">Account</button></div>`;
+  return `<div class="card" style="margin:14px 0"><div class="row between" style="align-items:flex-start"><div style="flex:1;min-width:240px"><h3 style="margin-top:0">Keep your trips on every device</h3>
+    <p class="small muted" style="margin-bottom:0">${passkeysOk() ? 'Sign in with a passkey: Face ID, Touch ID, Windows Hello or your phone’s screen lock. No password. Your trips and the groups you join show up wherever you sign in, on iPhone, Android, Mac or PC.' : 'This browser can’t use passkeys, but you can sign in with a backup code from another device.'}</p></div>
+    <div class="row" style="gap:6px">${passkeysOk() ? '<button class="btn" data-act="signin">Sign in</button><button class="btn line" data-act="signupmodal">Create account</button>' : ''}<button class="btn ghost sm" data-act="recovermodal">Use a backup code</button></div></div></div>`;
 }
 function tripCard(t) {
   const ss = stays(t), d = decided(t), l = !d && ss.length ? leader(t) : null;
   return `<div class="card" style="cursor:pointer" data-act="open" data-v="${t.id}">
-    <div class="row between"><h3 style="margin:0">${esc(t.meta.name)}</h3>${t.code ? '<span class="pill acc">Shared</span>' : ''}</div>
+    <div class="row between"><h3 style="margin:0">${esc(t.meta.name)}</h3>${t.demo ? '<span class="pill">Sample</span>' : t.code ? '<span class="pill acc">Shared</span>' : ''}</div>
     <div class="small muted">${esc(t.meta.dest || 'Destination not set')} · ${fmtRange(t.meta.checkIn, t.meta.checkOut)}</div>
     <div class="row small mt"><span>${plural(people(t).length, 'person', 'people')}</span><span class="muted">·</span><span>${plural(ss.length, 'stay')}</span></div>
     <div class="small mt">${d ? `✅ <b>${esc(d.title)}</b>` : l ? `Leading: <b>${esc(l.s.title)}</b>` : '<span class="muted">No stays added yet</span>'}</div>
@@ -1395,18 +1568,32 @@ function vShare(t) {
   return `<h1>Share & settings</h1><p class="sub">One link for the whole group: everyone sees the same stays, votes, rooms and costs.</p>
   <div class="grid g2" style="align-items:start">
     <div class="card"><h2>Invite the group</h2>
-      ${t.code ? `<p class="small">Anyone with this link can view and edit the trip. Send it in your group chat.</p>
-        <div class="row nw"><input type="text" readonly value="${esc(shareLink(t))}" onclick="this.select()"><button class="btn" data-act="copylink">Copy</button></div>
-        <div class="row mt">${navigator.share ? '<button class="btn ghost sm" data-act="nativeshare">Share…</button>' : ''}<button class="btn ghost sm" data-act="syncnow">Sync now</button><span class="small muted">${t.synced ? 'Last synced ' + ago(t.synced) : ''} ${s.state === 'err' ? `<span style="color:var(--danger)">${esc(s.msg)}</span>` : ''}</span></div>
-        <details class="mt"><summary class="small">Stop sharing</summary><p class="small muted">This device stops syncing. People who already have the link keep their copy.</p><button class="btn sm line" data-act="unshare">Stop sharing on this device</button></details>`
-      : `<p class="small">Right now this trip is only on this device. Turn on sharing to get a private link — friends open it, pick their name, and vote.</p><button class="btn lg" data-act="share">Get a share link</button>`}
+      ${t.code ? `${(ensureInvite(t), '')}<p class="small">Send the group code or link in your group chat. Friends open the link (or tap <b>Join with a code</b> in StayRank and type the code), pick their name, and they’re in, on any phone or computer.</p>
+        <div class="groupcode">${t.meta.invite ? `<div class="tiny muted">Group code</div><div class="gc">${fmtGroup(t.meta.invite)}</div>` : '<div class="small muted">Making a group code…</div>'}</div>
+        <div class="row mt" style="gap:6px">${navigator.share ? '<button class="btn" data-act="nativeshare">Share…</button>' : ''}<button class="btn ${navigator.share ? 'ghost' : ''}" data-act="copylink">Copy link</button>${t.meta.invite ? '<button class="btn ghost" data-act="copycode">Copy code</button>' : ''}<a class="btn ghost" href="${esc(smsLink(t))}">Text</a><a class="btn ghost" href="${esc(mailLink(t))}">Email</a><button class="btn ghost" data-act="qr">${UI.qr ? 'Hide QR code' : 'QR code'}</button></div>
+        ${UI.qr ? `<div class="qrbox mt"><div id="qr" style="width:220px;height:220px"></div><div class="tiny muted">Scan with a phone camera to join.</div></div>` : ''}
+        <p class="tiny muted mt">Anyone with the code or link can see and edit this trip, so only share it with the group.</p>
+        <details class="mt"><summary class="small">Full private link</summary><div class="row nw mt"><input type="text" readonly value="${esc(shareLink(t))}" onclick="this.select()"><button class="btn sm ghost" data-act="copyfull">Copy</button></div><p class="tiny muted">Works even if the group code service is down.</p></details>
+        <div class="row mt"><button class="btn ghost sm" data-act="syncnow">Sync now</button><span class="small muted">${t.synced ? 'Last synced ' + ago(t.synced) : ''} ${s.state === 'err' ? `<span style="color:var(--danger)">${esc(s.msg)}</span>` : ''}</span></div>
+        ${signedIn() ? '' : `<details class="mt"><summary class="small">Stop sharing</summary><p class="small muted">This device stops syncing. People who already have the link keep their copy.</p><button class="btn sm line" data-act="unshare">Stop sharing on this device</button></details>`}`
+      : `<p class="small">Right now this trip is only on this device. Turn on sharing to get a group code and link. Friends open it, pick their name, and vote.</p><button class="btn lg" data-act="share">Get a group code</button>`}
     </div>
     <div class="card"><h2>Report</h2><p class="small muted">A one-page summary with the pick, the ranking, rooms and who owes what. Print it or save it as a PDF.</p>
       <button class="btn ghost" data-act="report">Open printable report</button>
       <h2 class="mt2">Backup</h2><div class="row"><button class="btn ghost sm" data-act="exporttrip">Download this trip (.json)</button></div>
-      <h2 class="mt2">Delete</h2><p class="small muted">Removes the trip from this device${t.code ? '. Other people keep their copies' : ''}.</p><button class="btn sm danger" data-act="deltrip">Delete trip</button>
+      <h2 class="mt2">Delete</h2><p class="small muted">Removes the trip from ${signedIn() ? 'your account and this device' : 'this device'}${t.code ? '. Other people keep their copies' : ''}.</p><button class="btn sm danger" data-act="deltrip">Delete trip</button>
     </div>
   </div>`;
+}
+function shareText(t) { return `Join “${t.meta.name}” on StayRank to help pick where we stay: ${t.meta.invite ? groupLink(t) : shareLink(t)}${t.meta.invite ? `\nOr open StayRank, tap Join with a code, and enter ${fmtGroup(t.meta.invite)}` : ''}`; }
+function smsLink(t) { return 'sms:' + (/iPhone|iPad|Mac/.test(navigator.userAgent) ? '&' : '?') + 'body=' + encodeURIComponent(shareText(t)); }
+function mailLink(t) { return 'mailto:?subject=' + encodeURIComponent('Help pick our stay: ' + t.meta.name) + '&body=' + encodeURIComponent(shareText(t)); }
+let qrLib = null;
+function loadQr() { return qrLib || (qrLib = new Promise((ok, bad) => { const sc = document.createElement('script'); sc.src = 'vendor/qrcode.js'; sc.onload = () => ok(window.qrcode); sc.onerror = bad; document.head.appendChild(sc); })); }
+async function drawQr(t) {
+  const el = $('#qr'); if (!el) return;
+  try { const qr = (await loadQr())(0, 'M'); qr.addData(t.meta.invite ? groupLink(t) : shareLink(t)); qr.make(); el.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 3, scalable: true }); }
+  catch (e) { el.textContent = 'Could not draw the QR code.'; }
 }
 function vReport(t) {
   const r = ranking(t, groupWeights(t)), d = decided(t), m = costModel(t), cur = t.meta.currency;
@@ -1668,10 +1855,33 @@ function mWho(d) {
   <label class="f mt">Not on the list?</label><div class="row nw"><input type="text" id="whonew" placeholder="Your name" data-enter="iamnew" ${people(t).length ? '' : 'autofocus'}><button class="btn" data-act="iamnew">Add me</button></div>`;
 }
 function mJoin() {
-  return `<h2>Join a trip</h2><p class="small muted">Paste the trip link someone sent you.</p><div class="row nw"><input type="text" id="joincode" placeholder="https://…/stayrank/#join=sr-…" autofocus data-enter="join"><button class="btn" data-act="join">Join</button></div>`;
+  return `<h2>Join a trip</h2><p class="small muted">Type the group code someone sent you (like K7QM-4XPA), or paste their link.</p><div class="row nw"><input type="text" id="joincode" placeholder="Group code or link" autofocus autocapitalize="characters" autocomplete="off" spellcheck="false" data-enter="join" style="font-size:18px;letter-spacing:.04em"><button class="btn" data-act="join">Join</button></div>${signedIn() ? '<p class="tiny muted mt">The trip is saved to your account.</p>' : ''}`;
+}
+function mSignup() {
+  return `<h2>Create your StayRank account</h2><p class="small muted">Your phone or computer will save a passkey (Face ID, Touch ID, Windows Hello or screen lock). Use it to sign in on any device. On a device without the passkey, sign in with your phone by scanning a QR code, or with your backup code.</p>
+  <label class="f">Your name</label><input type="text" id="su-name" value="${esc(DB.settings.myName || '')}" autofocus autocomplete="name" data-enter="signup">
+  <p class="tiny muted">Trips on this device are saved to the account. Who you are in each trip comes with you.</p>
+  <div class="row mt" style="justify-content:flex-end"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="signup">Create with a passkey</button></div>`;
+}
+function mRecover() {
+  return `<h2>Sign in with a backup code</h2><p class="small muted">You got a backup code when you made your account (it looks like ABCD-EFGH-JKMN-PQRS). You can make a new one in Settings on any signed-in device.</p>
+  <div class="row nw"><input type="text" id="rc-code" placeholder="ABCD-EFGH-JKMN-PQRS" autofocus autocapitalize="characters" autocomplete="off" spellcheck="false" data-enter="recover" style="font-size:17px;letter-spacing:.04em"><button class="btn" data-act="recover">Sign in</button></div>`;
+}
+function mRecovery() {
+  const d = UI.modal.data;
+  return `<h2>${d.first ? 'Account created: save your backup code' : 'Your new backup code'}</h2>
+  <p class="small muted">If you ever lose your passkey, or need to sign in on a device that can’t use passkeys, this code signs you in. Keep it somewhere safe, like your notes or password manager. It won’t be shown again${d.first ? '' : ', and your old code no longer works'}.</p>
+  <div class="groupcode"><div class="gc" style="font-size:24px">${esc(d.code)}</div></div>
+  <div class="row mt" style="justify-content:flex-end"><button class="btn ghost" data-act="copyrec" data-v="${esc(d.code)}">Copy</button><button class="btn" data-act="close">I saved it</button></div>`;
 }
 function mSettings() {
   return `<h2>Settings</h2>
+  <div class="card flat" style="margin-bottom:12px"><h3 style="margin-top:0">Account</h3>
+    ${signedIn() ? `<div class="small">Signed in as <b>${esc(DB.acct.name)}</b> · ${plural(DB.acct.count || 0, 'trip')} saved · ${plural(DB.acct.passkeys || 0, 'passkey')}</div>
+      <div class="row mt" style="gap:6px">${passkeysOk() ? '<button class="btn sm ghost" data-act="addpasskey">Add a passkey on this device</button>' : ''}<button class="btn sm ghost" data-act="newrecovery">New backup code</button><button class="btn sm line" data-act="signout">Sign out</button></div>
+      <p class="tiny muted">Signing out keeps your trips on this device. To remove them, delete them from the trips list first.</p>`
+    : `<p class="small muted">Sign in to keep your trips on every device.</p><div class="row" style="gap:6px">${passkeysOk() ? '<button class="btn sm" data-act="signin">Sign in</button><button class="btn sm line" data-act="signupmodal">Create account</button>' : ''}<button class="btn sm ghost" data-act="recovermodal">Use a backup code</button></div>`}
+  </div>
   <label class="f">Your name</label><input type="text" id="set-name" value="${esc(DB.settings.myName || '')}">
   <label class="f">Sync service address</label><input type="url" id="set-sync" value="${esc(DB.settings.syncUrl || DEFAULT_SYNC)}">
   <p class="tiny muted">The StayRank Worker that keeps shared trips in step (see stayrank-sync/worker.js). Everyone sharing a trip must use the same address.</p>
@@ -1784,7 +1994,7 @@ const ACT = {
   close: closeModal, bgclose: (el, e) => { if (e.target === el) closeModal(); },
   toastact: () => { $('#toast').innerHTML = ''; toast.fn && toast.fn(); },
   newtrip: () => openModal('newtrip'), joinmodal: () => openModal('join'), settings: () => openModal('settings'), tripinfo: (el, e) => { if (el.tagName === 'A') e.preventDefault(); openModal('tripinfo'); },
-  demo: () => { const t = demoTrip(); openTrip(t.id); toast('Sample trip added'); },
+  demo: () => { const t = demoTrip(); t.demo = 1; persist(); openTrip(t.id); toast('Sample trip added'); },
   createtrip: () => {
     const name = $('#nt-name').value.trim(); if (!name) { toast('Give the trip a name'); return; }
     const t = blankTrip(name); Object.assign(t.meta, { dest: $('#nt-dest').value.trim(), checkIn: $('#nt-in').value, checkOut: $('#nt-out').value });
@@ -1898,14 +2108,25 @@ const ACT = {
   delperson: el => { const t = T(), p = t.people[el.dataset.v]; remove('people', p.id, p.name); if (DB.me[t.id] === p.id) delete DB.me[t.id]; render(); },
   /* share */
   share: async el => { el.disabled = true; el.textContent = 'Creating link…'; await startSharing(T()); const t = T(); if (sync[t.id]?.state === 'err') toast('Could not reach the sync service. Check Settings → sync address.'); },
-  copylink: () => copy(shareLink(T()), 'Link copied — send it to the group'),
-  nativeshare: () => navigator.share({ title: T().meta.name, text: 'Help pick where we stay — vote here:', url: shareLink(T()) }).catch(() => { }),
+  copylink: () => { const t = T(); copy(t.meta.invite ? groupLink(t) : shareLink(t), 'Link copied. Send it to the group'); },
+  copyfull: () => copy(shareLink(T()), 'Private link copied'),
+  copycode: () => copy(fmtGroup(T().meta.invite), 'Group code copied'),
+  copyrec: el => copy(el.dataset.v, 'Backup code copied'),
+  nativeshare: () => { const t = T(); navigator.share({ title: t.meta.name, text: shareText(t) }).catch(() => { }); },
+  qr: () => { UI.qr = !UI.qr; render(); if (UI.qr) drawQr(T()); },
+  signin: () => signIn(), 'signin-top': () => openModal('settings'),
+  signupmodal: () => openModal('signup'), recovermodal: () => openModal('recover'),
+  signup: () => { const n = $('#su-name').value.trim(); if (!n) { toast('Add your name first'); return; } createAccount(n); },
+  recover: () => { const c = $('#rc-code').value.trim(); if (c) recoverWith(c); },
+  signout: async () => { try { await acctApi('/v1/auth/logout', 'POST', {}); } catch (e) { } closeModal(); signOutLocal('Signed out. Your trips stay on this device.'); },
+  newrecovery: async () => { if (!confirm('Make a new backup code? Your old one will stop working.')) return; const { status, j } = await acctApi('/v1/me/recovery', 'POST', {}); if (status === 200) openModal('recovery', { code: j.recovery }); else toast('Could not make a new code (' + status + ')'); },
+  addpasskey: async () => { try { const res = await passkeyCreate('add', DB.acct.name); if (res.status === 200) { DB.acct.passkeys = res.j.user.passkeys; persist(); renderModal(); toast('Passkey added. Use it to sign in on this device'); } else toast('Could not add the passkey (' + res.status + ')'); } catch (e) { toast(passkeyError(e)); } prefetchAuth(); },
   syncnow: async () => { const t = T(); if (t.dirty) await pushTrip(t); else await pullTrip(t, false); render(); },
   unshare: () => { const t = T(); t.code = null; t.rev = 0; persist(); render(); toast('This trip is now only on this device'); },
   report: () => { UI.tab = 'report'; render(); },
   exporttrip: () => { const t = T(); download(t.meta.name.replace(/[^\w-]+/g, '-') + '.stayrank.json', JSON.stringify({ stayrank: 1, trips: [shareable(t)] }, null, 1)); },
   exportall: () => download('stayrank-trips.json', JSON.stringify({ stayrank: 1, trips: Object.values(DB.trips).map(shareable) }, null, 1)),
-  deltrip: () => { const t = T(); if (!confirm(`Delete “${t.meta.name}” from this device?`)) return; delete DB.trips[t.id]; DB.order = DB.order.filter(x => x !== t.id); persist(); goHome(); toast('Trip deleted'); },
+  deltrip: () => { const t = T(); if (!confirm(`Delete “${t.meta.name}” from ${signedIn() && t.code ? 'your account and this device' : 'this device'}?`)) return; if (signedIn() && t.code) { DB.acctOut = Object.assign({}, DB.acctOut, { [t.code]: { del: 1, u: now() } }); acctSoon(); } delete DB.trips[t.id]; DB.order = DB.order.filter(x => x !== t.id); persist(); goHome(); toast('Trip deleted'); },
 };
 function compactRank(r) { const out = r.slice(0, 3); while (out.length && !out[out.length - 1]) out.pop(); return out.map(x => x || ''); }
 function syncRoomNames() { document.querySelectorAll('#modal [data-roomname]').forEach(el => { const r = UI.modal.data.rooms[+el.dataset.roomname]; if (r) r.name = el.value.trim() || r.name; }); }
@@ -1962,15 +2183,16 @@ async function fileAct(el) {
 /* ---------- start ---------- */
 function route() {
   const h = location.hash.slice(1); const p = new URLSearchParams(h);
-  if (p.get('join')) { const code = p.get('join'); history.replaceState(null, '', location.pathname); joinTrip(code); return; }
+  if (p.get('join') || p.get('j')) { const code = p.get('join') || p.get('j'); history.replaceState(null, '', location.pathname); render(); joinTrip(code); return; }
   if (p.get('trip') && DB.trips[p.get('trip')]) { UI.trip = p.get('trip'); const t = T(); render(); if (t.code) pullTrip(t, true); return; }
   render();
 }
 load();
 const _render = render;
-render = function () { if (UI.tab === 'report' && T()) { renderTop(); $('#main').innerHTML = vReport(T()); renderModal(); return; } _render(); };
-window.addEventListener('hashchange', () => { const p = new URLSearchParams(location.hash.slice(1)); if (p.get('join')) route(); });
+render = function () { if (UI.tab === 'report' && T()) { renderTop(); $('#main').innerHTML = vReport(T()); renderModal(); return; } _render(); if (UI.qr && UI.tab === 'share' && T()) drawQr(T()); };
+window.addEventListener('hashchange', () => { const p = new URLSearchParams(location.hash.slice(1)); if (p.get('join') || p.get('j')) route(); });
 route();
+if (signedIn()) acctSync(true);
 Object.values(DB.trips).forEach(t => { if (t.code && t.dirty) scheduleSync(t); });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
 </script>

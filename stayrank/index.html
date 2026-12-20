@@ -742,9 +742,10 @@ function mStayForm(d) {
   const tot = stayTotal(t, Object.assign({}, s, ...NUM_FIELDS.map(k => ({ [k]: num(s[k]) }))));
   return `<h2>${s.id ? 'Edit stay' : 'Add a stay'}</h2>
   ${s.id ? '' : `<div class="seg mb">${[['paste', '📋 Paste link or text'], ['shot', '📷 Screenshot'], ['manual', '✎ Type it in']].map(([k, l]) => `<button class="${mode === k ? 'on' : ''}" data-act="sfmode" data-v="${k}">${l}</button>`).join('')}</div>`}
-  ${mode === 'paste' ? `<p class="small muted">Paste the listing link, or select everything on the listing page (Ctrl/⌘+A, then copy) and paste it here. StayRank pulls out the price, bedrooms, beds, baths, guests, rating and amenities. Check the details below before saving.</p>
-    <textarea id="pastebox" rows="6" placeholder="https://www.airbnb.com/rooms/…  or the listing’s text" autofocus>${esc(d.raw || '')}</textarea>
-    <div class="row mt"><button class="btn" data-act="parsepaste">Read details</button>${d.found ? `<span class="small muted">Found ${d.found}. Review below.</span>` : ''}</div>` : ''}
+  ${mode === 'paste' ? `<p class="small muted">Paste the listing link (Airbnb, VRBO, Booking.com…) and StayRank looks up the name, photo, guests, rooms and beds, amenities, reviews and, when the site shows it, the price. You can also paste the listing’s text. Check the details below before saving.</p>
+    <textarea id="pastebox" rows="4" placeholder="https://www.airbnb.com/rooms/…  or the listing’s text" autofocus>${esc(d.raw || '')}</textarea>
+    <div class="row mt"><button class="btn" data-act="parsepaste" ${d.busy ? 'disabled' : ''}>${d.busy ? 'Looking it up…' : 'Get details'}</button>${d.found && !d.busy ? `<span class="small muted">Found ${esc(d.found)}. Review below.</span>` : ''}</div>
+    ${d.lookupMsg ? `<div class="note mt small">${d.lookupMsg}</div>` : ''}` : ''}
   ${mode === 'shot' ? `<p class="small muted">Take screenshots of the listing (title, price breakdown, “what this place offers”). The text is read on this device; images are not saved or uploaded.</p>
     <label class="drop" id="drop"><input type="file" accept="image/*" multiple hidden data-act="shots"><div class="big" style="font-size:30px">📷</div>${d.ocr ? esc(d.ocr) : 'Choose or drop screenshots'}</label>${d.found ? `<div class="small muted mt">Found ${d.found}. Review below.</div>` : ''}` : ''}
   ${dup ? `<div class="note mt">Looks like <b>${esc(dup.title)}</b> is already on the list. <button class="btn sm ghost" data-act="detail" data-v="${dup.id}">View it</button></div>` : ''}
@@ -761,6 +762,7 @@ function mStayForm(d) {
     <div><label class="f">Status</label><select data-sf="status">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${(s.status || 'idea') === k ? 'selected' : ''}>${v.name}</option>`).join('')}</select></div>
     <div style="align-self:end;padding-bottom:6px"><label class="chk"><input type="checkbox" data-sfc="superhost" ${s.superhost ? 'checked' : ''}> Superhost</label></div>
   </div>
+  ${rooms(s).length ? `<div class="small mt"><b>Rooms & beds:</b> ${rooms(s).map(r => `${esc(r.name)} (${r.beds.map(b => (BEDS[b] || {}).name || b).join(', ')})`).join(' · ')} <span class="muted">· sleeps ${stayCapacity(s)}</span></div>` : ''}
   <details class="mt" ${s.id ? 'open' : ''}><summary>Amenities</summary>
     <div class="row mt" style="gap:4px">${AMENITIES.map(a => `<label class="chip ${am.some(x => x.toLowerCase() === a.toLowerCase()) ? 'g' : ''}" style="padding-right:10px;cursor:pointer"><input type="checkbox" data-am="${esc(a)}" ${am.some(x => x.toLowerCase() === a.toLowerCase()) ? 'checked' : ''} hidden>${esc(a)}</label>`).join('')}</div>
     <label class="f">Other amenities (comma separated)</label><input type="text" data-sf="amenOther" value="${esc(am.filter(x => !AMENITIES.some(a => a.toLowerCase() === x.toLowerCase())).join(', '))}">
@@ -801,11 +803,11 @@ function parseListing(text) {
   set('beds', n(/(\d+)\s*beds?\b(?!room)/i), 'beds');
   set('baths', n(/(\d+(?:\.\d)?)\s*(?:private\s+|shared\s+)?(?:baths?|bathrooms?)\b/i), 'baths');
   set('maxGuests', n(/(\d+)\+?\s*guests?\b/i) ?? n(/sleeps\s*(\d+)/i), 'guests');
-  set('nightly', n(/\$\s?([\d,]+(?:\.\d\d)?)\s*(?:USD\s*)?(?:\/|per|a)?\s*night/i) ?? n(/([\d,]+(?:\.\d\d)?)\s*\$?\s*(?:\/|per)\s*night/i), 'nightly price');
+  set('nightly', n(/nights?\s*[x×]\s*\$\s?([\d,]+(?:\.\d\d)?)/i) ?? n(/\$\s?([\d,]+(?:\.\d\d)?)\s*(?:USD\s*)?(?:\/|per|a)?\s*night/i) ?? n(/([\d,]+(?:\.\d\d)?)\s*\$?\s*(?:\/|per)\s*night/i), 'nightly price');
   set('cleaning', n(/cleaning fee\s*\$?\s?([\d,]+(?:\.\d\d)?)/i), 'cleaning fee');
   set('service', n(/(?:airbnb |booking |guest )?service fee\s*\$?\s?([\d,]+(?:\.\d\d)?)/i), 'service fee');
   set('taxes', n(/taxes(?: and fees)?\s*\$?\s?([\d,]+(?:\.\d\d)?)/i), 'taxes');
-  set('total', n(/total(?:\s*\(?USD\)?)?(?:\s*before taxes)?\s*\$\s?([\d,]+(?:\.\d\d)?)/i) ?? n(/\$\s?([\d,]+(?:\.\d\d)?)\s*total/i), 'total');
+  set('total', n(/^total(?:\s*\(?USD\)?)?\s*\$\s?([\d,]+(?:\.\d\d)?)\s*$/im) ?? n(/total(?:\s*\(?USD\)?)?(?:\s*before taxes)?\s*\$\s?([\d,]+(?:\.\d\d)?)/i) ?? n(/\$\s?([\d,]+(?:\.\d\d)?)\s*total/i), 'total');
   const rat = T.match(/(?:★|rated|rating)\s*([1-5][.,]\d{1,2})/i) || T.match(/\b([1-5][.,]\d{1,2})\s*(?:·|\(|out of 5|stars?)/i);
   if (rat) set('rating', num(rat[1].replace(',', '.')), 'rating');
   set('reviews', n(/([\d,]+)\s*reviews?/i), 'reviews');
@@ -828,11 +830,70 @@ function parseListing(text) {
   if (!out.title && out.url) { try { const u = new URL(out.url); const id = (u.pathname.match(/\d{5,}/) || [])[0]; out.title = `${out.platform || u.hostname} listing${id ? ' ' + id.slice(-6) : ''}`; } catch { } }
   return { out, found };
 }
-function applyParsed(parsed) {
+/* look the listing up through the StayRank Worker (browsers can't read other sites directly) */
+const BEDWORDS = [[/king/i, 'king'], [/queen/i, 'queen'], [/(double|full)/i, 'full'], [/bunk/i, 'bunk'], [/sofa ?bed|pull-?out|futon|day ?bed/i, 'sofabed'], [/(couch|sofa)/i, 'couch'], [/(air mattress|floor mattress|airbed)/i, 'air'], [/(crib|cot|toddler)/i, 'crib'], [/(single|twin|small double)/i, 'twin']];
+function roomsFromListing(list) {
+  const out = [];
+  list.forEach(r => {
+    const beds = [];
+    String(r.beds || '').split(/,|\band\b/).forEach(part => {
+      const m = part.match(/(\d+)?\s*([a-z -]+?)\s*beds?|(\d+)?\s*(couch|sofa|air mattress|floor mattress|crib|cot|futon|hammock)/i); if (!m) return;
+      const cnt = +(m[1] || m[3] || 1); const word = (m[2] || m[4] || '');
+      const t = (BEDWORDS.find(([re]) => re.test(word)) || [, word ? 'queen' : null])[1]; if (!t) return;
+      for (let i = 0; i < Math.min(cnt, 12); i++) beds.push(t);
+    });
+    if (beds.length) out.push({ id: uid(6), name: r.name || 'Bedroom ' + (out.length + 1), beds });
+  });
+  return out;
+}
+function listingFields(j) {
+  const f = j.fields || {}, o = {};
+  ['title', 'photo', 'type', 'maxGuests', 'rating', 'reviews', 'bedrooms', 'baths', 'city', 'state'].forEach(k => { if (f[k] != null && f[k] !== '') o[k] = f[k]; });
+  if (f.superhost) o.superhost = true;
+  if (f.location && !o.city) { const parts = String(f.location).split(',').map(x => x.trim()); o.city = parts[0] || ''; o.state = parts.length > 2 ? parts[1] : (parts[1] || ''); }
+  if (Array.isArray(f.amenities)) { const miss = new Set((f.missingAmenities || []).map(x => x.toLowerCase())); o.amenities = f.amenities.filter(a => !miss.has(a.toLowerCase()) && a.length < 60).slice(0, 80); }
+  if (Array.isArray(f.rooms) && f.rooms.length) { const rs = roomsFromListing(f.rooms); if (rs.length) { o.rooms = rs; o.beds = o.beds ?? rs.reduce((a, r) => a + r.beds.length, 0); } }
+  if (o.type) o.type = String(o.type).toLowerCase();
+  return o;
+}
+async function lookupListing(url) {
+  const t = T(), d = UI.modal.data;
+  const q = new URLSearchParams({ url }); if (t.meta.checkIn && t.meta.checkOut) { q.set('check_in', t.meta.checkIn); q.set('check_out', t.meta.checkOut); } if (headcount(t)) q.set('guests', headcount(t));
+  d.busy = true; d.lookupMsg = ''; renderModal();
+  let j = null, status = 0;
+  try { const r = await fetch(syncUrl() + '/v1/import?' + q, { cache: 'no-store' }); status = r.status; j = await r.json().catch(() => null); } catch (e) { status = -1; }
+  d.busy = false;
+  if (!UI.modal || UI.modal.data !== d) return;
+  if (j && j.ok) {
+    const fromText = parseListing(j.text || '');
+    const fields = listingFields(j);
+    // the page's own data wins over guesses from its text
+    const out = Object.assign({}, fromText.out, fields, { url, platform: platformOf(url) });
+    if (fromText.out.city && fromText.out.state && !fields.state) { out.city = fromText.out.city; out.state = fromText.out.state; }
+    const host = (j.text || '').match(/^Hosted by (.{2,40})$/m); if (host) out.hostName = host[1].trim();
+    if (/^No pets$/m.test(j.text || '')) out.petsOk = false;
+    if (fromText.out.amenities && fields.amenities) out.amenities = [...new Set(fields.amenities.concat(fromText.out.amenities))];
+    const found = Object.keys(out).filter(k => !['url', 'platform'].includes(k) && out[k] != null && out[k] !== '');
+    const priceMissing = out.nightly == null && out.total == null;
+    d.lookupMsg = priceMissing ? (t.meta.checkIn ? `${esc(platformOf(url))} loads prices separately from the listing page, so add the price for your dates from the listing (nightly price and fees, or the total).` : 'Set the trip dates (Overview → Edit trip details) so StayRank can ask for the price for your stay. For now, add it from the listing.') : '';
+    const NAMES = { title: 'name', photo: 'photo', maxGuests: 'guests', bedrooms: 'bedrooms', beds: 'beds', baths: 'baths', rooms: 'room-by-room beds', amenities: `${(out.amenities || []).length} amenities`, rating: 'rating', reviews: 'reviews', city: 'location', nightly: 'nightly price', cleaning: 'cleaning fee', service: 'service fee', taxes: 'taxes', total: 'total', hostName: 'host', superhost: 'Superhost', checkInTime: 'check-in time', checkOutTime: 'check-out time' };
+    applyParsed({ out, found: found.map(k => NAMES[k]).filter(Boolean) }, true);
+    return;
+  }
+  const fallback = 'Copy the listing’s text into the box above, or use <b>Screenshot</b>.';
+  d.lookupMsg = status === -1 ? `Couldn’t reach the StayRank lookup service. ${fallback} <span class="muted">(The StayRank Worker needs to be deployed — see stayrank-sync/README.md.)</span>`
+    : j && j.error === 'unsupported_site' ? `StayRank can’t look up that site yet. ${fallback}`
+    : `The listing site didn’t let StayRank read that page. ${fallback}`;
+  applyParsed(parseListing(url), false);
+}
+function applyParsed(parsed, override) {
   const s = readStayForm(); const d = UI.modal.data;
+  const placeholder = /^(Airbnb|VRBO|Booking\.com|Expedia|Hotels\.com|Other|[\w.-]+) listing( \w+)?$/;
   for (const [k, v] of Object.entries(parsed.out)) {
+    if (v == null || v === '') continue;
     if (k === 'amenities') s.amenities = [...new Set(amenityList(s).concat(v))];
-    else if (s[k] == null || s[k] === '' || s[k] === false) s[k] = v;
+    else if (k === 'rooms') { if (override || !rooms(s).length) s.rooms = v; }
+    else if (s[k] == null || s[k] === '' || s[k] === false || (override && k !== 'notes' && k !== 'status') || (k === 'title' && placeholder.test(s[k]))) s[k] = v;
   }
   d.s = s; d.found = parsed.found.length ? parsed.found.join(', ') : 'nothing recognizable — fill in the details below';
   renderModal();
@@ -1527,7 +1588,7 @@ const ACT = {
   addstay: () => { UI.modal = null; openModal('stay', { s: {}, mode: 'paste' }); },
   editstay: el => openModal('stay', { s: JSON.parse(JSON.stringify(T().stays[el.dataset.v])), mode: 'manual' }),
   sfmode: el => { readStayForm(); UI.modal.data.mode = el.dataset.v; renderModal(); },
-  parsepaste: () => { const txt = $('#pastebox').value; if (!txt.trim()) { toast('Paste a link or the listing text first'); return; } UI.modal.data.raw = txt; applyParsed(parseListing(txt)); },
+  parsepaste: () => { const txt = $('#pastebox').value; if (!txt.trim()) { toast('Paste a link or the listing text first'); return; } UI.modal.data.raw = txt; const url = (txt.match(/https?:\/\/[^\s"'<>]+/) || [])[0]; const linkOnly = url && txt.replace(url, '').trim().length < 40; if (linkOnly) lookupListing(url.replace(/[).,]+$/, '')); else applyParsed(parseListing(txt)); },
   savestay: saveStay,
   delstay: el => { const t = T(), s = t.stays[el.dataset.v]; closeModal(); remove('stays', s.id, s.title); if (t.meta.decidedId === s.id) patch('meta', null, { decidedId: '' }); render(); },
   detail: el => { UI.modal = null; openModal('detail', { id: el.dataset.v }); },
@@ -1647,6 +1708,7 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('dragover', e => { const d = e.target.closest && e.target.closest('#drop'); if (d) { e.preventDefault(); d.classList.add('on'); } });
 document.addEventListener('drop', e => { const d = e.target.closest && e.target.closest('#drop'); if (d) { e.preventDefault(); const fs = [...e.dataTransfer.files].filter(f => f.type.startsWith('image/')); if (fs.length) readShots(fs); } });
+document.addEventListener('paste', e => { if (e.target.id === 'pastebox') setTimeout(() => { const v = e.target.value.trim(); if (/^https?:\/\/\S+$/.test(v) && !UI.modal.data.busy) ACT.parsepaste(); }, 30); });
 document.addEventListener('paste', e => { if (UI.modal && UI.modal.kind === 'stay' && UI.modal.data.mode === 'shot') { const fs = [...(e.clipboardData?.files || [])].filter(f => f.type.startsWith('image/')); if (fs.length) { e.preventDefault(); readShots(fs); } } });
 async function fileAct(el) {
   const f = el.files && el.files[0]; if (!f) return;

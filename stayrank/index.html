@@ -7,8 +7,8 @@
 <meta name="description" content="Pick the group rental together: collect listings, vote, rank by what matters, plan rooms and carpools, and split the cost fairly.">
 <meta name="theme-color" content="#0f3d3e">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png?v=2">
 <style>
 :root{
   --bg:#f5f3ee;--panel:#fff;--panel2:#f0ede6;--text:#1d2422;--muted:#66706c;--line:#e3dfd5;
@@ -29,7 +29,7 @@ img{max-width:100%}
 header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .topin{max-width:1180px;margin:0 auto;padding:10px clamp(12px,3vw,28px);display:flex;gap:12px;align-items:center}
 .brand{font-weight:800;font-size:19px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap}
-.brand svg{width:26px;height:26px}
+.brand svg,.brand img{width:28px;height:28px;border-radius:7px;display:block}
 .tripname{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .spacer{flex:1}
 .tabs{max-width:1180px;margin:0 auto;padding:0 clamp(8px,3vw,24px);display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
@@ -103,7 +103,11 @@ label.f{display:block;font-size:12.5px;font-weight:650;color:var(--muted);margin
 table{border-collapse:collapse;width:100%}
 th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.03em}
-.tablewrap{overflow-x:auto}
+.show-sm{display:none}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.grid>*,.row>*,.fgrid>*{min-width:0}
+input,select,textarea{max-width:100%}
+#main{overflow-x:clip}
 td.num,th.num{text-align:right;white-space:nowrap}
 .best{background:var(--good-soft);color:var(--good);font-weight:700;border-radius:6px}
 .worst{color:var(--danger)}
@@ -171,14 +175,53 @@ details>summary{cursor:pointer;font-weight:650}
 .note{background:var(--gold-soft);border-radius:12px;padding:10px 14px;font-size:14px}
 .note.info{background:var(--accent-soft)}
 .note.bad{background:var(--danger-soft)}
+.note.warn{background:var(--warn-soft)}
+.avatar{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;font-weight:800;font-size:13px;flex:none;vertical-align:middle}
+.isteps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr;gap:10px;counter-reset:st}
+.isteps.alt li::before{display:none}
+.isteps li{display:flex;align-items:center;gap:12px;font-size:16px;counter-increment:st}
+.isteps li::before{content:counter(st);width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font:800 13px/24px system-ui;text-align:center;flex:none}
+.si{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;background:var(--panel2);color:var(--accent);flex:none}
+.groupcode{background:var(--panel2);border-radius:14px;padding:12px 16px;margin-top:10px;text-align:center}
+.groupcode .gc{font:800 34px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em;user-select:all}
+.qrbox{display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff;border-radius:14px;padding:12px;width:max-content}
+.qrbox svg{width:220px;height:220px;display:block}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
 .confetti i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall 2.6s linear forwards}
 @keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
 @media (max-width:640px){
   .hide-sm{display:none!important}
+  .show-sm{display:block!important}
   .fgrid .w2{grid-column:1/-1}
-  main{padding-top:16px}
+  main{padding:14px 12px 90px}
   .modal{padding:18px 14px}
+  h1{font-size:23px}
+  .sub{font-size:14px;margin-bottom:14px}
+  .card{padding:14px;border-radius:14px}
+  .card.pad0{padding:0}
+  .grid{gap:10px}
+  .topin{padding:8px 12px;gap:8px}
+  .brand{font-size:17px}
+  .tripname{font-size:15px;flex:1}
+  .who{max-width:42vw}
+  .tabs{padding:0 6px}
+  .tabs button{padding:9px 10px 8px;font-size:15px}
+  .stat{padding:10px 12px}
+  .stat .v{font-size:20px}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .step{padding:10px}
+  /* people list: one card per person instead of a wide table */
+  .ptable thead{display:none}
+  .ptable,.ptable tbody{display:block}
+  .ptable tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;padding:12px;border-bottom:1px solid var(--line)}
+  .ptable td{display:block;padding:0;border:0}
+  .ptable td:first-child{grid-column:1/-1}
+  .ptable td.pdates{grid-column:1/-1}
+  .ptable td input:not([type=checkbox]),.ptable td select{min-width:0!important;width:100%}
+  .ptable .pdates .row>input{flex:1;width:auto!important;min-width:0}
+  .ptable .pdates .chk{display:flex;margin-top:6px}
+  .ptable td.pact{display:flex;align-items:center;gap:6px}
+  .ptable td.pact:last-child{justify-content:flex-end}
 }
 @media print{
   header.top,.noprint,.toast{display:none!important}
@@ -202,7 +245,7 @@ details>summary{cursor:pointer;font-weight:650}
    ===================================================================== */
 const KEY = 'stayrank.v1';
 const DEFAULT_SYNC = 'https://stayrank-sync.elijah-h-smith114.workers.dev';
-const COLLS = ['people', 'groups', 'stays', 'votes', 'comments', 'prefs', 'crit', 'scenarios', 'expenses'];
+const COLLS = ['people', 'groups', 'stays', 'votes', 'comments', 'prefs', 'crit', 'scenarios', 'expenses', 'dateopts'];
 const SINGLES = ['meta', 'pricing'];
 
 /* ---------- small helpers ---------- */
@@ -328,7 +371,7 @@ function mergeTrip(a, b) {
   });
   return out;
 }
-function shareable(t) { const c = JSON.parse(JSON.stringify(t)); delete c.rev; delete c.changed; delete c.synced; delete c.dirty; return c; }
+function shareable(t) { const c = JSON.parse(JSON.stringify(t)); delete c.rev; delete c.changed; delete c.synced; delete c.dirty; delete c.acctAt; delete c.acctMe; delete c.demo; return c; }
 
 /* ---------- sync with the StayRank Worker ---------- */
 function syncUrl() { return (DB.settings.syncUrl || DEFAULT_SYNC).replace(/\/+$/, ''); }
@@ -378,30 +421,190 @@ async function pullTrip(t, quiet) {
   } catch (e) { setSync(t, 'err', 'Offline'); }
 }
 function newCode() { return 'sr-' + uid(30); }
-async function startSharing(t) {
+async function startSharing(t, quiet) {
   t.code = newCode(); t.rev = 0; persist();
   setSync(t, 'busy', 'Saving…');
   await pushTrip(t);
-  render();
+  if (!quiet) render();
+  ensureInvite(t);
+}
+/* group codes like K7QM-4XPA: short to type, the sync service turns them back into the trip's private code */
+const GROUP_ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+function groupCodeOf(txt) {
+  const s = String(txt || '').trim(), m = s.match(/[#&?]j=([A-Za-z0-9-]+)/);
+  const c = (m ? m[1] : s).toUpperCase().replace(/[^A-Z0-9]/g, '');
+  return c.length === 8 && [...c].every(ch => GROUP_ALPHA.includes(ch)) ? c : '';
+}
+const fmtGroup = c => c ? c.slice(0, 4) + '-' + c.slice(4) : '';
+const groupLink = t => location.origin + location.pathname + '#j=' + fmtGroup(t.meta.invite);
+const inviteChecked = {};
+async function ensureInvite(t) {
+  if (!t || !t.code || inviteChecked[t.id]) return;
+  inviteChecked[t.id] = true;
+  try {
+    const r = await fetch(syncUrl() + '/v1/invite', { method: 'POST', headers: { Authorization: 'Bearer ' + t.code, 'Content-Type': 'application/json' }, body: JSON.stringify({ short: t.meta.invite || '' }), cache: 'no-store' });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.short && j.short !== t.meta.invite) { patch('meta', null, { invite: j.short }, t); safeRender(); }
+    if (!r.ok) inviteChecked[t.id] = false;
+  } catch (e) { inviteChecked[t.id] = false; }
+}
+async function addRemoteTrip(code, opts = {}) {
+  const { status, j } = await api(code, 'GET');
+  if (status !== 200 || !j.data) return { status, t: null };
+  const t = normalizeTrip(j.data);
+  t.id = uid(); t.code = code; t.rev = j.rev; t.created = now(); t.acctAt = opts.acctAt || now();
+  DB.trips[t.id] = t; DB.order[opts.end ? 'push' : 'unshift'](t.id);
+  if (opts.me && t.people[opts.me] && !t.people[opts.me].del) DB.me[t.id] = t.acctMe = opts.me;
+  persist();
+  return { status, t };
 }
 async function joinTrip(code) {
   code = code.trim();
+  const g = groupCodeOf(code);
+  if (g && !/sr-[A-Za-z0-9-]{20,}/.test(code)) {
+    toast('Looking up the group code…');
+    try {
+      const r = await fetch(syncUrl() + '/v1/invite?c=' + g, { cache: 'no-store' }); const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.code) { toast(r.status === 404 ? 'No trip found for that group code. Check the letters and try again.' : 'Could not reach the sync service (' + r.status + ')'); return false; }
+      code = j.code;
+    } catch (e) { toast('Could not reach the sync service. Check your connection.'); return false; }
+  }
   const m = code.match(/sr-[A-Za-z0-9-]{20,}/); if (m) code = m[0];
   if (!/^[A-Za-z0-9-]{24,128}$/.test(code)) { toast('That does not look like a StayRank trip link'); return false; }
   const existing = Object.values(DB.trips).find(x => x.code === code);
   if (existing) { openTrip(existing.id); return true; }
   toast('Joining trip…');
   try {
-    const { status, j } = await api(code, 'GET');
-    if (status !== 200 || !j.data) { toast(status === 200 ? 'No trip found for that link' : 'Could not reach the sync service (' + status + ')'); return false; }
-    const t = normalizeTrip(j.data);
-    t.id = uid(); t.code = code; t.rev = j.rev; t.created = now();
-    DB.trips[t.id] = t; DB.order.unshift(t.id); persist();
-    openTrip(t.id);
+    const { status, t } = await addRemoteTrip(code);
+    if (!t) { toast(status === 200 ? 'No trip found for that link' : 'Could not reach the sync service (' + status + ')'); return false; }
+    openTrip(t.id); acctSoon();
     setTimeout(() => askWho(t), 200);
     return true;
   } catch (e) { toast('Could not reach the sync service. Check your connection.'); return false; }
 }
+/* ---------- accounts: sign in with a passkey, and your trips follow you to every device ---------- */
+const b64u = buf => { let s = ''; new Uint8Array(buf).forEach(c => s += String.fromCharCode(c)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+const signedIn = () => !!(DB.acct && DB.acct.token);
+const passkeysOk = () => !!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.create && window.isSecureContext);
+async function acctApi(path, method = 'GET', body) {
+  const h = { 'Content-Type': 'application/json' }; if (signedIn()) h.Authorization = 'Bearer ' + DB.acct.token;
+  const r = await fetch(syncUrl() + path, { method, headers: h, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' });
+  return { status: r.status, j: await r.json().catch(() => ({})) };
+}
+// challenges are fetched ahead of time so the passkey prompt opens straight from the tap (Safari needs that)
+const AUTH = {};
+async function authOpts(kind, fresh) {
+  const c = AUTH[kind]; if (c && !fresh && now() - c.at < 240000) return c;
+  const path = kind === 'login' ? '/v1/auth/login/options' : '/v1/auth/register/options';
+  const { status, j } = await acctApi(path, 'POST', {});
+  if (status !== 200) throw new Error(status === 403 ? 'origin' : 'service');
+  return (AUTH[kind] = Object.assign(j, { at: now() }));
+}
+function prefetchAuth() { if (!passkeysOk()) return; (signedIn() ? ['add'] : ['login', 'reg']).forEach(k => authOpts(k).catch(() => { })); }
+function deviceLabel() { const u = navigator.userAgent; return /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) ? 'iPad' : /Android/.test(u) ? 'Android' : /Mac/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows' : /CrOS/.test(u) ? 'Chromebook' : /Linux/.test(u) ? 'Linux' : 'Device'; }
+function passkeyError(e) {
+  if (e && e.name === 'NotAllowedError') return 'Passkey cancelled or timed out.';
+  if (e && e.name === 'InvalidStateError') return 'This device already has a StayRank passkey for that account.';
+  if (e && e.message === 'old') return 'This browser can’t make passkeys. Update it, or use a backup code.';
+  if (e && e.message === 'origin') return 'Passkeys only work on the StayRank website.';
+  return 'Could not reach the sync service. Check your connection.';
+}
+async function passkeyCreate(kind, name) {
+  AUTH[kind] = AUTH[kind] && now() - AUTH[kind].at < 240000 ? AUTH[kind] : null;
+  const o = AUTH[kind] || await authOpts(kind, true); AUTH[kind] = null;
+  const cred = await navigator.credentials.create({ publicKey: {
+    challenge: unb64u(o.challenge), rp: o.rp, user: { id: unb64u(o.user.id), name, displayName: name },
+    pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+    authenticatorSelection: { residentKey: 'required', requireResidentKey: true, userVerification: 'preferred' },
+    excludeCredentials: (o.exclude || []).map(id => ({ type: 'public-key', id: unb64u(id) })), attestation: 'none', timeout: 120000 } });
+  const r = cred.response, pk = r.getPublicKey && r.getPublicKey();
+  if (!pk) throw new Error('old');
+  return acctApi('/v1/auth/register/verify', 'POST', { challenge: o.challenge, id: cred.id, clientDataJSON: b64u(r.clientDataJSON), publicKey: b64u(pk), alg: r.getPublicKeyAlgorithm(), name, label: deviceLabel() });
+}
+async function signedInWith(res) {
+  const { status, j } = res;
+  if (status !== 200 || !j.token) return false;
+  DB.acct = { token: j.token, name: j.user.name, passkeys: j.user.passkeys, count: 0, at: 0 };
+  DB.settings.myName = DB.settings.myName || j.user.name;
+  persist(); AUTH.login = AUTH.reg = null;
+  await acctSync(true);
+  return true;
+}
+async function createAccount(name) {
+  try {
+    const res = await passkeyCreate('reg', name);
+    if (res.status !== 200) { toast(res.j.error === 'name' ? 'Add your name first' : 'Could not create the account (' + res.status + ')'); return; }
+    const rec = res.j.recovery;
+    await signedInWith(res);
+    openModal('recovery', { code: rec, first: true });
+  } catch (e) { toast(passkeyError(e)); prefetchAuth(); }
+}
+async function signIn() {
+  try {
+    const o = AUTH.login && now() - AUTH.login.at < 240000 ? AUTH.login : await authOpts('login', true); AUTH.login = null;
+    const cred = await navigator.credentials.get({ publicKey: { challenge: unb64u(o.challenge), rpId: o.rpId, userVerification: 'preferred', timeout: 120000 } });
+    const r = cred.response;
+    const res = await acctApi('/v1/auth/login/verify', 'POST', { challenge: o.challenge, id: cred.id, clientDataJSON: b64u(r.clientDataJSON), authenticatorData: b64u(r.authenticatorData), signature: b64u(r.signature) });
+    if (await signedInWith(res)) { closeModal(); toast('Signed in as ' + DB.acct.name); }
+    else toast(res.status === 404 ? 'That passkey isn’t linked to a StayRank account. Create an account or use a backup code.' : 'Sign-in failed (' + res.status + ')');
+  } catch (e) { toast(passkeyError(e)); }
+  prefetchAuth();
+}
+async function recoverWith(code) {
+  try {
+    const res = await acctApi('/v1/auth/recover', 'POST', { code });
+    if (await signedInWith(res)) { closeModal(); toast('Signed in as ' + DB.acct.name + (passkeysOk() ? '. Add a passkey in Settings to sign in faster next time.' : '')); }
+    else toast(res.status === 404 || res.status === 400 ? 'That backup code didn’t match an account.' : 'Could not sign in (' + res.status + ')');
+  } catch (e) { toast(passkeyError(e)); }
+}
+function dropTrip(t) { delete DB.trips[t.id]; delete DB.me[t.id]; DB.order = DB.order.filter(x => x !== t.id); if (UI.trip === t.id) goHome(); }
+function signOutLocal(msg) { DB.acct = null; DB.acctOut = {}; persist(); render(); prefetchAuth(); if (msg) toast(msg); }
+/* keeps the account's trip list and this device's trips in step */
+let acctBusy = false, acctAgain = false, acctSig = '';
+const tripSig = () => Object.values(DB.trips).filter(t => !t.demo).map(t => (t.code || '') + '|' + t.meta.name + '|' + (DB.me[t.id] || '')).sort().join(';') + JSON.stringify(DB.acctOut || {});
+async function acctSync(first) {
+  if (!signedIn()) return;
+  if (acctBusy) { acctAgain = true; return; }
+  acctBusy = true;
+  try {
+    // every trip on this device belongs in the account, so each one gets synced
+    for (const t of Object.values(DB.trips)) if (!t.code && !t.demo) await startSharing(t, true);
+    const got = await acctApi('/v1/me');
+    if (got.status === 401) { signOutLocal('You’ve been signed out. Sign in again to keep your trips in step.'); return; }
+    if (got.status !== 200) return;
+    let remote = got.j.user.trips || {}, user = got.j.user;
+    const changes = Object.assign({}, DB.acctOut || {});
+    for (const t of Object.values(DB.trips)) {
+      if (!t.code || t.demo) continue;
+      const r = remote[t.code], me = DB.me[t.id] || '';
+      if (r && r.del && r.u > (t.acctAt || t.created || 0)) { dropTrip(t); continue; } // deleted on another device
+      // who you are in the trip comes from the account, unless you changed it on this device
+      if (r && !r.del && !me && r.me && t.people[r.me] && !t.people[r.me].del) { DB.me[t.id] = t.acctMe = r.me; }
+      const meChanged = !!me && me !== (t.acctMe || '') && me !== (r && r.me);
+      if (r && !r.del && me && me === r.me) t.acctMe = me;
+      if (!r || r.del || r.name !== t.meta.name || meChanged) changes[t.code] = { name: t.meta.name, me: meChanged ? me : (r && !r.del && r.me) || me || '', u: now() };
+    }
+    if (Object.keys(changes).length) {
+      const put = await acctApi('/v1/me', 'PUT', { trips: changes });
+      if (put.status === 200) { user = put.j.user; DB.acctOut = {}; Object.values(DB.trips).forEach(t => { if (changes[t.code]) { t.acctAt = changes[t.code].u; t.acctMe = changes[t.code].me || t.acctMe; } }); }
+    }
+    remote = user.trips || {};
+    // trips saved to the account on other devices
+    const here = new Set(Object.values(DB.trips).map(t => t.code).filter(Boolean)); let added = 0;
+    for (const [code, e] of Object.entries(remote)) {
+      if (e.del || here.has(code)) continue;
+      try { const { t } = await addRemoteTrip(code, { acctAt: e.u, me: e.me, end: true }); if (t) added++; } catch (err) { }
+    }
+    Object.assign(DB.acct, { name: user.name, passkeys: user.passkeys, count: Object.values(remote).filter(e => !e.del).length, at: now() });
+    acctSig = tripSig(); persist(); safeRender();
+    if (added && !first) toast(plural(added, 'trip') + ' added from your account');
+  } catch (e) { } finally { acctBusy = false; if (acctAgain) { acctAgain = false; acctSoon(); } }
+}
+const acctSoon = debounce(() => acctSync(), 1200);
+setInterval(() => { if (signedIn() && tripSig() !== acctSig) acctSoon(); }, 3000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && signedIn()) acctSoon(); });
+
 setInterval(() => { const t = T(); if (t && t.code && document.visibilityState === 'visible') pullTrip(t, false); }, 20000);
 document.addEventListener('visibilitychange', () => { const t = T(); if (t && t.code && document.visibilityState === 'visible') pullTrip(t, false); });
 
@@ -516,10 +719,10 @@ function leader(t) { const r = ranking(t, groupWeights(t)); return r[0] || null;
    Rendering
    ===================================================================== */
 const TABS = [
-  ['overview', 'Overview'], ['stays', 'Stays'], ['compare', 'Compare'], ['vote', 'Vote'], ['rank', 'Rank'],
+  ['overview', 'Overview'], ['dates', 'Dates'], ['stays', 'Stays'], ['compare', 'Compare'], ['vote', 'Vote'], ['rank', 'Rank'],
   ['results', 'Results'], ['rooms', 'Rooms & rides'], ['costs', 'Costs'], ['people', 'People'], ['share', 'Share'],
 ];
-const LOGO = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0f6e64"/><path d="M6 16.5 16 8l10 8.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 15v9h13v-9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/><path d="m16 15.2 1.3 2.6 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4z" fill="#f2c14e"/></svg>';
+const LOGO = '<img src="icon.svg?v=2" alt="" aria-hidden="true">';
 
 function syncBadge(t) {
   if (!t.code) return '<span id="syncbadge" class="sync hide-sm" title="Only on this device"><i></i>This device only</span>';
@@ -528,22 +731,38 @@ function syncBadge(t) {
 }
 function renderTop() {
   const t = T();
-  if (!t) { $('#top').innerHTML = `<div class="topin"><div class="brand" data-act="home">${LOGO}StayRank</div><div class="spacer"></div><button class="btn ghost sm" data-act="settings">Settings</button></div>`; return; }
+  if (!t) { $('#top').innerHTML = `<div class="topin"><div class="brand" data-act="home">${LOGO}StayRank</div><div class="spacer"></div>${signedIn() ? `<button class="btn ghost sm" data-act="settings" title="Account and settings"><span class="avatar" style="width:22px;height:22px;font-size:10px;background:var(--accent);color:var(--accent-ink)">${esc(initials(DB.acct.name))}</span> <span class="hide-sm">${esc(DB.acct.name)}</span></button>` : '<button class="btn ghost sm" data-act="signin-top">Sign in</button><button class="btn ghost sm" data-act="settings">Settings</button>'}</div>`; return; }
   const me = meId(t);
   const counts = { stays: stays(t).length, people: people(t).length };
-  $('#top').innerHTML = `<div class="topin">
+  const top = $('#top'), nav = top.querySelector('nav.tabs');
+  const bar = `<div class="topin">
     <div class="brand" data-act="home" title="All trips">${LOGO}<span class="hide-sm">StayRank</span></div>
     <span class="muted hide-sm">/</span><div class="tripname">${esc(t.meta.name)}</div>
     <div class="spacer"></div>${syncBadge(t)}
     <select class="who" data-act="setme" title="Who are you?"><option value="">Who are you?</option>${people(t).map(p => `<option value="${p.id}" ${p.id === me ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}<option value="+">+ Add me…</option></select>
-  </div>
-  <nav class="tabs">${TABS.map(([k, l]) => `<button data-act="tab" data-v="${k}" class="${UI.tab === k ? 'on' : ''}">${l}${counts[k] ? `<span class="n">${counts[k]}</span>` : ''}</button>`).join('')}</nav>`;
+  </div>`;
+  const label = (k, l) => `${l}${counts[k] ? `<span class="n">${counts[k]}</span>` : ''}`;
+  if (nav && nav.dataset.trip === t.id) {
+    // same trip: keep the tab row (and where it's scrolled to) so a tab never moves under your finger
+    const old = top.querySelector('.topin');
+    if (!(old && old.contains(document.activeElement))) { const tmp = document.createElement('div'); tmp.innerHTML = bar; old ? old.replaceWith(tmp.firstElementChild) : top.prepend(tmp.firstElementChild); }
+    nav.querySelectorAll('button').forEach(b => { const tab = TABS.find(x => x[0] === b.dataset.v); b.classList.toggle('on', UI.tab === b.dataset.v); const h = label(tab[0], tab[1]); if (b.innerHTML !== h) b.innerHTML = h; });
+  } else {
+    top.innerHTML = bar + `<nav class="tabs" data-trip="${t.id}">${TABS.map(([k, l]) => `<button data-act="tab" data-v="${k}" class="${UI.tab === k ? 'on' : ''}">${label(k, l)}</button>`).join('')}</nav>`;
+    showTab(false);
+  }
+}
+/* keep the open tab visible in the tab row */
+function showTab(smooth) {
+  const nav = $('#top nav.tabs'), b = nav && nav.querySelector('button.on'); if (!b) return;
+  const left = b.offsetLeft - (nav.clientWidth - b.offsetWidth) / 2;
+  if (b.offsetLeft < nav.scrollLeft + 8 || b.offsetLeft + b.offsetWidth > nav.scrollLeft + nav.clientWidth - 8 || !smooth) nav.scrollTo({ left: Math.max(0, left), behavior: smooth ? 'smooth' : 'auto' });
 }
 function render() {
   const t = T();
   if (UI.trip && !t) UI.trip = null;
   renderTop();
-  const views = { overview: vOverview, stays: vStays, compare: vCompare, vote: vVote, rank: vRank, results: vResults, rooms: vRooms, costs: vCosts, people: vPeople, share: vShare };
+  const views = { overview: vOverview, dates: vDates, stays: vStays, compare: vCompare, vote: vVote, rank: vRank, results: vResults, rooms: vRooms, costs: vCosts, people: vPeople, share: vShare };
   $('#main').innerHTML = t ? (views[UI.tab] || vOverview)(t) : vHome();
   renderModal();
   document.title = t ? `${t.meta.name} · StayRank` : 'StayRank — Group lodging decisions, simplified';
@@ -562,12 +781,12 @@ function toast(msg, action, fn) {
   toast.fn = fn;
   toast.t = setTimeout(() => $('#toast').innerHTML = '', action ? 7000 : 3200);
 }
-function openModal(kind, data) { UI.modal = { kind, data: data || {} }; renderModal(); setTimeout(() => { const f = $('#modal [autofocus]'); if (f) f.focus(); }, 30); }
+function openModal(kind, data) { UI.modal = { kind, data: data || {} }; renderModal(); setTimeout(() => { const f = $('#modal [autofocus]'); if (f && !$('#modal').contains(document.activeElement)) f.focus(); }, 30); }
 function closeModal() { UI.modal = null; renderModal(); }
 function renderModal() {
   const m = UI.modal;
   if (!m) { $('#modal').innerHTML = ''; return; }
-  const views = { stay: mStayForm, detail: mStayDetail, newtrip: mNewTrip, who: mWho, settings: mSettings, rooms: mRoomEditor, tripinfo: mTripInfo, join: mJoin };
+  const views = { stay: mStayForm, detail: mStayDetail, newtrip: mNewTrip, who: mWho, settings: mSettings, rooms: mRoomEditor, tripinfo: mTripInfo, join: mJoin, install: mInstall, signup: mSignup, recover: mRecover, recovery: mRecovery };
   const v = views[m.kind]; if (!v) return;
   const scroll = $('#modal .modal-bg')?.scrollTop || 0;
   const body = v(m.data);
@@ -593,20 +812,26 @@ function vHome() {
   return `<section class="hero">
     <h1>Pick the group rental together.</h1>
     <p>Collect listings from Airbnb, VRBO and anywhere else, let everyone vote, rank by what your group cares about, then plan beds, carpools and who owes what — all in one shared link.</p>
-    <div class="row mt"><button class="btn lg gold" data-act="newtrip">+ Plan a trip</button><button class="btn ghost" data-act="joinmodal">Join with a link</button><button class="btn ghost" data-act="demo">Try a sample trip</button></div>
+    <div class="row mt"><button class="btn lg gold" data-act="newtrip">+ Plan a trip</button><button class="btn ghost" data-act="joinmodal">Join with a code</button><button class="btn ghost" data-act="demo">Try a sample trip</button></div>
   </section>
+  ${acctCard()}${installCard()}
   ${trips.length ? `<h2>Your trips</h2><div class="grid g3">${trips.map(tripCard).join('')}</div>` : ''}
-  <div class="grid g2 mt2">
-    <div class="card flat"><h3>Moving from the old StayRank?</h3><p class="small muted">Choose the <span class="kbd">d1_dump.sql</span> file from your Mocha export. Your trips, guests, listings, votes and cost settings are copied into this browser. Nothing is uploaded unless you share the trip.</p>
-      <label class="btn line sm">Import Mocha export (.sql)<input type="file" accept=".sql,text/plain" data-act="importsql" hidden></label></div>
-    <div class="card flat"><h3>Backups</h3><p class="small muted">Trips are saved in this browser. Shared trips are also kept by the sync service, so you can open them on any device from their link.</p>
+  <div class="mt2">
+    <div class="card flat"><h3>Backups</h3><p class="small muted">${signedIn() ? 'Your trips are saved to your account and this device. You can also download a copy.' : 'Trips are saved in this browser. Shared trips are also kept by the sync service, so you can open them on any device from their link or group code.'}</p>
       <div class="row"><label class="btn line sm">Restore a backup (.json)<input type="file" accept=".json,application/json" data-act="importjson" hidden></label>${trips.length ? '<button class="btn line sm" data-act="exportall">Download all trips</button>' : ''}</div></div>
   </div>`;
+}
+function acctCard() {
+  setTimeout(prefetchAuth, 0);
+  if (signedIn()) return `<div class="card flat row between" style="margin:14px 0"><div class="row nw" style="gap:10px"><span class="avatar" style="background:var(--accent);color:var(--accent-ink)">${esc(initials(DB.acct.name))}</span><div><div class="b">Signed in as ${esc(DB.acct.name)}</div><div class="tiny muted">Your trips are saved to your account and show up on every device you sign in on.${DB.acct.at ? ' Synced ' + ago(DB.acct.at) + '.' : ''}</div></div></div><button class="btn sm ghost" data-act="settings">Account</button></div>`;
+  return `<div class="card" style="margin:14px 0"><div class="row between" style="align-items:flex-start"><div style="flex:1;min-width:240px"><h3 style="margin-top:0">Keep your trips on every device</h3>
+    <p class="small muted" style="margin-bottom:0">${passkeysOk() ? 'Sign in with a passkey: Face ID, Touch ID, Windows Hello or your phone’s screen lock. No password. Your trips and the groups you join show up wherever you sign in, on iPhone, Android, Mac or PC.' : 'This browser can’t use passkeys, but you can sign in with a backup code from another device.'}</p></div>
+    <div class="row" style="gap:6px">${passkeysOk() ? '<button class="btn" data-act="signin">Sign in</button><button class="btn line" data-act="signupmodal">Create account</button>' : ''}<button class="btn ghost sm" data-act="recovermodal">Use a backup code</button></div></div></div>`;
 }
 function tripCard(t) {
   const ss = stays(t), d = decided(t), l = !d && ss.length ? leader(t) : null;
   return `<div class="card" style="cursor:pointer" data-act="open" data-v="${t.id}">
-    <div class="row between"><h3 style="margin:0">${esc(t.meta.name)}</h3>${t.code ? '<span class="pill acc">Shared</span>' : ''}</div>
+    <div class="row between"><h3 style="margin:0">${esc(t.meta.name)}</h3>${t.demo ? '<span class="pill">Sample</span>' : t.code ? '<span class="pill acc">Shared</span>' : ''}</div>
     <div class="small muted">${esc(t.meta.dest || 'Destination not set')} · ${fmtRange(t.meta.checkIn, t.meta.checkOut)}</div>
     <div class="row small mt"><span>${plural(people(t).length, 'person', 'people')}</span><span class="muted">·</span><span>${plural(ss.length, 'stay')}</span></div>
     <div class="small mt">${d ? `✅ <b>${esc(d.title)}</b>` : l ? `Leading: <b>${esc(l.s.title)}</b>` : '<span class="muted">No stays added yet</span>'}</div>
@@ -620,7 +845,7 @@ function progress(t) {
   const assigned = sc.length && Object.keys(sc[0].assign || {}).length;
   const cm = costModel(t), paid = cm.transfers.filter(x => t.pricing.paid[x.from + '>' + x.to]).length;
   return [
-    { k: 'Trip details', tab: 'tripinfo', done: !!(t.meta.checkIn && t.meta.dest), txt: t.meta.checkIn ? fmtRange(t.meta.checkIn, t.meta.checkOut) : 'Add dates & place' },
+    { k: 'Dates', tab: 'dates', done: !!t.meta.checkIn, txt: t.meta.checkIn ? fmtRange(t.meta.checkIn, t.meta.checkOut) : list(t, 'dateopts').length ? plural(list(t, 'dateopts').length, 'option') + ' proposed' : 'Find dates' },
     { k: 'People', tab: 'people', done: ppl.length >= 2, txt: plural(ppl.length, 'person', 'people') },
     { k: 'Stays', tab: 'stays', done: ss.length >= 2, txt: plural(ss.length, 'option') },
     { k: 'Votes', tab: 'vote', done: vs.length > 0 && voted >= Math.ceil(vs.length / 2), txt: `${voted} of ${vs.length} voted` },
@@ -742,9 +967,10 @@ function mStayForm(d) {
   const tot = stayTotal(t, Object.assign({}, s, ...NUM_FIELDS.map(k => ({ [k]: num(s[k]) }))));
   return `<h2>${s.id ? 'Edit stay' : 'Add a stay'}</h2>
   ${s.id ? '' : `<div class="seg mb">${[['paste', '📋 Paste link or text'], ['shot', '📷 Screenshot'], ['manual', '✎ Type it in']].map(([k, l]) => `<button class="${mode === k ? 'on' : ''}" data-act="sfmode" data-v="${k}">${l}</button>`).join('')}</div>`}
-  ${mode === 'paste' ? `<p class="small muted">Paste the listing link, or select everything on the listing page (Ctrl/⌘+A, then copy) and paste it here. StayRank pulls out the price, bedrooms, beds, baths, guests, rating and amenities. Check the details below before saving.</p>
-    <textarea id="pastebox" rows="6" placeholder="https://www.airbnb.com/rooms/…  or the listing’s text" autofocus>${esc(d.raw || '')}</textarea>
-    <div class="row mt"><button class="btn" data-act="parsepaste">Read details</button>${d.found ? `<span class="small muted">Found ${d.found}. Review below.</span>` : ''}</div>` : ''}
+  ${mode === 'paste' ? `<p class="small muted">Paste the listing link (Airbnb, VRBO, Booking.com…) and StayRank looks up the name, photo, guests, rooms and beds, amenities, reviews and, when the site shows it, the price. You can also paste the listing’s text. Check the details below before saving.</p>
+    <textarea id="pastebox" rows="4" placeholder="https://www.airbnb.com/rooms/…  or the listing’s text" autofocus>${esc(d.raw || '')}</textarea>
+    <div class="row mt"><button class="btn" data-act="parsepaste" ${d.busy ? 'disabled' : ''}>${d.busy ? 'Looking it up…' : 'Get details'}</button>${d.found && !d.busy ? `<span class="small muted">Found ${esc(d.found)}. Review below.</span>` : ''}</div>
+    ${d.lookupMsg ? `<div class="note mt small">${d.lookupMsg}</div>` : ''}` : ''}
   ${mode === 'shot' ? `<p class="small muted">Take screenshots of the listing (title, price breakdown, “what this place offers”). The text is read on this device; images are not saved or uploaded.</p>
     <label class="drop" id="drop"><input type="file" accept="image/*" multiple hidden data-act="shots"><div class="big" style="font-size:30px">📷</div>${d.ocr ? esc(d.ocr) : 'Choose or drop screenshots'}</label>${d.found ? `<div class="small muted mt">Found ${d.found}. Review below.</div>` : ''}` : ''}
   ${dup ? `<div class="note mt">Looks like <b>${esc(dup.title)}</b> is already on the list. <button class="btn sm ghost" data-act="detail" data-v="${dup.id}">View it</button></div>` : ''}
@@ -761,6 +987,7 @@ function mStayForm(d) {
     <div><label class="f">Status</label><select data-sf="status">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${(s.status || 'idea') === k ? 'selected' : ''}>${v.name}</option>`).join('')}</select></div>
     <div style="align-self:end;padding-bottom:6px"><label class="chk"><input type="checkbox" data-sfc="superhost" ${s.superhost ? 'checked' : ''}> Superhost</label></div>
   </div>
+  ${rooms(s).length ? `<div class="small mt"><b>Rooms & beds:</b> ${rooms(s).map(r => `${esc(r.name)} (${r.beds.map(b => (BEDS[b] || {}).name || b).join(', ')})`).join(' · ')} <span class="muted">· sleeps ${stayCapacity(s)}</span></div>` : ''}
   <details class="mt" ${s.id ? 'open' : ''}><summary>Amenities</summary>
     <div class="row mt" style="gap:4px">${AMENITIES.map(a => `<label class="chip ${am.some(x => x.toLowerCase() === a.toLowerCase()) ? 'g' : ''}" style="padding-right:10px;cursor:pointer"><input type="checkbox" data-am="${esc(a)}" ${am.some(x => x.toLowerCase() === a.toLowerCase()) ? 'checked' : ''} hidden>${esc(a)}</label>`).join('')}</div>
     <label class="f">Other amenities (comma separated)</label><input type="text" data-sf="amenOther" value="${esc(am.filter(x => !AMENITIES.some(a => a.toLowerCase() === x.toLowerCase())).join(', '))}">
@@ -801,11 +1028,11 @@ function parseListing(text) {
   set('beds', n(/(\d+)\s*beds?\b(?!room)/i), 'beds');
   set('baths', n(/(\d+(?:\.\d)?)\s*(?:private\s+|shared\s+)?(?:baths?|bathrooms?)\b/i), 'baths');
   set('maxGuests', n(/(\d+)\+?\s*guests?\b/i) ?? n(/sleeps\s*(\d+)/i), 'guests');
-  set('nightly', n(/\$\s?([\d,]+(?:\.\d\d)?)\s*(?:USD\s*)?(?:\/|per|a)?\s*night/i) ?? n(/([\d,]+(?:\.\d\d)?)\s*\$?\s*(?:\/|per)\s*night/i), 'nightly price');
+  set('nightly', n(/nights?\s*[x×]\s*\$\s?([\d,]+(?:\.\d\d)?)/i) ?? n(/\$\s?([\d,]+(?:\.\d\d)?)\s*(?:USD\s*)?(?:\/|per|a)?\s*night/i) ?? n(/([\d,]+(?:\.\d\d)?)\s*\$?\s*(?:\/|per)\s*night/i), 'nightly price');
   set('cleaning', n(/cleaning fee\s*\$?\s?([\d,]+(?:\.\d\d)?)/i), 'cleaning fee');
   set('service', n(/(?:airbnb |booking |guest )?service fee\s*\$?\s?([\d,]+(?:\.\d\d)?)/i), 'service fee');
   set('taxes', n(/taxes(?: and fees)?\s*\$?\s?([\d,]+(?:\.\d\d)?)/i), 'taxes');
-  set('total', n(/total(?:\s*\(?USD\)?)?(?:\s*before taxes)?\s*\$\s?([\d,]+(?:\.\d\d)?)/i) ?? n(/\$\s?([\d,]+(?:\.\d\d)?)\s*total/i), 'total');
+  set('total', n(/^total(?:\s*\(?USD\)?)?\s*\$\s?([\d,]+(?:\.\d\d)?)\s*$/im) ?? n(/total(?:\s*\(?USD\)?)?(?:\s*before taxes)?\s*\$\s?([\d,]+(?:\.\d\d)?)/i) ?? n(/\$\s?([\d,]+(?:\.\d\d)?)\s*total/i), 'total');
   const rat = T.match(/(?:★|rated|rating)\s*([1-5][.,]\d{1,2})/i) || T.match(/\b([1-5][.,]\d{1,2})\s*(?:·|\(|out of 5|stars?)/i);
   if (rat) set('rating', num(rat[1].replace(',', '.')), 'rating');
   set('reviews', n(/([\d,]+)\s*reviews?/i), 'reviews');
@@ -828,11 +1055,78 @@ function parseListing(text) {
   if (!out.title && out.url) { try { const u = new URL(out.url); const id = (u.pathname.match(/\d{5,}/) || [])[0]; out.title = `${out.platform || u.hostname} listing${id ? ' ' + id.slice(-6) : ''}`; } catch { } }
   return { out, found };
 }
-function applyParsed(parsed) {
+/* look the listing up through the StayRank Worker (browsers can't read other sites directly) */
+const BEDWORDS = [[/king/i, 'king'], [/queen/i, 'queen'], [/(double|full)/i, 'full'], [/bunk/i, 'bunk'], [/sofa ?bed|pull-?out|futon|day ?bed/i, 'sofabed'], [/(couch|sofa)/i, 'couch'], [/(air mattress|floor mattress|airbed)/i, 'air'], [/(crib|cot|toddler)/i, 'crib'], [/(single|twin|small double)/i, 'twin']];
+function roomsFromListing(list) {
+  const out = [];
+  list.forEach(r => {
+    const beds = [];
+    String(r.beds || '').split(/,|\band\b/).forEach(part => {
+      const m = part.match(/(\d+)?\s*([a-z -]+?)\s*beds?|(\d+)?\s*(couch|sofa|air mattress|floor mattress|crib|cot|futon|hammock)/i); if (!m) return;
+      const cnt = +(m[1] || m[3] || 1); const word = (m[2] || m[4] || '');
+      const t = (BEDWORDS.find(([re]) => re.test(word)) || [, word ? 'queen' : null])[1]; if (!t) return;
+      for (let i = 0; i < Math.min(cnt, 12); i++) beds.push(t);
+    });
+    if (beds.length) out.push({ id: uid(6), name: r.name || 'Bedroom ' + (out.length + 1), beds });
+  });
+  return out;
+}
+function listingFields(j) {
+  const f = j.fields || {}, o = {};
+  ['title', 'photo', 'type', 'maxGuests', 'rating', 'reviews', 'bedrooms', 'baths', 'city', 'state'].forEach(k => { if (f[k] != null && f[k] !== '') o[k] = f[k]; });
+  if (f.superhost) o.superhost = true;
+  if (f.location && !o.city) { const parts = String(f.location).split(',').map(x => x.trim()); o.city = parts[0] || ''; o.state = parts.length > 2 ? parts[1] : (parts[1] || ''); }
+  if (Array.isArray(f.amenities)) { const miss = new Set((f.missingAmenities || []).map(x => x.toLowerCase())); o.amenities = f.amenities.filter(a => !miss.has(a.toLowerCase()) && a.length < 60).slice(0, 80); }
+  if (Array.isArray(f.rooms) && f.rooms.length) { const rs = roomsFromListing(f.rooms); if (rs.length) { o.rooms = rs; o.beds = o.beds ?? rs.reduce((a, r) => a + r.beds.length, 0); } }
+  if (o.type) o.type = String(o.type).toLowerCase();
+  return o;
+}
+// page titles that aren't the listing's name (redirect, bot-check and error pages)
+const JUNK_TITLE = /^\s*(redirecting|just a moment|access denied|attention required|are you a (robot|human)|pardon our interruption|page not found|404|403|error|sign in|log in)\b/i;
+async function lookupListing(url) {
+  const t = T(), d = UI.modal.data;
+  const q = new URLSearchParams({ url }); if (t.meta.checkIn && t.meta.checkOut) { q.set('check_in', t.meta.checkIn); q.set('check_out', t.meta.checkOut); } if (headcount(t)) q.set('guests', headcount(t));
+  d.busy = true; d.lookupMsg = ''; renderModal();
+  let j = null, status = 0;
+  try { const r = await fetch(syncUrl() + '/v1/import?' + q, { cache: 'no-store' }); status = r.status; j = await r.json().catch(() => null); } catch (e) { status = -1; }
+  d.busy = false;
+  if (!UI.modal || UI.modal.data !== d) return;
+  let out = null;
+  if (j && j.ok) {
+    const fromText = parseListing(j.text || '');
+    const fields = listingFields(j);
+    // the page's own data wins over guesses from its text
+    out = Object.assign({}, fromText.out, fields, { url, platform: platformOf(url) });
+    if (fromText.out.city && fromText.out.state && !fields.state) { out.city = fromText.out.city; out.state = fromText.out.state; }
+    const host = (j.text || '').match(/^Hosted by (.{2,40})$/m); if (host) out.hostName = host[1].trim();
+    if (/^No pets$/m.test(j.text || '')) out.petsOk = false;
+    if (fromText.out.amenities && fields.amenities) out.amenities = [...new Set(fields.amenities.concat(fromText.out.amenities))];
+    if (out.title && JUNK_TITLE.test(out.title)) delete out.title;
+    const found = Object.keys(out).filter(k => !['url', 'platform'].includes(k) && out[k] != null && out[k] !== '');
+    if (!found.length) j = { error: 'blocked' };
+  }
+  if (j && j.ok) {
+    const found = Object.keys(out).filter(k => !['url', 'platform'].includes(k) && out[k] != null && out[k] !== '');
+    const priceMissing = out.nightly == null && out.total == null;
+    d.lookupMsg = priceMissing ? (t.meta.checkIn ? `${esc(platformOf(url))} loads prices separately from the listing page, so add the price for your dates from the listing (nightly price and fees, or the total).` : 'Set the trip dates (Overview → Edit trip details) so StayRank can ask for the price for your stay. For now, add it from the listing.') : '';
+    const NAMES = { title: 'name', photo: 'photo', maxGuests: 'guests', bedrooms: 'bedrooms', beds: 'beds', baths: 'baths', rooms: 'room-by-room beds', amenities: `${(out.amenities || []).length} amenities`, rating: 'rating', reviews: 'reviews', city: 'location', nightly: 'nightly price', cleaning: 'cleaning fee', service: 'service fee', taxes: 'taxes', total: 'total', hostName: 'host', superhost: 'Superhost', checkInTime: 'check-in time', checkOutTime: 'check-out time' };
+    applyParsed({ out, found: found.map(k => NAMES[k]).filter(Boolean) }, true);
+    return;
+  }
+  const fallback = 'Copy the listing’s text into the box above, or use <b>Screenshot</b>.';
+  d.lookupMsg = status === -1 ? `Couldn’t reach the StayRank lookup service. ${fallback} <span class="muted">(The StayRank Worker needs to be deployed — see stayrank-sync/README.md.)</span>`
+    : j && j.error === 'unsupported_site' ? `StayRank can’t look up that site yet. ${fallback}`
+    : `The listing site didn’t let StayRank read that page. ${fallback}`;
+  applyParsed(parseListing(url), false);
+}
+function applyParsed(parsed, override) {
   const s = readStayForm(); const d = UI.modal.data;
+  const placeholder = /^(Airbnb|VRBO|Booking\.com|Expedia|Hotels\.com|Other|[\w.-]+) listing( \w+)?$/;
   for (const [k, v] of Object.entries(parsed.out)) {
+    if (v == null || v === '') continue;
     if (k === 'amenities') s.amenities = [...new Set(amenityList(s).concat(v))];
-    else if (s[k] == null || s[k] === '' || s[k] === false) s[k] = v;
+    else if (k === 'rooms') { if (override || !rooms(s).length) s.rooms = v; }
+    else if (s[k] == null || s[k] === '' || s[k] === false || (override && k !== 'notes' && k !== 'status') || (k === 'title' && (placeholder.test(s[k]) || JUNK_TITLE.test(s[k])))) s[k] = v;
   }
   d.s = s; d.found = parsed.found.length ? parsed.found.join(', ') : 'nothing recognizable — fill in the details below';
   renderModal();
@@ -1303,15 +1597,15 @@ function vPeople(t) {
       ${gs.map(g => `<div class="row nw" style="padding:4px 0"><b style="min-width:90px">${esc(g.name)}</b><span class="small" style="flex:1">${ppl.filter(p => p.groupId === g.id).map(p => esc(p.name)).join(', ') || '<span class="muted">empty</span>'}</span><button class="icon-btn" data-act="delgroup" data-v="${g.id}">✕</button></div>`).join('') || '<div class="small muted">None yet.</div>'}
       <div class="row nw mt"><input type="text" id="newgroup" placeholder="e.g. The Smiths" data-enter="addgroup"><button class="btn sm" data-act="addgroup">Add group</button></div></div>
   </div>
-  ${ppl.length ? `<div class="card pad0 mt tablewrap"><table><thead><tr><th>Name</th><th>Role</th><th>Travel group</th>${ns.length ? '<th>Arrives</th><th>Leaves</th>' : ''}<th>Voted</th><th></th></tr></thead><tbody>
+  ${ppl.length ? `<div class="card pad0 mt tablewrap"><table class="ptable"><thead><tr><th>Name</th><th>Role</th><th>Travel group</th>${ns.length ? '<th>Arrives</th><th>Leaves</th>' : ''}<th>Voted</th><th></th></tr></thead><tbody>
     ${ppl.map(p => `<tr><td><input type="text" value="${esc(p.name)}" data-act="pname" data-v="${p.id}" style="min-width:120px">${p.id === me ? '<div class="tiny muted">you</div>' : ''}</td>
       <td><select data-act="prole" data-v="${p.id}" style="min-width:120px">${Object.entries(ROLES).map(([k, l]) => `<option value="${k}" ${p.role === k ? 'selected' : ''}>${l}</option>`).join('')}</select></td>
       <td><select data-act="pgroup" data-v="${p.id}" style="min-width:110px"><option value="">—</option>${gs.map(g => `<option value="${g.id}" ${p.groupId === g.id ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select></td>
-      ${ns.length ? `<td><div class="row nw"><input type="date" value="${esc(p.arrive || t.meta.checkIn)}" min="${t.meta.checkIn}" max="${t.meta.checkOut}" data-act="pfield" data-f="arrive" data-v="${p.id}" style="width:140px"><input type="time" value="${esc(p.arriveTime || '')}" data-act="pfield" data-f="arriveTime" data-v="${p.id}" style="width:105px"></div></td>
-        <td><div class="row nw"><input type="date" value="${esc(p.depart || t.meta.checkOut)}" min="${t.meta.checkIn}" max="${t.meta.checkOut}" data-act="pfield" data-f="depart" data-v="${p.id}" style="width:140px"><input type="time" value="${esc(p.departTime || '')}" data-act="pfield" data-f="departTime" data-v="${p.id}" style="width:105px"></div>
+      ${ns.length ? `<td class="pdates"><div class="tiny muted show-sm">Arrives</div><div class="row nw"><input type="date" value="${esc(p.arrive || t.meta.checkIn)}" min="${t.meta.checkIn}" max="${t.meta.checkOut}" data-act="pfield" data-f="arrive" data-v="${p.id}" style="width:140px"><input type="time" value="${esc(p.arriveTime || '')}" data-act="pfield" data-f="arriveTime" data-v="${p.id}" style="width:105px"></div></td>
+        <td class="pdates"><div class="tiny muted show-sm">Leaves</div><div class="row nw"><input type="date" value="${esc(p.depart || t.meta.checkOut)}" min="${t.meta.checkIn}" max="${t.meta.checkOut}" data-act="pfield" data-f="depart" data-v="${p.id}" style="width:140px"><input type="time" value="${esc(p.departTime || '')}" data-act="pfield" data-f="departTime" data-v="${p.id}" style="width:105px"></div>
         <label class="chk tiny"><input type="checkbox" data-act="pflag" data-f="dayTrip" data-v="${p.id}" ${p.dayTrip ? 'checked' : ''}> Day visit only</label><label class="chk tiny"><input type="checkbox" data-act="pflag" data-f="ownWay" data-v="${p.id}" ${p.ownWay ? 'checked' : ''}> Getting there on their own</label></td>` : ''}
-      <td>${p.role === 'guest' ? '<span class="muted small">—</span>' : hasVoted(t, p.id) ? '<span class="pill good">✓</span>' : `<button class="btn sm line" data-act="voteas" data-v="${p.id}">Vote for them</button>`}</td>
-      <td><button class="icon-btn" data-act="delperson" data-v="${p.id}" title="Remove">🗑</button></td></tr>`).join('')}
+      <td class="pact">${p.role === 'guest' ? '<span class="muted small">—</span>' : hasVoted(t, p.id) ? '<span class="pill good">✓</span>' : `<button class="btn sm line" data-act="voteas" data-v="${p.id}">Vote for them</button>`}</td>
+      <td class="pact"><button class="icon-btn" data-act="delperson" data-v="${p.id}" title="Remove">🗑</button></td></tr>`).join('')}
   </tbody></table></div>${!ns.length ? '<p class="small muted mt">Set the trip dates to plan arrivals and departures.</p>' : ''}` : ''}`;
 }
 function addPeople(t, text, guest) {
@@ -1333,18 +1627,32 @@ function vShare(t) {
   return `<h1>Share & settings</h1><p class="sub">One link for the whole group: everyone sees the same stays, votes, rooms and costs.</p>
   <div class="grid g2" style="align-items:start">
     <div class="card"><h2>Invite the group</h2>
-      ${t.code ? `<p class="small">Anyone with this link can view and edit the trip. Send it in your group chat.</p>
-        <div class="row nw"><input type="text" readonly value="${esc(shareLink(t))}" onclick="this.select()"><button class="btn" data-act="copylink">Copy</button></div>
-        <div class="row mt">${navigator.share ? '<button class="btn ghost sm" data-act="nativeshare">Share…</button>' : ''}<button class="btn ghost sm" data-act="syncnow">Sync now</button><span class="small muted">${t.synced ? 'Last synced ' + ago(t.synced) : ''} ${s.state === 'err' ? `<span style="color:var(--danger)">${esc(s.msg)}</span>` : ''}</span></div>
-        <details class="mt"><summary class="small">Stop sharing</summary><p class="small muted">This device stops syncing. People who already have the link keep their copy.</p><button class="btn sm line" data-act="unshare">Stop sharing on this device</button></details>`
-      : `<p class="small">Right now this trip is only on this device. Turn on sharing to get a private link — friends open it, pick their name, and vote.</p><button class="btn lg" data-act="share">Get a share link</button>`}
+      ${t.code ? `${(ensureInvite(t), '')}<p class="small">Send the group code or link in your group chat. Friends open the link (or tap <b>Join with a code</b> in StayRank and type the code), pick their name, and they’re in, on any phone or computer.</p>
+        <div class="groupcode">${t.meta.invite ? `<div class="tiny muted">Group code</div><div class="gc">${fmtGroup(t.meta.invite)}</div>` : '<div class="small muted">Making a group code…</div>'}</div>
+        <div class="row mt" style="gap:6px">${navigator.share ? '<button class="btn" data-act="nativeshare">Share…</button>' : ''}<button class="btn ${navigator.share ? 'ghost' : ''}" data-act="copylink">Copy link</button>${t.meta.invite ? '<button class="btn ghost" data-act="copycode">Copy code</button>' : ''}<a class="btn ghost" href="${esc(smsLink(t))}">Text</a><a class="btn ghost" href="${esc(mailLink(t))}">Email</a><button class="btn ghost" data-act="qr">${UI.qr ? 'Hide QR code' : 'QR code'}</button></div>
+        ${UI.qr ? `<div class="qrbox mt"><div id="qr" style="width:220px;height:220px"></div><div class="tiny muted">Scan with a phone camera to join.</div></div>` : ''}
+        <p class="tiny muted mt">Anyone with the code or link can see and edit this trip, so only share it with the group.</p>
+        <details class="mt"><summary class="small">Full private link</summary><div class="row nw mt"><input type="text" readonly value="${esc(shareLink(t))}" onclick="this.select()"><button class="btn sm ghost" data-act="copyfull">Copy</button></div><p class="tiny muted">Works even if the group code service is down.</p></details>
+        <div class="row mt"><button class="btn ghost sm" data-act="syncnow">Sync now</button><span class="small muted">${t.synced ? 'Last synced ' + ago(t.synced) : ''} ${s.state === 'err' ? `<span style="color:var(--danger)">${esc(s.msg)}</span>` : ''}</span></div>
+        ${signedIn() ? '' : `<details class="mt"><summary class="small">Stop sharing</summary><p class="small muted">This device stops syncing. People who already have the link keep their copy.</p><button class="btn sm line" data-act="unshare">Stop sharing on this device</button></details>`}`
+      : `<p class="small">Right now this trip is only on this device. Turn on sharing to get a group code and link. Friends open it, pick their name, and vote.</p><button class="btn lg" data-act="share">Get a group code</button>`}
     </div>
     <div class="card"><h2>Report</h2><p class="small muted">A one-page summary with the pick, the ranking, rooms and who owes what. Print it or save it as a PDF.</p>
       <button class="btn ghost" data-act="report">Open printable report</button>
       <h2 class="mt2">Backup</h2><div class="row"><button class="btn ghost sm" data-act="exporttrip">Download this trip (.json)</button></div>
-      <h2 class="mt2">Delete</h2><p class="small muted">Removes the trip from this device${t.code ? '. Other people keep their copies' : ''}.</p><button class="btn sm danger" data-act="deltrip">Delete trip</button>
+      <h2 class="mt2">Delete</h2><p class="small muted">Removes the trip from ${signedIn() ? 'your account and this device' : 'this device'}${t.code ? '. Other people keep their copies' : ''}.</p><button class="btn sm danger" data-act="deltrip">Delete trip</button>
     </div>
   </div>`;
+}
+function shareText(t) { return `Join “${t.meta.name}” on StayRank to help pick where we stay: ${t.meta.invite ? groupLink(t) : shareLink(t)}${t.meta.invite ? `\nOr open StayRank, tap Join with a code, and enter ${fmtGroup(t.meta.invite)}` : ''}`; }
+function smsLink(t) { return 'sms:' + (/iPhone|iPad|Mac/.test(navigator.userAgent) ? '&' : '?') + 'body=' + encodeURIComponent(shareText(t)); }
+function mailLink(t) { return 'mailto:?subject=' + encodeURIComponent('Help pick our stay: ' + t.meta.name) + '&body=' + encodeURIComponent(shareText(t)); }
+let qrLib = null;
+function loadQr() { return qrLib || (qrLib = new Promise((ok, bad) => { const sc = document.createElement('script'); sc.src = 'vendor/qrcode.js'; sc.onload = () => ok(window.qrcode); sc.onerror = bad; document.head.appendChild(sc); })); }
+async function drawQr(t) {
+  const el = $('#qr'); if (!el) return;
+  try { const qr = (await loadQr())(0, 'M'); qr.addData(t.meta.invite ? groupLink(t) : shareLink(t)); qr.make(); el.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 3, scalable: true }); }
+  catch (e) { el.textContent = 'Could not draw the QR code.'; }
 }
 function vReport(t) {
   const r = ranking(t, groupWeights(t)), d = decided(t), m = costModel(t), cur = t.meta.currency;
@@ -1355,6 +1663,225 @@ function vReport(t) {
   <div class="card mt"><h2>Ranking</h2><table class="small"><thead><tr><th>#</th><th>Stay</th><th class="num">Per person</th><th class="num">Sleeps</th><th class="num">Stars</th><th class="num">Score</th></tr></thead><tbody>${r.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x.s.title)}${x.deal ? ' 🚩' : ''}</td><td class="num">${money(perPerson(t, x.s), cur)}</td><td class="num">${stayCapacity(x.s) || '?'}</td><td class="num">${x.v.avg == null ? '—' : x.v.avg.toFixed(1)}</td><td class="num b">${x.score.toFixed(0)}</td></tr>`).join('')}</tbody></table></div>
   ${s && rooms(s).length ? `<div class="card mt"><h2>Rooms</h2>${rooms(s).map(rm => `<div class="small"><b>${esc(rm.name)}:</b> ${people(t).filter(p => (spotOf(sc, p.id, 'all') || '').split(':')[0] === rm.id).map(p => esc(p.name)).join(', ') || '—'}</div>`).join('')}</div>` : ''}
   <div class="card mt"><h2>Costs</h2><pre style="white-space:pre-wrap;font:inherit" class="small">${esc(costSummary(t))}</pre></div>`;
+}
+
+/* =====================================================================
+   Dates: find trip dates from Kinfold calendars
+   Kinfold lives on the same site (/kinfold/), so its calendar can be read straight from this
+   browser, or from the Kinfold family sync with the family code. Calendar details stay on this
+   device; only the date ranges someone proposes are added to the trip.
+   ===================================================================== */
+const KIN_SYNC = 'https://kinfold-sync.elijah-h-smith114.workers.dev';
+const KIN = { data: null, src: '', at: 0, err: '', busy: false };
+function kinCfg() { DB.kin = DB.kin || { code: '', people: null }; return DB.kin; }
+function kinNorm(c) { return String(c || '').toLowerCase().replace(/[^a-z0-9]/g, '').replace(/(.{4})(?=.)/g, '$1-'); }
+function kinLocal() { try { return JSON.parse(localStorage.getItem('horizon_v1') || 'null'); } catch { return null; } }
+function kinLocalCode() { try { const k = JSON.parse(localStorage.getItem('kinfold_sync') || 'null'); return k && k.code ? k.code : ''; } catch { return ''; } }
+async function kinLoad(force) {
+  if (KIN.busy) return; if (KIN.data && !force && now() - KIN.at < 5 * 60e3) return;
+  const cfg = kinCfg(), code = cfg.code || kinLocalCode(), local = kinLocal();
+  KIN.busy = true; KIN.err = '';
+  if (code) {
+    try {
+      const r = await fetch(KIN_SYNC + '/v1/data', { headers: { Authorization: 'Bearer ' + code }, cache: 'no-store' });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.data) { KIN.data = j.data; KIN.src = 'Kinfold family sync'; KIN.at = now(); }
+      else KIN.err = r.status === 401 ? 'That family code wasn’t accepted.' : r.ok ? 'No Kinfold records found for that family code.' : 'Kinfold sync answered ' + r.status + '.';
+    } catch (e) { KIN.err = 'Couldn’t reach Kinfold sync.'; }
+  }
+  if (!KIN.data && local && Array.isArray(local.events)) { KIN.data = local; KIN.src = 'Kinfold on this device'; KIN.at = now(); KIN.err = ''; }
+  KIN.busy = false;
+  if (KIN.data && !cfg.people) { const me = (local && (local.fam || []).find(m => m.me)) || null; cfg.people = me ? [me.id] : ((KIN.data.fam || [])[0] ? [KIN.data.fam[0].id] : []); persist(); }
+  if (UI.tab === 'dates') safeRender();
+}
+/* Kinfold's own rule for which events fall on a day (occ), plus its multi-day ranges */
+function kinOn(e, ds) {
+  if (!e || e.cx || (e.skip || []).includes(ds)) return false;
+  if (e.end && e.end > e.date && !e.rep) return ds >= e.date && ds <= e.end;
+  if (e.date === ds) return true;
+  if (!e.rep || ds < e.date || (e.until && ds > e.until)) return false;
+  const d = Math.round((parseDate(ds) - parseDate(e.date)) / 864e5);
+  return e.rep === 'daily' || (e.rep === 'weekly' && d % 7 === 0) || (e.rep === 'biweekly' && d % 14 === 0) || (e.rep === 'monthly' && parseDate(ds).getUTCDate() === parseDate(e.date).getUTCDate());
+}
+function kinFor(e, ids) { const w = Array.isArray(e.who) ? e.who : []; return !w.length || w.includes('fam') || w.some(x => ids.includes(x)); }
+/* busy time on each day: [{t, a, b, note}] in minutes, with multi-day timed ranges split per day like Kinfold does */
+function kinDays(from, to, ids) {
+  const evs = ((KIN.data && KIN.data.events) || []).filter(e => kinFor(e, ids));
+  const names = {}; ((KIN.data && KIN.data.fam) || []).forEach(m => names[m.id] = m.n);
+  const whoOf = e => { const w = e.who || []; if (!w.length || w.includes('fam')) return 'everyone'; return w.filter(x => ids.includes(x)).map(x => names[x] || 'someone').join(', '); };
+  const out = {}; let d = from;
+  for (let i = 0; i < 800 && d <= to; i++, d = addDays(d, 1)) {
+    out[d] = evs.filter(e => kinOn(e, d)).map(e => {
+      const span = e.end && e.end > e.date && !e.rep;
+      let a = e.allDay ? 0 : (e.s || 0), b = e.allDay ? 1440 : (e.e || a + 60);
+      if (span && !e.allDay) { if (d > e.date) a = 0; if (d < e.end) b = 1440; }
+      return { t: e.title || 'Busy', a, b, w: whoOf(e), all: !!e.allDay || (a === 0 && b === 1440), note: !!(e.allDay && e.note && !(span && !e.allDay)) };
+    });
+  }
+  return out;
+}
+/* US public holidays most workplaces observe (moved to Fri/Mon when they land on a weekend) */
+function holidays(y) {
+  const nth = (m, wd, n) => { const d = new Date(Date.UTC(y, m, 1)); while (d.getUTCDay() !== wd) d.setUTCDate(d.getUTCDate() + 1); d.setUTCDate(d.getUTCDate() + 7 * (n - 1)); return iso(d); };
+  const last = (m, wd) => { const d = new Date(Date.UTC(y, m + 1, 0)); while (d.getUTCDay() !== wd) d.setUTCDate(d.getUTCDate() - 1); return iso(d); };
+  const obs = s => { const d = parseDate(s), w = d.getUTCDay(); return w === 6 ? addDays(s, -1) : w === 0 ? addDays(s, 1) : s; };
+  const p = (m, d) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  const thx = nth(10, 4, 4);
+  return { [obs(p(1, 1))]: 'New Year’s Day', [nth(0, 1, 3)]: 'MLK Day', [nth(1, 1, 3)]: 'Presidents’ Day', [last(4, 1)]: 'Memorial Day', [obs(p(6, 19))]: 'Juneteenth', [obs(p(7, 4))]: 'Independence Day', [nth(8, 1, 1)]: 'Labor Day', [thx]: 'Thanksgiving', [addDays(thx, 1)]: 'Day after Thanksgiving', [obs(p(12, 25))]: 'Christmas' };
+}
+function holidayMap(from, to) { const o = {}; for (let y = +from.slice(0, 4); y <= +to.slice(0, 4); y++) Object.assign(o, holidays(y)); return o; }
+function dq(t) {
+  DB.dq = DB.dq || {};
+  const today = new Date().toISOString().slice(0, 10);
+  const q = DB.dq[t.id] = Object.assign({ from: addDays(today, 7), to: addDays(today, 183), mode: 'pick', pick: [2, 3], min: 2, max: 10, pto: 2, work: [1, 2, 3, 4, 5], hol: true, leave: '12:00', back: '17:00', notesBusy: false, starts: 'any' }, DB.dq[t.id] || {});
+  if (q.from < today) q.from = today;
+  return q;
+}
+const hm = s => { const [h, m] = String(s || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
+/* plans a trip from s for n nights would run over, using the travel-day times */
+function tripClashes(days, q, s, n) {
+  const leave = hm(q.leave), back = hm(q.back), conf = [], notes = [];
+  for (let i = 0; i <= n; i++) {
+    const ds = addDays(s, i), pos = i === 0 ? 'first' : i === n ? 'last' : 'mid';
+    (days[ds] || []).forEach(x => {
+      if (x.note && !q.notesBusy) { notes.push({ ds, ...x }); return; }
+      if (pos === 'first' ? x.b > leave : pos === 'last' ? x.a < back : true) conf.push({ ds, ...x });
+    });
+  }
+  return { conf, notes };
+}
+function clockLbl(m) { const h = Math.floor(m / 60) % 24, mm = m % 60; return (h % 12 || 12) + (mm ? ':' + String(mm).padStart(2, '0') : '') + (h < 12 ? 'am' : 'pm'); }
+function clashLbl(c) { return `${c.t} · ${fmtDate(c.ds, { weekday: 'short', month: 'short', day: 'numeric' })}${c.all ? '' : ', ' + (c.b >= 1440 ? 'from ' + clockLbl(c.a) : c.a <= 0 ? 'until ' + clockLbl(c.b) : clockLbl(c.a) + '–' + clockLbl(c.b))}${c.w && c.w !== 'everyone' ? ' · ' + c.w : ''}`; }
+/* warnings for any date range, against the calendars picked on the Dates tab (only on this device) */
+function clashesFor(t, s, e) {
+  if (!KIN.data || !s || !e || e <= s) return null;
+  const q = dq(t), n = Math.round((parseDate(e) - parseDate(s)) / 864e5);
+  return tripClashes(kinDays(s, e, kinCfg().people || []), q, s, n);
+}
+function clashBox(c, short) {
+  if (!c || (!c.conf.length && !c.notes.length)) return '';
+  const lim = short ? 3 : 8;
+  // one line for a plan that runs over several days in a row
+  const lines = []; c.conf.forEach(x => { const l = lines.find(y => y.all && x.all && y.t === x.t && y.w === x.w && addDays(y.last, 1) === x.ds); if (l) l.last = x.ds; else lines.push({ ...x, last: x.ds }); });
+  const lbl = x => x.last !== x.ds ? `${x.t} · ${fmtDate(x.ds, { weekday: 'short', month: 'short', day: 'numeric' })} – ${fmtDate(x.last, { weekday: 'short', month: 'short', day: 'numeric' })}${x.w && x.w !== 'everyone' ? ' · ' + x.w : ''}` : clashLbl(x);
+  const conf = c.conf.length ? `<div class="tiny" style="color:var(--warn)"><b>⚠ Would override ${plural(c.conf.length, 'plan')}:</b> ${lines.slice(0, lim).map(x => esc(lbl(x))).join('; ')}${lines.length > lim ? `; and ${lines.length - lim} more` : ''}</div>` : '';
+  const notes = c.notes.length ? `<div class="tiny muted">Also on these days: ${[...new Set(c.notes.map(x => x.t))].slice(0, 4).map(esc).join(', ')}</div>` : '';
+  return conf + notes;
+}
+function findWindows(t) {
+  const q = dq(t), ids = kinCfg().people || [];
+  const lens = q.mode === 'range' ? Array.from({ length: Math.max(0, Math.min(21, q.max) - q.min + 1) }, (_, i) => q.min + i) : [...q.pick].sort((a, b) => a - b);
+  const maxN = Math.max(1, ...lens), to = q.to;
+  const days = kinDays(q.from, addDays(to, maxN), ids), hol = q.hol ? holidayMap(q.from, addDays(to, maxN)) : {};
+  const isWork = ds => q.work.includes(parseDate(ds).getUTCDay()) && !hol[ds];
+  const groups = [];
+  for (const n of lens) {
+    const opts = [];
+    for (let s = q.from; s <= to; s = addDays(s, 1)) {
+      const wd = parseDate(s).getUTCDay();
+      if (q.starts === 'thufri' && ![4, 5].includes(wd)) continue;
+      if (q.starts === 'fri' && wd !== 5) continue;
+      if (q.starts === 'weekend' && ![5, 6].includes(wd)) continue;
+      let pto = 0; const hs = [];
+      for (let i = 0; i <= n; i++) { const ds = addDays(s, i); if (isWork(ds)) pto++; if (hol[ds]) hs.push(hol[ds]); }
+      if (pto > q.pto) continue;
+      const { conf, notes } = tripClashes(days, q, s, n);
+      // all-day plans weigh more than an hour-long one
+      const cost = conf.reduce((m, x) => m + (x.all ? 3 : 1), 0);
+      opts.push({ s, e: addDays(s, n), n, pto, conf, notes, hs, cost });
+    }
+    const free = opts.filter(o => !o.conf.length), plans = opts.filter(o => o.conf.length);
+    const better = (o, c) => o.cost < c.cost || (o.cost === c.cost && (o.pto < c.pto || (o.pto === c.pto && o.hs.length > c.hs.length)));
+    const best = list => { const byWeek = {}; list.forEach(o => { const k = isoWeek(o.s); const c = byWeek[k]; if (!c || better(o, c)) byWeek[k] = o; }); return Object.values(byWeek).sort((a, b) => a.s.localeCompare(b.s)); };
+    const freeWeeks = new Set(free.map(o => isoWeek(o.s)));
+    // weeks with no fully free dates: the option that overrides the fewest plans, easiest first
+    const withPlans = best(plans).filter(o => !freeWeeks.has(isoWeek(o.s))).sort((a, b) => a.cost - b.cost || a.s.localeCompare(b.s));
+    groups.push({ n, free: best(free), plans: withPlans, total: free.length });
+  }
+  // longest stretches of days with nothing booked at all
+  const runs = []; let start = null, d = q.from;
+  const dayFree = ds => dayLoad(days[ds], q) < 240;
+  for (; d <= addDays(to, 1); d = addDays(d, 1)) { if (dayFree(d) && d <= to) { if (!start) start = d; } else if (start) { const len = Math.round((parseDate(d) - parseDate(start)) / 864e5); if (len >= 2) runs.push({ s: start, e: addDays(d, -1), days: len }); start = null; } }
+  runs.sort((a, b) => b.days - a.days || a.s.localeCompare(b.s));
+  return { groups, runs: runs.slice(0, 6), days, hol, ids };
+}
+/* minutes of plans on a day (all-day plans count as the whole day) */
+function dayLoad(evs, q) { let m = 0; (evs || []).forEach(x => { if (x.note && !q.notesBusy) return; m += x.a === 0 && x.b === 1440 ? 1440 : Math.max(0, x.b - x.a); }); return m; }
+function isoWeek(s) { const d = parseDate(s); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return iso(d); }
+function rangeLbl(s, e) { return fmtDate(s, { weekday: 'short', month: 'short', day: 'numeric' }) + ' → ' + fmtDate(e, { weekday: 'short', month: 'short', day: 'numeric' }); }
+
+function vDates(t) {
+  const cfg = kinCfg(), q = dq(t);
+  if (!KIN.data && !KIN.busy && !KIN.err && (cfg.code || kinLocalCode() || kinLocal())) setTimeout(() => kinLoad(), 0);
+  const fam = (KIN.data && KIN.data.fam) || [];
+  const opts = list(t, 'dateopts').sort((a, b) => a.checkIn.localeCompare(b.checkIn));
+  const res = KIN.data ? findWindows(t) : null;
+  const me = meId(t);
+  const optBtn = o => { const exists = opts.find(x => x.checkIn === o.s && x.checkOut === o.e); return `<div class="row nw" style="padding:8px 0;border-bottom:1px solid var(--line)">
+    <div style="flex:1;min-width:0"><div class="b">${rangeLbl(o.s, o.e)}</div><div class="tiny muted">${plural(o.n, 'night')} · ${o.pto ? plural(o.pto, 'weekday') + ' off' : 'no weekdays off'}${o.hs.length ? ' · includes ' + esc([...new Set(o.hs)].join(', ')) : ''}</div>${clashBox(o, true)}</div>
+    ${exists ? '<span class="pill acc">Proposed</span>' : `<button class="btn sm line" data-act="propose" data-s="${o.s}" data-e="${o.e}" data-pto="${o.pto}" title="Add to the trip so the group can say which dates work">Propose</button>`}
+    <button class="btn sm ghost" data-act="usedates" data-s="${o.s}" data-e="${o.e}">Use</button></div>`; };
+  return `<div class="row between mb"><div><h1>Dates</h1><div class="muted">Find nights everyone is free using Kinfold calendars, then let the group pick.</div></div>
+    ${t.meta.checkIn ? `<span class="pill good" style="font-size:13px">Booked for ${fmtRange(t.meta.checkIn, t.meta.checkOut)}</span>` : ''}</div>
+  ${(() => { const c = clashesFor(t, t.meta.checkIn, t.meta.checkOut); return c && c.conf.length ? `<div class="note warn mb">${clashBox(c)}<div class="tiny muted mt">Only you see this. Remember to move or cancel these in Kinfold.</div></div>` : ''; })()}
+  ${opts.length ? `<div class="card mb"><h2>Date options for the group</h2><p class="small muted">Everyone with the trip link can say which dates work for them.</p>
+    ${opts.map(o => { const ans = {}; list(t, 'votes').forEach(v => { const a = (v.dates || {})[o.id]; if (a && t.people[v.id] && !t.people[v.id].del) (ans[a] = ans[a] || []).push(pname(t, v.id)); }); const mine = me && t.votes[me] && !t.votes[me].del ? (t.votes[me].dates || {})[o.id] : '';
+      const picked = t.meta.checkIn === o.checkIn && t.meta.checkOut === o.checkOut;
+      return `<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="flex:1;min-width:200px"><div class="b">${rangeLbl(o.checkIn, o.checkOut)} ${picked ? '<span class="pill good">Chosen</span>' : ''}</div>
+        <div class="tiny muted">${plural(Math.round((parseDate(o.checkOut) - parseDate(o.checkIn)) / 864e5), 'night')}${o.by ? ' · proposed by ' + esc(pname(t, o.by)) : ''}</div>${clashBox(clashesFor(t, o.checkIn, o.checkOut), true)}
+        <div class="small mt">${['yes', 'maybe', 'no'].map(k => ans[k] ? `<span class="pill ${k === 'yes' ? 'good' : k === 'no' ? 'bad' : 'warn'}" title="${esc(ans[k].join(', '))}">${k === 'yes' ? '✓' : k === 'no' ? '✗' : '?'} ${ans[k].length}</span>` : '').join(' ')} <span class="tiny muted">${['yes', 'maybe'].flatMap(k => (ans[k] || []).map(n => esc(n) + (k === 'maybe' ? ' (maybe)' : ''))).join(', ')}</span></div></div>
+        <div class="seg">${[['yes', 'Works'], ['maybe', 'Maybe'], ['no', 'Can’t']].map(([k, l]) => `<button class="${mine === k ? 'on' : ''}" data-act="dateans" data-id="${o.id}" data-v="${k}" ${me ? '' : 'disabled title="Choose who you are first (top right)"'}>${l}</button>`).join('')}</div>
+        <div class="row" style="gap:4px">${picked ? '' : `<button class="btn sm" data-act="usedates" data-s="${o.checkIn}" data-e="${o.checkOut}">Choose</button>`}<button class="icon-btn" data-act="deldateopt" data-v="${o.id}" title="Remove">✕</button></div></div>`; }).join('')}</div>` : ''}
+  <div class="grid" style="grid-template-columns:minmax(260px,330px) 1fr;align-items:start" id="dategrid">
+    <div class="card"><h3>Calendars</h3>
+      ${KIN.data ? `<div class="small"><span class="pill good">Connected</span> <span class="muted">${esc(KIN.src)} · ${ago(KIN.at)}</span> <button class="icon-btn tiny" data-act="kinrefresh">refresh</button></div>
+        <label class="f">Whose calendars must be free</label>${fam.map(m => `<label class="chk"><input type="checkbox" data-act="kinwho" data-v="${esc(m.id)}" ${(cfg.people || []).includes(m.id) ? 'checked' : ''}> ${esc(m.n)}${m.kid ? ' <span class="tiny muted">(kid)</span>' : ''}</label>`).join('') || '<div class="small muted">No family members in Kinfold.</div>'}`
+      : `<p class="small muted">${KIN.busy ? 'Connecting to Kinfold…' : 'Connect Kinfold to see when you’re free.'}</p>`}
+      ${KIN.err ? `<div class="note bad small mt">${esc(KIN.err)}</div>` : ''}
+      <details class="mt" ${KIN.data ? '' : 'open'}><summary class="small">${cfg.code ? 'Family code saved on this device' : 'Use a Kinfold family code'}</summary>
+        <p class="tiny muted">In Kinfold, open sync settings and copy the family code (the one you use to add a device). It stays on this device and is never added to shared trips.</p>
+        <div class="row nw"><input type="text" id="kincode" placeholder="abcd-efgh-…" value="${esc(cfg.code)}" autocomplete="off" data-enter="kinsave"><button class="btn sm" data-act="kinsave">Connect</button></div>
+        ${cfg.code ? '<button class="icon-btn tiny mt" data-act="kinforget">Forget the code</button>' : ''}</details>
+      <h3 class="mt2">Trip length</h3>
+      <div class="seg"><button class="${q.mode === 'pick' ? 'on' : ''}" data-act="dqset" data-k="mode" data-v="pick">Pick nights</button><button class="${q.mode === 'range' ? 'on' : ''}" data-act="dqset" data-k="mode" data-v="range">A range</button></div>
+      ${q.mode === 'pick' ? `<div class="row mt" style="gap:4px">${Array.from({ length: 14 }, (_, i) => i + 1).map(n => `<button class="btn sm ${q.pick.includes(n) ? '' : 'line'}" data-act="dqpick" data-v="${n}" style="min-width:38px">${n}</button>`).join('')}</div><div class="tiny muted mt">Nights. Choose one or more.</div>`
+      : `<div class="row nw mt small"><input type="number" min="1" max="21" value="${q.min}" data-act="dqnum" data-k="min" style="width:70px"><span>to</span><input type="number" min="1" max="21" value="${q.max}" data-act="dqnum" data-k="max" style="width:70px"><span>nights</span></div>`}
+      <h3 class="mt2">When</h3>
+      <div class="row nw small"><input type="date" value="${q.from}" data-act="dqdate" data-k="from"><span>to</span><input type="date" value="${q.to}" data-act="dqdate" data-k="to"></div>
+      <label class="f">Start on</label><select data-act="dqsel" data-k="starts">${[['any', 'Any day'], ['thufri', 'Thursday or Friday'], ['fri', 'Friday'], ['weekend', 'Friday or Saturday']].map(([k, l]) => `<option value="${k}" ${q.starts === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+      <h3 class="mt2">Work</h3>
+      <div class="row" style="gap:3px">${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((l, i) => `<button class="btn sm ${q.work.includes(i) ? '' : 'line'}" data-act="dqwork" data-v="${i}" style="min-width:34px" title="${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][i]}">${l}</button>`).join('')}</div>
+      <div class="tiny muted mt">Days you normally work.</div>
+      <label class="f">Weekdays off I can take</label><input type="number" min="0" max="30" value="${q.pto}" data-act="dqnum" data-k="pto">
+      <label class="chk small mt"><input type="checkbox" data-act="dqchk" data-k="hol" ${q.hol ? 'checked' : ''}> Public holidays are days off</label>
+      <details class="mt"><summary class="small">Travel days & all-day notes</summary>
+        <div class="fgrid"><div><label class="f">Leave by (first day)</label><input type="time" value="${q.leave}" data-act="dqdate" data-k="leave"></div><div><label class="f">Home by (last day)</label><input type="time" value="${q.back}" data-act="dqdate" data-k="back"></div></div>
+        <p class="tiny muted">A morning meeting on the day you leave, or an evening plan once you’re home, won’t rule out the dates.</p>
+        <label class="chk small"><input type="checkbox" data-act="dqchk" data-k="notesBusy" ${q.notesBusy ? 'checked' : ''}> Count all-day notes (birthdays, reminders) as busy</label></details>
+    </div>
+    <div>${!res ? `<div class="card empty"><div class="big">📅</div><h2>Connect Kinfold</h2><p>StayRank reads the Kinfold calendar on this device, or through Kinfold sync with your family code, and suggests nights that are free for everyone you pick.</p><p class="small muted">You can also just set the dates yourself in <a href="#" data-act="tripinfo">trip details</a>.</p></div>`
+      : `${dateCalendar(t, res)}
+      ${res.runs.length ? `<div class="card mt"><h3>Longest free stretches</h3><p class="tiny muted">Days in a row with no all-day plans (short plans like a morning practice don’t break a stretch).</p><div class="row" style="gap:6px">${res.runs.map(r => `<span class="chip" style="padding-right:10px">${fmtDate(r.s, { month: 'short', day: 'numeric' })} – ${fmtDate(r.e, { month: 'short', day: 'numeric' })} · <b>${r.days} days</b></span>`).join('')}</div></div>` : ''}
+      ${res.groups.map(g => `<div class="card mt"><div class="row between"><h3 style="margin:0">${plural(g.n, 'night')}</h3><span class="tiny muted">${g.free.length ? `${g.free.length} week${g.free.length > 1 ? 's' : ''} with free dates` : 'nothing fully free — see below'}</span></div>
+        ${g.free.slice(0, UI.dmore === g.n ? 40 : 5).map(optBtn).join('')}
+        ${g.free.length > 5 && UI.dmore !== g.n ? `<button class="icon-btn small mt" data-act="dmore" data-v="${g.n}">Show ${g.free.length - 5} more</button>` : ''}
+        ${g.plans.length ? `<details class="mt" ${g.free.length ? '' : 'open'}><summary class="small"><b>${plural(g.plans.length, 'more week')} if you move some plans</b> <span class="muted">· a trip can take priority, these show what it would override</span></summary>${g.plans.slice(0, UI.dmore === -g.n ? 40 : 6).map(optBtn).join('')}${g.plans.length > 6 && UI.dmore !== -g.n ? `<button class="icon-btn small mt" data-act="dmore" data-v="${-g.n}">Show ${g.plans.length - 6} more</button>` : ''}</details>` : ''}
+        ${!g.free.length && !g.plans.length ? `<p class="small muted mt">No ${plural(g.n, 'night')} trips fit. Try more weekdays off, a longer search window, or fewer calendars.</p>` : ''}</div>`).join('')}`}
+    </div></div>
+  <style>@media(max-width:800px){#dategrid{grid-template-columns:1fr!important}}.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.cal i{font-style:normal;font-size:11px;text-align:center;padding:4px 0;border-radius:5px;background:var(--panel2)}.cal i.h{background:none;color:var(--muted);font-weight:700}.cal i.busy{background:var(--danger-soft);color:var(--danger)}.cal i.soft{background:var(--gold-soft)}.cal i.free{background:var(--good-soft);color:var(--good)}.cal i.wk{font-weight:700}.cal i.hol{outline:1px solid var(--accent)}.cal i.trip{background:var(--accent);color:var(--accent-ink)}.cal i.trip.clash{box-shadow:inset 0 0 0 2px var(--warn)}.cal i.x{visibility:hidden}</style>`;
+}
+function dateCalendar(t, res) {
+  const q = dq(t); const months = []; let d = q.from.slice(0, 8) + '01';
+  while (d <= q.to && months.length < 12) { months.push(d); const x = parseDate(d); x.setUTCMonth(x.getUTCMonth() + 1); d = iso(x); }
+  const inTrip = ds => t.meta.checkIn && ds >= t.meta.checkIn && ds <= t.meta.checkOut;
+  return `<div class="card"><div class="row between"><h3 style="margin:0">Calendar</h3><span class="tiny muted"><span class="pill good">free</span> <span class="pill gold">part of the day</span> <span class="pill bad">busy</span></span></div>
+    <div class="grid mt" style="grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px">${months.map(m => { const x = parseDate(m), y = x.getUTCFullYear(), mo = x.getUTCMonth(), first = x.getUTCDay(), n = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate();
+      let cells = ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(l => `<i class="h">${l}</i>`).join('') + '<i class="x"></i>'.repeat(first);
+      for (let i = 1; i <= n; i++) { const ds = `${y}-${String(mo + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`; const evs = res.days[ds] || []; const load = dayLoad(evs, q), out = ds < q.from || ds > q.to;
+        const cls = out ? '' : inTrip(ds) ? 'trip' + (evs.some(e => q.notesBusy || !e.note) ? ' clash' : '') : load >= 240 ? 'busy' : evs.length ? 'soft' : 'free';
+        const wk = [0, 6].includes(parseDate(ds).getUTCDay()) ? ' wk' : ''; const hol = res.hol[ds] ? ' hol' : '';
+        cells += `<i class="${cls}${wk}${hol}" title="${esc([fmtDate(ds), res.hol[ds], ...evs.map(e => e.t + (e.note ? ' (note)' : ''))].filter(Boolean).join('\n'))}">${i}</i>`; }
+      return `<div><div class="small b">${x.toLocaleDateString(undefined, { timeZone: 'UTC', month: 'long', year: 'numeric' })}</div><div class="cal mt">${cells}</div></div>`; }).join('')}</div></div>`;
 }
 
 /* ---------- small modals ---------- */
@@ -1373,6 +1900,7 @@ function mTripInfo() {
     <div class="wall"><label class="f">Trip name</label><input type="text" data-tm="name" value="${esc(M.name)}"></div>
     <div class="wall"><label class="f">Where</label><input type="text" data-tm="dest" value="${esc(M.dest)}"></div>
     <div><label class="f">Check-in</label><input type="date" data-tm="checkIn" value="${esc(M.checkIn)}"></div><div><label class="f">Check-out</label><input type="date" data-tm="checkOut" value="${esc(M.checkOut)}"></div>
+    <div class="wall small"><a href="#" data-act="tab" data-v="dates">Not sure? Find free dates from Kinfold →</a></div>
     <div><label class="f">Budget per person (optional)</label><input type="number" step="any" data-tm="budget" value="${esc(M.budget ?? '')}"></div>
     <div><label class="f">Currency</label><select data-tm="currency">${['USD', 'CAD', 'EUR', 'GBP', 'AUD', 'MXN', 'NZD', 'CHF', 'JPY'].map(c => `<option ${M.currency === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
     <div><label class="f">Votes due by (optional)</label><input type="date" data-tm="voteBy" value="${esc(M.voteBy)}"></div>
@@ -1386,10 +1914,72 @@ function mWho(d) {
   <label class="f mt">Not on the list?</label><div class="row nw"><input type="text" id="whonew" placeholder="Your name" data-enter="iamnew" ${people(t).length ? '' : 'autofocus'}><button class="btn" data-act="iamnew">Add me</button></div>`;
 }
 function mJoin() {
-  return `<h2>Join a trip</h2><p class="small muted">Paste the trip link someone sent you.</p><div class="row nw"><input type="text" id="joincode" placeholder="https://…/stayrank/#join=sr-…" autofocus data-enter="join"><button class="btn" data-act="join">Join</button></div>`;
+  return `<h2>Join a trip</h2><p class="small muted">Type the group code someone sent you (like K7QM-4XPA), or paste their link.</p><div class="row nw"><input type="text" id="joincode" placeholder="Group code or link" autofocus autocapitalize="characters" autocomplete="off" spellcheck="false" data-enter="join" style="font-size:18px;letter-spacing:.04em"><button class="btn" data-act="join">Join</button></div>${signedIn() ? '<p class="tiny muted mt">The trip is saved to your account.</p>' : ''}`;
+}
+/* ---------- add to home screen ---------- */
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; safeRender(); });
+window.addEventListener('appinstalled', () => { installEvt = null; closeModal(); toast('StayRank is on your home screen'); });
+const isApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+function deviceKind() { const u = navigator.userAgent; if (/iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1)) return 'ios'; if (/Android/.test(u)) return 'android'; if (/Macintosh/.test(u)) return 'mac'; if (/Windows|CrOS|Linux/.test(u)) return 'windows'; return 'ios'; }
+const inAppBrowser = () => /FBAN|FBAV|Instagram|Line\/|Snapchat|TikTok|LinkedInApp|GSA\/|Pinterest/.test(navigator.userAgent);
+const IC = {
+  share: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M8 11H6v10h12V11h-2"/></svg>',
+  add: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>',
+  dots: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>',
+  hdots: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+  install: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 7.5v6M9.5 11l2.5 2.5 2.5-2.5M8 21h8"/></svg>',
+  ok: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+};
+const STEPS = {
+  ios: [[IC.share, 'Tap <b>Share</b>'], [IC.add, 'Tap <b>Add to Home Screen</b>'], [IC.ok, 'Tap <b>Add</b>']],
+  android: [[IC.dots, 'Tap <b>⋮</b> (top right)'], [IC.install, 'Tap <b>Install app</b> or <b>Add to Home screen</b>'], [IC.ok, 'Tap <b>Install</b>']],
+  mac: [[IC.install, 'Chrome or Edge: click <b>Install</b> in the address bar'], [IC.add, 'Safari: <b>File → Add to Dock</b>']],
+  windows: [[IC.install, 'Chrome or Edge: click <b>Install</b> in the address bar'], [IC.hdots, 'Or <b>⋯ → Apps → Install</b>']],
+};
+const TIPS = { ios: 'Not in the list? Scroll down. Use Safari, or Share in Chrome’s address bar.', android: 'Samsung Internet: <b>≡ → Add page to → Home screen</b>', mac: '', windows: '' };
+function mInstall() {
+  const k = UI.modal.data.k || deviceKind();
+  return `<h2>Add StayRank to your home screen</h2>
+  <div class="seg" style="margin:4px 0 14px">${[['ios', 'iPhone / iPad'], ['android', 'Android'], ['mac', 'Mac'], ['windows', 'PC']].map(([v, l]) => `<button class="${k === v ? 'on' : ''}" data-act="installtab" data-v="${v}">${l}</button>`).join('')}</div>
+  ${inAppBrowser() ? '<div class="note warn small mb">Open this page in Safari or Chrome first.</div>' : ''}
+  ${installEvt && k !== 'ios' ? '<button class="btn lg" data-act="installnow" style="width:100%;margin-bottom:12px">Install StayRank</button>' : ''}
+  <ol class="isteps ${k === 'mac' || k === 'windows' ? 'alt' : ''}">${STEPS[k].map(([ic, t]) => `<li><span class="si">${ic}</span><span>${t}</span></li>`).join('')}</ol>
+  ${TIPS[k] ? `<p class="tiny muted mt">${TIPS[k]}</p>` : ''}
+  <div class="row mt" style="justify-content:flex-end"><button class="btn" data-act="close">Done</button></div>`;
+}
+function nudgeInstall() { if (!isApp()) setTimeout(() => toast('You’re in! Add StayRank to your home screen', 'How', () => openModal('install')), 600); }
+function installCard() {
+  if (isApp() || DB.settings.hideInstall) return '';
+  return `<div class="card flat row between" style="margin:14px 0;gap:10px"><div class="row nw" style="gap:10px"><span class="si">${IC.add}</span><div><div class="b">Get the app</div><div class="tiny muted">Add StayRank to your home screen.</div></div></div>
+    <div class="row nw" style="gap:4px">${installEvt ? '<button class="btn sm" data-act="installnow">Install</button>' : '<button class="btn sm" data-act="install">Show me</button>'}<button class="icon-btn" data-act="hideinstall" title="Hide" aria-label="Hide">✕</button></div></div>`;
+}
+function mSignup() {
+  return `<h2>Create your StayRank account</h2><p class="small muted">Your phone or computer will save a passkey (Face ID, Touch ID, Windows Hello or screen lock). Use it to sign in on any device. On a device without the passkey, sign in with your phone by scanning a QR code, or with your backup code.</p>
+  <label class="f">Your name</label><input type="text" id="su-name" value="${esc(DB.settings.myName || '')}" autofocus autocomplete="name" data-enter="signup">
+  <p class="tiny muted">Trips on this device are saved to the account. Who you are in each trip comes with you.</p>
+  <div class="row mt" style="justify-content:flex-end"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="signup">Create with a passkey</button></div>`;
+}
+function mRecover() {
+  return `<h2>Sign in with a backup code</h2><p class="small muted">You got a backup code when you made your account (it looks like ABCD-EFGH-JKMN-PQRS). You can make a new one in Settings on any signed-in device.</p>
+  <div class="row nw"><input type="text" id="rc-code" placeholder="ABCD-EFGH-JKMN-PQRS" autofocus autocapitalize="characters" autocomplete="off" spellcheck="false" data-enter="recover" style="font-size:17px;letter-spacing:.04em"><button class="btn" data-act="recover">Sign in</button></div>`;
+}
+function mRecovery() {
+  const d = UI.modal.data;
+  return `<h2>${d.first ? 'Account created: save your backup code' : 'Your new backup code'}</h2>
+  <p class="small muted">If you ever lose your passkey, or need to sign in on a device that can’t use passkeys, this code signs you in. Keep it somewhere safe, like your notes or password manager. It won’t be shown again${d.first ? '' : ', and your old code no longer works'}.</p>
+  <div class="groupcode"><div class="gc" style="font-size:24px">${esc(d.code)}</div></div>
+  <div class="row mt" style="justify-content:flex-end"><button class="btn ghost" data-act="copyrec" data-v="${esc(d.code)}">Copy</button><button class="btn" data-act="close">I saved it</button></div>`;
 }
 function mSettings() {
   return `<h2>Settings</h2>
+  <div class="card flat" style="margin-bottom:12px"><h3 style="margin-top:0">Account</h3>
+    ${signedIn() ? `<div class="small">Signed in as <b>${esc(DB.acct.name)}</b> · ${plural(DB.acct.count || 0, 'trip')} saved · ${plural(DB.acct.passkeys || 0, 'passkey')}</div>
+      <div class="row mt" style="gap:6px">${passkeysOk() ? '<button class="btn sm ghost" data-act="addpasskey">Add a passkey on this device</button>' : ''}<button class="btn sm ghost" data-act="newrecovery">New backup code</button><button class="btn sm line" data-act="signout">Sign out</button></div>
+      <p class="tiny muted">Signing out keeps your trips on this device. To remove them, delete them from the trips list first.</p>`
+    : `<p class="small muted">Sign in to keep your trips on every device.</p><div class="row" style="gap:6px">${passkeysOk() ? '<button class="btn sm" data-act="signin">Sign in</button><button class="btn sm line" data-act="signupmodal">Create account</button>' : ''}<button class="btn sm ghost" data-act="recovermodal">Use a backup code</button></div>`}
+  </div>
+ ${isApp() ? '' : '<button class="btn sm ghost" data-act="install" style="margin-bottom:8px">Add to Home Screen</button>'}
   <label class="f">Your name</label><input type="text" id="set-name" value="${esc(DB.settings.myName || '')}">
   <label class="f">Sync service address</label><input type="url" id="set-sync" value="${esc(DB.settings.syncUrl || DEFAULT_SYNC)}">
   <p class="tiny muted">The StayRank Worker that keeps shared trips in step (see stayrank-sync/worker.js). Everyone sharing a trip must use the same address.</p>
@@ -1397,70 +1987,6 @@ function mSettings() {
   <div class="row mt" style="justify-content:flex-end"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="savesettings">Save</button></div>`;
 }
 function askWho(t) { if (!meId(t)) openModal('who', { joined: true }); }
-
-/* ---------- import the old StayRank (Mocha) database export ---------- */
-function sqlRows(sql, table) {
-  const out = []; const re = new RegExp('INSERT INTO "' + table + '" \\(([^)]*)\\) VALUES\\(', 'g'); let m;
-  while ((m = re.exec(sql))) {
-    const cols = m[1].split(',').map(c => c.trim().replace(/^"|"$/g, ''));
-    let i = re.lastIndex; const vals = [];
-    const value = () => {
-      while (sql[i] === ' ') i++;
-      if (sql.startsWith('NULL', i)) { i += 4; return null; }
-      if (sql[i] === "'") { let s = ''; i++; for (; ;) { if (sql[i] === "'") { if (sql[i + 1] === "'") { s += "'"; i += 2; continue; } i++; break; } s += sql[i++]; if (i > sql.length) break; } return s; }
-      if (sql.startsWith('replace(', i)) { i += 8; const a = value(); i++; const b = value(); i++; while (sql[i] !== ')') i++; i++; return String(a).split(b).join('\n'); }
-      if (sql.startsWith('char(', i)) { const j = sql.indexOf(')', i); const c = String.fromCharCode(+sql.slice(i + 5, j)); i = j + 1; return c; }
-      let j = i; while (j < sql.length && !',)'.includes(sql[j])) j++; const v = sql.slice(i, j).trim(); i = j; return v === '' ? null : Number(v);
-    };
-    for (; ;) { vals.push(value()); while (sql[i] === ' ') i++; if (sql[i] === ',') { i++; continue; } break; }
-    const row = {}; cols.forEach((c, k) => row[c] = vals[k]); out.push(row); re.lastIndex = i;
-  }
-  return out;
-}
-function importMocha(sql) {
-  const J = s => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
-  const trips = sqlRows(sql, 'trips'); if (!trips.length) throw new Error('No trips found in that file.');
-  const members = sqlRows(sql, 'trip_members'), props = sqlRows(sql, 'properties'), photos = sqlRows(sql, 'property_photos');
-  const votes = sqlRows(sql, 'votes'), comments = sqlRows(sql, 'comments'), deals = sqlRows(sql, 'dealbreakers');
-  const tg = sqlRows(sql, 'trip_travel_groups'), tgm = sqlRows(sql, 'trip_travel_group_members'), ml = sqlRows(sql, 'trip_member_logistics'), pr = sqlRows(sql, 'trip_pricing');
-  const made = [];
-  for (const tr of trips) {
-    const t = blankTrip(tr.name);
-    Object.assign(t.meta, { name: (tr.name || 'Imported trip').trim(), dest: (tr.destination || '').trim(), checkIn: tr.check_in_date || '', checkOut: tr.check_out_date || '' });
-    const memMap = {}, userMap = {};
-    members.filter(m => m.trip_id === tr.id).forEach((m, k) => {
-      const id = uid(); memMap[m.id] = id; if (m.user_id) userMap[m.user_id] = id;
-      t.people[id] = { id, u: now(), name: (m.display_name || (m.email || '').split('@')[0] || 'Guest').trim(), role: m.role === 'owner' ? 'organizer' : 'member', order: k };
-    });
-    tg.filter(g => g.trip_id === tr.id).forEach(g => { const id = uid(); t.groups[id] = { id, u: now(), name: g.name }; tgm.filter(x => x.group_id === g.id).forEach(x => { if (memMap[x.member_id]) t.people[memMap[x.member_id]].groupId = id; }); });
-    ml.filter(x => x.trip_id === tr.id).forEach(x => { const p = t.people[memMap[x.member_id]]; if (!p) return; if (x.arrival_date) p.arrive = x.arrival_date; if (x.departure_date) p.depart = x.departure_date; if (x.arrival_time) p.arriveTime = x.arrival_time; if (x.departure_time) p.departTime = x.departure_time; });
-    const propMap = {};
-    props.filter(p => p.trip_id === tr.id).forEach(p => {
-      const id = uid(); propMap[p.id] = id;
-      const ph = photos.filter(x => x.property_id === p.id).sort((a, b) => (a.display_order || 0) - (b.display_order || 0))[0];
-      const bd = J(p.bedroom_details);
-      const s = { id, u: now(), created: Date.parse(p.created_at) || now(), title: p.title, platform: p.platform || '', url: p.url || '', photo: p.thumbnail_url || (ph && ph.url) || '', type: p.property_type || '', address: p.location_address || '', city: (p.location_city || '').trim(), state: (p.location_state || '').trim(), bedrooms: p.bedrooms, beds: p.beds, baths: p.bathrooms, maxGuests: p.max_guests, nightly: p.price_per_night, cleaning: p.cleaning_fee, service: p.service_fee, taxes: p.taxes, total: p.total_price, rating: p.rating, reviews: p.review_count, superhost: !!p.host_is_superhost, hostName: p.host_name || '', amenities: String(p.amenities || '').split(',').map(x => x.trim()).filter(Boolean), cancel: p.cancellation_policy || '', checkInTime: p.check_in_time || '', checkOutTime: p.check_out_time || '', rules: [p.house_rules, p.quiet_hours && 'Quiet hours: ' + p.quiet_hours].filter(Boolean).join(' · '), notes: p.notes || '', couches: p.num_couches, airSpots: p.air_mattress_spaces, parking: p.parking_spaces, pool: !!p.has_pool, hotTub: !!p.has_hot_tub, accessible: !!p.is_wheelchair_accessible, gated: !!p.is_gated_community, petsOk: p.has_no_pets_rule === 0 ? true : false, distance: p.distance_to_venue || '', messaged: !!p.has_messaged_host, hostReplied: !!p.has_host_responded, status: 'idea' };
-      if (Array.isArray(bd) && bd.length) s.rooms = bd.map((r, k) => ({ id: uid(6), name: r.name || 'Bedroom ' + (k + 1), beds: (r.beds || []).map(b => String(b.type || b).toLowerCase()).filter(b => BEDS[b]) }));
-      t.stays[id] = s;
-    });
-    // remove exact duplicates (same link path) that the old app allowed
-    const seen = {}; Object.values(t.stays).forEach(s => { const k = normUrl(s.url) || s.title.toLowerCase(); if (seen[k]) { s.notes = (s.notes ? s.notes + '\n' : '') + 'Possible duplicate of ' + seen[k].title; } else seen[k] = s; });
-    votes.forEach(v => { const pid = userMap[v.user_id], sid = propMap[v.property_id]; if (!pid || !sid) return; const r = t.votes[pid] = t.votes[pid] || { id: pid, u: now(), stars: {}, deal: {}, rank: [] }; r.stars[sid] = v.score; if (v.rank_position >= 1 && v.rank_position <= 3) r.rank[v.rank_position - 1] = sid; });
-    deals.forEach(v => { const pid = userMap[v.user_id], sid = propMap[v.property_id]; if (!pid || !sid) return; const r = t.votes[pid] = t.votes[pid] || { id: pid, u: now(), stars: {}, deal: {}, rank: [] }; r.deal[sid] = v.reason || ''; });
-    Object.values(t.votes).forEach(v => v.rank = (v.rank || []).filter(Boolean));
-    comments.forEach(c => { const sid = propMap[c.property_id]; if (!sid) return; const id = uid(); t.comments[id] = { id, u: now(), stayId: sid, by: userMap[c.user_id] || '', text: c.content, at: Date.parse(c.created_at) || now() }; });
-    const p0 = pr.filter(x => x.trip_id === tr.id).sort((a, b) => (Date.parse(b.updated_at) || 0) - (Date.parse(a.updated_at) || 0))[0];
-    if (p0) {
-      Object.assign(t.pricing, { u: now(), stayId: propMap[p0.selected_property_id] || '', method: { 'by-night': 'night', 'by-room': 'bed', custom: 'custom' }[p0.split_method] || 'equal', override: p0.custom_total_cost, extraOn: !!p0.extra_guest_enabled, extraOver: p0.extra_guest_threshold ?? 10, extraFee: p0.extra_guest_fee_per_night ?? 20, targetOn: !!p0.target_cost_enabled, target: p0.target_cost_per_guest ?? 50 });
-      const al = J(p0.member_allocations) || {};
-      Object.values(al).forEach(a => { const pid = memMap[a.memberId]; if (!pid) return; if (a.isIncluded === false) t.pricing.excluded[pid] = 1; if (a.isPayingFixed) t.pricing.fixed[pid] = a.fixedAmount; });
-      if (t.pricing.stayId) t.meta.decidedId = t.pricing.stayId;
-    }
-    const org = Object.values(t.people).find(p => p.role === 'organizer'); if (org) t.pricing.payer = t.pricing.payer || org.id;
-    DB.trips[t.id] = t; DB.order.unshift(t.id); if (org) DB.me[t.id] = org.id; made.push(t);
-  }
-  persist(); return made;
-}
 
 /* ---------- sample trip ---------- */
 function demoTrip() {
@@ -1498,11 +2024,11 @@ function curScenario() { return T().scenarios[UI.scenario]; }
 function editScenario(fn) { const t = T(), sc = JSON.parse(JSON.stringify(curScenario())); fn(sc); put('scenarios', sc); render(); }
 
 const ACT = {
-  home: goHome, open: el => openTrip(el.dataset.v), tab: el => { UI.tab = el.dataset.v; closeModal(); render(); window.scrollTo(0, 0); },
+  home: goHome, open: el => openTrip(el.dataset.v), tab: (el, e) => { if (el.tagName === 'A') e.preventDefault(); if (UI.tab === el.dataset.v && !UI.modal) { window.scrollTo(0, 0); return; } UI.tab = el.dataset.v; closeModal(); render(); window.scrollTo(0, 0); showTab(true); },
   close: closeModal, bgclose: (el, e) => { if (e.target === el) closeModal(); },
   toastact: () => { $('#toast').innerHTML = ''; toast.fn && toast.fn(); },
-  newtrip: () => openModal('newtrip'), joinmodal: () => openModal('join'), settings: () => openModal('settings'), tripinfo: () => openModal('tripinfo'),
-  demo: () => { const t = demoTrip(); openTrip(t.id); toast('Sample trip added'); },
+  newtrip: () => openModal('newtrip'), joinmodal: () => openModal('join'), settings: () => openModal('settings'), tripinfo: (el, e) => { if (el.tagName === 'A') e.preventDefault(); openModal('tripinfo'); },
+  demo: () => { const t = demoTrip(); t.demo = 1; persist(); openTrip(t.id); toast('Sample trip added'); },
   createtrip: () => {
     const name = $('#nt-name').value.trim(); if (!name) { toast('Give the trip a name'); return; }
     const t = blankTrip(name); Object.assign(t.meta, { dest: $('#nt-dest').value.trim(), checkIn: $('#nt-in').value, checkOut: $('#nt-out').value });
@@ -1518,16 +2044,34 @@ const ACT = {
     patch('meta', null, f); closeModal(); render();
   },
   setme: el => { const t = T(); if (el.value === '+') { el.value = meId(t); openModal('who'); return; } DB.me[t.id] = el.value; persist(); render(); },
-  iam: el => { DB.me[T().id] = el.dataset.v; persist(); closeModal(); render(); },
-  iamnew: () => { const t = T(), nm = $('#whonew').value.trim(); if (!nm) return; const id = uid(); put('people', { id, name: nm, role: 'member', order: people(t).length }); DB.me[t.id] = id; DB.settings.myName = DB.settings.myName || nm; persist(); closeModal(); render(); },
+  iam: el => { const j = UI.modal && UI.modal.data.joined; DB.me[T().id] = el.dataset.v; persist(); closeModal(); render(); if (j) nudgeInstall(); },
+  iamnew: () => { const t = T(), nm = $('#whonew').value.trim(); if (!nm) return; const id = uid(); put('people', { id, name: nm, role: 'member', order: people(t).length }); DB.me[t.id] = id; DB.settings.myName = DB.settings.myName || nm; const j = UI.modal && UI.modal.data.joined; persist(); closeModal(); render(); if (j) nudgeInstall(); },
   join: async () => { const ok = await joinTrip($('#joincode').value); if (ok && UI.modal && UI.modal.kind === 'join') closeModal(); },
   savesettings: () => { DB.settings.myName = $('#set-name').value.trim(); DB.settings.syncUrl = $('#set-sync').value.trim() || DEFAULT_SYNC; persist(); closeModal(); toast('Settings saved'); },
   testsync: async () => { const u = ($('#set-sync').value.trim() || DEFAULT_SYNC).replace(/\/+$/, ''); $('#synctest').textContent = 'Checking…'; try { const r = await fetch(u + '/'); const j = await r.json(); $('#synctest').textContent = j.app === 'stayrank-sync' ? '✓ Connected' : 'Reached, but it is not the StayRank Worker'; } catch { $('#synctest').textContent = '✗ Could not reach it'; } },
+
+  /* dates */
+  kinrefresh: () => kinLoad(true),
+  kinsave: async () => { const c = kinNorm($('#kincode').value); if (c.replace(/-/g, '').length < 24) { toast('That family code looks too short'); return; } kinCfg().code = c; persist(); KIN.data = null; await kinLoad(true); if (KIN.data) toast('Kinfold connected'); },
+  kinforget: () => { kinCfg().code = ''; persist(); KIN.data = null; KIN.err = ''; render(); kinLoad(true); },
+  kinwho: el => { const c = kinCfg(); const set = new Set(c.people || []); if (el.checked) set.add(el.dataset.v); else set.delete(el.dataset.v); c.people = [...set]; persist(); render(); },
+  dqset: el => { dq(T())[el.dataset.k] = el.dataset.v; persist(); render(); },
+  dqpick: el => { const q = dq(T()), n = +el.dataset.v; q.pick = q.pick.includes(n) ? q.pick.filter(x => x !== n) : q.pick.concat(n); if (!q.pick.length) q.pick = [n]; persist(); render(); },
+  dqnum: el => { const q = dq(T()); q[el.dataset.k] = clamp(Math.round(+el.value || 0), el.dataset.k === 'pto' ? 0 : 1, el.dataset.k === 'pto' ? 30 : 21); if (q.min > q.max) [q.min, q.max] = [q.max, q.min]; persist(); render(); },
+  dqdate: el => { if (!el.value) return; const q = dq(T()); q[el.dataset.k] = el.value; if (q.to < q.from) q.to = addDays(q.from, 30); if (parseDate(q.to) - parseDate(q.from) > 730 * 864e5) q.to = addDays(q.from, 730); persist(); render(); },
+  dqsel: el => { dq(T())[el.dataset.k] = el.value; persist(); render(); },
+  dqwork: el => { const q = dq(T()), d = +el.dataset.v; q.work = q.work.includes(d) ? q.work.filter(x => x !== d) : q.work.concat(d); persist(); render(); },
+  dqchk: el => { dq(T())[el.dataset.k] = el.checked; persist(); render(); },
+  dmore: el => { UI.dmore = +el.dataset.v; render(); },
+  propose: el => { const t = T(), me = meId(t), id = uid(); put('dateopts', { id, checkIn: el.dataset.s, checkOut: el.dataset.e, by: me, created: now() }); if (me) { const v = myVote(t, me); v.dates = Object.assign({}, v.dates, { [id]: 'yes' }); put('votes', v); } render(); const c = clashesFor(t, el.dataset.s, el.dataset.e); toast((t.code ? 'Proposed — the group can now say if it works' : 'Proposed. Share the trip so the group can answer') + (c && c.conf.length ? ` · ⚠ overrides ${plural(c.conf.length, 'plan')} of yours` : '')); },
+  usedates: el => { patch('meta', null, { checkIn: el.dataset.s, checkOut: el.dataset.e }); render(); const c = clashesFor(T(), el.dataset.s, el.dataset.e); toast(`Trip set for ${fmtRange(el.dataset.s, el.dataset.e)}` + (c && c.conf.length ? ` · ⚠ overrides ${plural(c.conf.length, 'plan')}, listed at the top of Dates` : '')); },
+  dateans: el => { const t = T(), me = meId(t); if (!me) return; const v = myVote(t, me); v.dates = Object.assign({}, v.dates); v.dates[el.dataset.id] = v.dates[el.dataset.id] === el.dataset.v ? '' : el.dataset.v; put('votes', v); render(); },
+  deldateopt: el => { remove('dateopts', el.dataset.v, 'Date option'); render(); },
   /* stays */
   addstay: () => { UI.modal = null; openModal('stay', { s: {}, mode: 'paste' }); },
   editstay: el => openModal('stay', { s: JSON.parse(JSON.stringify(T().stays[el.dataset.v])), mode: 'manual' }),
   sfmode: el => { readStayForm(); UI.modal.data.mode = el.dataset.v; renderModal(); },
-  parsepaste: () => { const txt = $('#pastebox').value; if (!txt.trim()) { toast('Paste a link or the listing text first'); return; } UI.modal.data.raw = txt; applyParsed(parseListing(txt)); },
+  parsepaste: () => { const txt = $('#pastebox').value; if (!txt.trim()) { toast('Paste a link or the listing text first'); return; } UI.modal.data.raw = txt; const url = (txt.match(/https?:\/\/[^\s"'<>]+/) || [])[0]; const linkOnly = url && txt.replace(url, '').trim().length < 40; if (linkOnly) lookupListing(url.replace(/[).,]+$/, '')); else applyParsed(parseListing(txt)); },
   savestay: saveStay,
   delstay: el => { const t = T(), s = t.stays[el.dataset.v]; closeModal(); remove('stays', s.id, s.title); if (t.meta.decidedId === s.id) patch('meta', null, { decidedId: '' }); render(); },
   detail: el => { UI.modal = null; openModal('detail', { id: el.dataset.v }); },
@@ -1598,14 +2142,28 @@ const ACT = {
   delperson: el => { const t = T(), p = t.people[el.dataset.v]; remove('people', p.id, p.name); if (DB.me[t.id] === p.id) delete DB.me[t.id]; render(); },
   /* share */
   share: async el => { el.disabled = true; el.textContent = 'Creating link…'; await startSharing(T()); const t = T(); if (sync[t.id]?.state === 'err') toast('Could not reach the sync service. Check Settings → sync address.'); },
-  copylink: () => copy(shareLink(T()), 'Link copied — send it to the group'),
-  nativeshare: () => navigator.share({ title: T().meta.name, text: 'Help pick where we stay — vote here:', url: shareLink(T()) }).catch(() => { }),
+  copylink: () => { const t = T(); copy(t.meta.invite ? groupLink(t) : shareLink(t), 'Link copied. Send it to the group'); },
+  copyfull: () => copy(shareLink(T()), 'Private link copied'),
+  copycode: () => copy(fmtGroup(T().meta.invite), 'Group code copied'),
+  copyrec: el => copy(el.dataset.v, 'Backup code copied'),
+  nativeshare: () => { const t = T(); navigator.share({ title: t.meta.name, text: shareText(t) }).catch(() => { }); },
+  qr: () => { UI.qr = !UI.qr; render(); if (UI.qr) drawQr(T()); },
+  install: () => openModal('install'), installtab: el => { UI.modal.data.k = el.dataset.v; renderModal(); },
+  installnow: async () => { if (!installEvt) { openModal('install'); return; } installEvt.prompt(); const c = await installEvt.userChoice.catch(() => ({})); if (c.outcome === 'accepted') installEvt = null; render(); },
+  hideinstall: () => { DB.settings.hideInstall = true; persist(); render(); toast('Hidden. It’s still in Settings'); },
+  signin: () => signIn(), 'signin-top': () => openModal('settings'),
+  signupmodal: () => openModal('signup'), recovermodal: () => openModal('recover'),
+  signup: () => { const n = $('#su-name').value.trim(); if (!n) { toast('Add your name first'); return; } createAccount(n); },
+  recover: () => { const c = $('#rc-code').value.trim(); if (c) recoverWith(c); },
+  signout: async () => { try { await acctApi('/v1/auth/logout', 'POST', {}); } catch (e) { } closeModal(); signOutLocal('Signed out. Your trips stay on this device.'); },
+  newrecovery: async () => { if (!confirm('Make a new backup code? Your old one will stop working.')) return; const { status, j } = await acctApi('/v1/me/recovery', 'POST', {}); if (status === 200) openModal('recovery', { code: j.recovery }); else toast('Could not make a new code (' + status + ')'); },
+  addpasskey: async () => { try { const res = await passkeyCreate('add', DB.acct.name); if (res.status === 200) { DB.acct.passkeys = res.j.user.passkeys; persist(); renderModal(); toast('Passkey added. Use it to sign in on this device'); } else toast('Could not add the passkey (' + res.status + ')'); } catch (e) { toast(passkeyError(e)); } prefetchAuth(); },
   syncnow: async () => { const t = T(); if (t.dirty) await pushTrip(t); else await pullTrip(t, false); render(); },
   unshare: () => { const t = T(); t.code = null; t.rev = 0; persist(); render(); toast('This trip is now only on this device'); },
   report: () => { UI.tab = 'report'; render(); },
   exporttrip: () => { const t = T(); download(t.meta.name.replace(/[^\w-]+/g, '-') + '.stayrank.json', JSON.stringify({ stayrank: 1, trips: [shareable(t)] }, null, 1)); },
   exportall: () => download('stayrank-trips.json', JSON.stringify({ stayrank: 1, trips: Object.values(DB.trips).map(shareable) }, null, 1)),
-  deltrip: () => { const t = T(); if (!confirm(`Delete “${t.meta.name}” from this device?`)) return; delete DB.trips[t.id]; DB.order = DB.order.filter(x => x !== t.id); persist(); goHome(); toast('Trip deleted'); },
+  deltrip: () => { const t = T(); if (!confirm(`Delete “${t.meta.name}” from ${signedIn() && t.code ? 'your account and this device' : 'this device'}?`)) return; if (signedIn() && t.code) { DB.acctOut = Object.assign({}, DB.acctOut, { [t.code]: { del: 1, u: now() } }); acctSoon(); } delete DB.trips[t.id]; DB.order = DB.order.filter(x => x !== t.id); persist(); goHome(); toast('Trip deleted'); },
 };
 function compactRank(r) { const out = r.slice(0, 3); while (out.length && !out[out.length - 1]) out.pop(); return out.map(x => x || ''); }
 function syncRoomNames() { document.querySelectorAll('#modal [data-roomname]').forEach(el => { const r = UI.modal.data.rooms[+el.dataset.roomname]; if (r) r.name = el.value.trim() || r.name; }); }
@@ -1621,7 +2179,7 @@ document.addEventListener('change', e => {
   const el = e.target; const act = el.dataset.act;
   if (el.dataset.am != null) { el.closest('.chip').classList.toggle('g', el.checked); return; }
   if (!act) return;
-  if (act === 'importsql' || act === 'importjson' || act === 'shots') return fileAct(el);
+  if (act === 'importjson' || act === 'shots') return fileAct(el);
   if (el.tagName === 'INPUT' && el.type === 'text' && !['dealwhy', 'scname', 'pname'].includes(act)) return;
   if (act === 'dealwhy') { const t = T(), v = myVote(t, UI.voteAs); v.deal[el.dataset.id] = el.value.trim(); put('votes', v); return; }
   if (act === 'scname') { editScenario(sc => sc.name = el.value.trim() || sc.name); return; }
@@ -1647,29 +2205,30 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('dragover', e => { const d = e.target.closest && e.target.closest('#drop'); if (d) { e.preventDefault(); d.classList.add('on'); } });
 document.addEventListener('drop', e => { const d = e.target.closest && e.target.closest('#drop'); if (d) { e.preventDefault(); const fs = [...e.dataTransfer.files].filter(f => f.type.startsWith('image/')); if (fs.length) readShots(fs); } });
+document.addEventListener('paste', e => { if (e.target.id === 'pastebox') setTimeout(() => { const v = e.target.value.trim(); if (/^https?:\/\/\S+$/.test(v) && !UI.modal.data.busy) ACT.parsepaste(); }, 30); });
 document.addEventListener('paste', e => { if (UI.modal && UI.modal.kind === 'stay' && UI.modal.data.mode === 'shot') { const fs = [...(e.clipboardData?.files || [])].filter(f => f.type.startsWith('image/')); if (fs.length) { e.preventDefault(); readShots(fs); } } });
 async function fileAct(el) {
   const f = el.files && el.files[0]; if (!f) return;
   if (el.dataset.act === 'shots') return readShots([...el.files]);
   const text = await f.text(); el.value = '';
   try {
-    if (el.dataset.act === 'importsql') { const made = importMocha(text); toast(`Imported ${plural(made.length, 'trip')} with ${plural(sum(made.map(t => stays(t).length)), 'stay')}`); if (made.length === 1) openTrip(made[0].id); else render(); }
-    else { const j = JSON.parse(text); const ts = j.trips || (j.meta ? [j] : []); if (!ts.length) throw new Error('No trips in that file'); ts.forEach(x => { const t = normalizeTrip(x); const ex = DB.trips[t.id]; if (ex) DB.trips[t.id] = Object.assign(mergeTrip(ex, t), { id: ex.id, code: ex.code, rev: ex.rev }); else { DB.trips[t.id] = t; DB.order.unshift(t.id); } }); persist(); toast(`Restored ${plural(ts.length, 'trip')}`); render(); }
+    { const j = JSON.parse(text); const ts = j.trips || (j.meta ? [j] : []); if (!ts.length) throw new Error('No trips in that file'); ts.forEach(x => { const t = normalizeTrip(x); const ex = DB.trips[t.id]; if (ex) DB.trips[t.id] = Object.assign(mergeTrip(ex, t), { id: ex.id, code: ex.code, rev: ex.rev }); else { DB.trips[t.id] = t; DB.order.unshift(t.id); } }); persist(); toast(`Restored ${plural(ts.length, 'trip')}`); render(); }
   } catch (err) { toast('Could not import: ' + err.message); }
 }
 
 /* ---------- start ---------- */
 function route() {
   const h = location.hash.slice(1); const p = new URLSearchParams(h);
-  if (p.get('join')) { const code = p.get('join'); history.replaceState(null, '', location.pathname); joinTrip(code); return; }
+  if (p.get('join') || p.get('j')) { const code = p.get('join') || p.get('j'); history.replaceState(null, '', location.pathname); render(); joinTrip(code); return; }
   if (p.get('trip') && DB.trips[p.get('trip')]) { UI.trip = p.get('trip'); const t = T(); render(); if (t.code) pullTrip(t, true); return; }
   render();
 }
 load();
 const _render = render;
-render = function () { if (UI.tab === 'report' && T()) { renderTop(); $('#main').innerHTML = vReport(T()); renderModal(); return; } _render(); };
-window.addEventListener('hashchange', () => { const p = new URLSearchParams(location.hash.slice(1)); if (p.get('join')) route(); });
+render = function () { if (UI.tab === 'report' && T()) { renderTop(); $('#main').innerHTML = vReport(T()); renderModal(); return; } _render(); if (UI.qr && UI.tab === 'share' && T()) drawQr(T()); };
+window.addEventListener('hashchange', () => { const p = new URLSearchParams(location.hash.slice(1)); if (p.get('join') || p.get('j')) route(); });
 route();
+if (signedIn()) acctSync(true);
 Object.values(DB.trips).forEach(t => { if (t.code && t.dirty) scheduleSync(t); });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
 </script>

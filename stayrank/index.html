@@ -173,6 +173,11 @@ details>summary{cursor:pointer;font-weight:650}
 .note.bad{background:var(--danger-soft)}
 .note.warn{background:var(--warn-soft)}
 .avatar{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;font-weight:800;font-size:13px;flex:none;vertical-align:middle}
+.steps{list-style:none;padding:0;margin:0;display:grid!important;grid-template-columns:1fr!important;gap:10px;counter-reset:st}
+.steps.alt li::before{display:none}
+.steps li{display:flex;align-items:center;gap:12px;font-size:16px;counter-increment:st}
+.steps li::before{content:counter(st);width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font:800 13px/24px system-ui;text-align:center;flex:none}
+.si{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;background:var(--panel2);color:var(--accent);flex:none}
 .groupcode{background:var(--panel2);border-radius:14px;padding:12px 16px;margin-top:10px;text-align:center}
 .groupcode .gc{font:800 34px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em;user-select:all}
 .qrbox{display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff;border-radius:14px;padding:12px;width:max-content}
@@ -733,7 +738,7 @@ function closeModal() { UI.modal = null; renderModal(); }
 function renderModal() {
   const m = UI.modal;
   if (!m) { $('#modal').innerHTML = ''; return; }
-  const views = { stay: mStayForm, detail: mStayDetail, newtrip: mNewTrip, who: mWho, settings: mSettings, rooms: mRoomEditor, tripinfo: mTripInfo, join: mJoin, signup: mSignup, recover: mRecover, recovery: mRecovery };
+  const views = { stay: mStayForm, detail: mStayDetail, newtrip: mNewTrip, who: mWho, settings: mSettings, rooms: mRoomEditor, tripinfo: mTripInfo, join: mJoin, install: mInstall, signup: mSignup, recover: mRecover, recovery: mRecovery };
   const v = views[m.kind]; if (!v) return;
   const scroll = $('#modal .modal-bg')?.scrollTop || 0;
   const body = v(m.data);
@@ -761,7 +766,7 @@ function vHome() {
     <p>Collect listings from Airbnb, VRBO and anywhere else, let everyone vote, rank by what your group cares about, then plan beds, carpools and who owes what — all in one shared link.</p>
     <div class="row mt"><button class="btn lg gold" data-act="newtrip">+ Plan a trip</button><button class="btn ghost" data-act="joinmodal">Join with a code</button><button class="btn ghost" data-act="demo">Try a sample trip</button></div>
   </section>
-  ${acctCard()}
+  ${acctCard()}${installCard()}
   ${trips.length ? `<h2>Your trips</h2><div class="grid g3">${trips.map(tripCard).join('')}</div>` : ''}
   <div class="grid g2 mt2">
     <div class="card flat"><h3>Moving from the old StayRank?</h3><p class="small muted">Choose the <span class="kbd">d1_dump.sql</span> file from your Mocha export. Your trips, guests, listings, votes and cost settings are copied into this browser${signedIn() ? ' and saved to your account' : '. Nothing is uploaded unless you share the trip or sign in'}.</p>
@@ -1857,6 +1862,44 @@ function mWho(d) {
 function mJoin() {
   return `<h2>Join a trip</h2><p class="small muted">Type the group code someone sent you (like K7QM-4XPA), or paste their link.</p><div class="row nw"><input type="text" id="joincode" placeholder="Group code or link" autofocus autocapitalize="characters" autocomplete="off" spellcheck="false" data-enter="join" style="font-size:18px;letter-spacing:.04em"><button class="btn" data-act="join">Join</button></div>${signedIn() ? '<p class="tiny muted mt">The trip is saved to your account.</p>' : ''}`;
 }
+/* ---------- add to home screen ---------- */
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; safeRender(); });
+window.addEventListener('appinstalled', () => { installEvt = null; closeModal(); toast('StayRank is on your home screen'); });
+const isApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+function deviceKind() { const u = navigator.userAgent; if (/iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1)) return 'ios'; if (/Android/.test(u)) return 'android'; if (/Macintosh/.test(u)) return 'mac'; if (/Windows|CrOS|Linux/.test(u)) return 'windows'; return 'ios'; }
+const inAppBrowser = () => /FBAN|FBAV|Instagram|Line\/|Snapchat|TikTok|LinkedInApp|GSA\/|Pinterest/.test(navigator.userAgent);
+const IC = {
+  share: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M8 11H6v10h12V11h-2"/></svg>',
+  add: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>',
+  dots: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>',
+  hdots: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+  install: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 7.5v6M9.5 11l2.5 2.5 2.5-2.5M8 21h8"/></svg>',
+  ok: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+};
+const STEPS = {
+  ios: [[IC.share, 'Tap <b>Share</b>'], [IC.add, 'Tap <b>Add to Home Screen</b>'], [IC.ok, 'Tap <b>Add</b>']],
+  android: [[IC.dots, 'Tap <b>⋮</b> (top right)'], [IC.install, 'Tap <b>Install app</b> or <b>Add to Home screen</b>'], [IC.ok, 'Tap <b>Install</b>']],
+  mac: [[IC.install, 'Chrome or Edge: click <b>Install</b> in the address bar'], [IC.add, 'Safari: <b>File → Add to Dock</b>']],
+  windows: [[IC.install, 'Chrome or Edge: click <b>Install</b> in the address bar'], [IC.hdots, 'Or <b>⋯ → Apps → Install</b>']],
+};
+const TIPS = { ios: 'Not in the list? Scroll down. Use Safari, or Share in Chrome’s address bar.', android: 'Samsung Internet: <b>≡ → Add page to → Home screen</b>', mac: '', windows: '' };
+function mInstall() {
+  const k = UI.modal.data.k || deviceKind();
+  return `<h2>Add StayRank to your home screen</h2>
+  <div class="seg" style="margin:4px 0 14px">${[['ios', 'iPhone / iPad'], ['android', 'Android'], ['mac', 'Mac'], ['windows', 'PC']].map(([v, l]) => `<button class="${k === v ? 'on' : ''}" data-act="installtab" data-v="${v}">${l}</button>`).join('')}</div>
+  ${inAppBrowser() ? '<div class="note warn small mb">Open this page in Safari or Chrome first.</div>' : ''}
+  ${installEvt && k !== 'ios' ? '<button class="btn lg" data-act="installnow" style="width:100%;margin-bottom:12px">Install StayRank</button>' : ''}
+  <ol class="steps ${k === 'mac' || k === 'windows' ? 'alt' : ''}">${STEPS[k].map(([ic, t]) => `<li><span class="si">${ic}</span><span>${t}</span></li>`).join('')}</ol>
+  ${TIPS[k] ? `<p class="tiny muted mt">${TIPS[k]}</p>` : ''}
+  <div class="row mt" style="justify-content:flex-end"><button class="btn" data-act="close">Done</button></div>`;
+}
+function nudgeInstall() { if (!isApp()) setTimeout(() => toast('You’re in! Add StayRank to your home screen', 'How', () => openModal('install')), 600); }
+function installCard() {
+  if (isApp() || DB.settings.hideInstall) return '';
+  return `<div class="card flat row between" style="margin:14px 0;gap:10px"><div class="row nw" style="gap:10px"><span class="si">${IC.add}</span><div><div class="b">Get the app</div><div class="tiny muted">Add StayRank to your home screen.</div></div></div>
+    <div class="row nw" style="gap:4px">${installEvt ? '<button class="btn sm" data-act="installnow">Install</button>' : '<button class="btn sm" data-act="install">Show me</button>'}<button class="icon-btn" data-act="hideinstall" title="Hide" aria-label="Hide">✕</button></div></div>`;
+}
 function mSignup() {
   return `<h2>Create your StayRank account</h2><p class="small muted">Your phone or computer will save a passkey (Face ID, Touch ID, Windows Hello or screen lock). Use it to sign in on any device. On a device without the passkey, sign in with your phone by scanning a QR code, or with your backup code.</p>
   <label class="f">Your name</label><input type="text" id="su-name" value="${esc(DB.settings.myName || '')}" autofocus autocomplete="name" data-enter="signup">
@@ -1882,6 +1925,7 @@ function mSettings() {
       <p class="tiny muted">Signing out keeps your trips on this device. To remove them, delete them from the trips list first.</p>`
     : `<p class="small muted">Sign in to keep your trips on every device.</p><div class="row" style="gap:6px">${passkeysOk() ? '<button class="btn sm" data-act="signin">Sign in</button><button class="btn sm line" data-act="signupmodal">Create account</button>' : ''}<button class="btn sm ghost" data-act="recovermodal">Use a backup code</button></div>`}
   </div>
+ ${isApp() ? '' : '<button class="btn sm ghost" data-act="install" style="margin-bottom:8px">Add to Home Screen</button>'}
   <label class="f">Your name</label><input type="text" id="set-name" value="${esc(DB.settings.myName || '')}">
   <label class="f">Sync service address</label><input type="url" id="set-sync" value="${esc(DB.settings.syncUrl || DEFAULT_SYNC)}">
   <p class="tiny muted">The StayRank Worker that keeps shared trips in step (see stayrank-sync/worker.js). Everyone sharing a trip must use the same address.</p>
@@ -2010,8 +2054,8 @@ const ACT = {
     patch('meta', null, f); closeModal(); render();
   },
   setme: el => { const t = T(); if (el.value === '+') { el.value = meId(t); openModal('who'); return; } DB.me[t.id] = el.value; persist(); render(); },
-  iam: el => { DB.me[T().id] = el.dataset.v; persist(); closeModal(); render(); },
-  iamnew: () => { const t = T(), nm = $('#whonew').value.trim(); if (!nm) return; const id = uid(); put('people', { id, name: nm, role: 'member', order: people(t).length }); DB.me[t.id] = id; DB.settings.myName = DB.settings.myName || nm; persist(); closeModal(); render(); },
+  iam: el => { const j = UI.modal && UI.modal.data.joined; DB.me[T().id] = el.dataset.v; persist(); closeModal(); render(); if (j) nudgeInstall(); },
+  iamnew: () => { const t = T(), nm = $('#whonew').value.trim(); if (!nm) return; const id = uid(); put('people', { id, name: nm, role: 'member', order: people(t).length }); DB.me[t.id] = id; DB.settings.myName = DB.settings.myName || nm; const j = UI.modal && UI.modal.data.joined; persist(); closeModal(); render(); if (j) nudgeInstall(); },
   join: async () => { const ok = await joinTrip($('#joincode').value); if (ok && UI.modal && UI.modal.kind === 'join') closeModal(); },
   savesettings: () => { DB.settings.myName = $('#set-name').value.trim(); DB.settings.syncUrl = $('#set-sync').value.trim() || DEFAULT_SYNC; persist(); closeModal(); toast('Settings saved'); },
   testsync: async () => { const u = ($('#set-sync').value.trim() || DEFAULT_SYNC).replace(/\/+$/, ''); $('#synctest').textContent = 'Checking…'; try { const r = await fetch(u + '/'); const j = await r.json(); $('#synctest').textContent = j.app === 'stayrank-sync' ? '✓ Connected' : 'Reached, but it is not the StayRank Worker'; } catch { $('#synctest').textContent = '✗ Could not reach it'; } },
@@ -2114,6 +2158,9 @@ const ACT = {
   copyrec: el => copy(el.dataset.v, 'Backup code copied'),
   nativeshare: () => { const t = T(); navigator.share({ title: t.meta.name, text: shareText(t) }).catch(() => { }); },
   qr: () => { UI.qr = !UI.qr; render(); if (UI.qr) drawQr(T()); },
+  install: () => openModal('install'), installtab: el => { UI.modal.data.k = el.dataset.v; renderModal(); },
+  installnow: async () => { if (!installEvt) { openModal('install'); return; } installEvt.prompt(); const c = await installEvt.userChoice.catch(() => ({})); if (c.outcome === 'accepted') installEvt = null; render(); },
+  hideinstall: () => { DB.settings.hideInstall = true; persist(); render(); toast('Hidden. It’s still in Settings'); },
   signin: () => signIn(), 'signin-top': () => openModal('settings'),
   signupmodal: () => openModal('signup'), recovermodal: () => openModal('recover'),
   signup: () => { const n = $('#su-name').value.trim(); if (!n) { toast('Add your name first'); return; } createAccount(n); },

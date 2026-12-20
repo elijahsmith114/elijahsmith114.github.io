@@ -202,7 +202,7 @@ details>summary{cursor:pointer;font-weight:650}
    ===================================================================== */
 const KEY = 'stayrank.v1';
 const DEFAULT_SYNC = 'https://stayrank-sync.elijah-h-smith114.workers.dev';
-const COLLS = ['people', 'groups', 'stays', 'votes', 'comments', 'prefs', 'crit', 'scenarios', 'expenses'];
+const COLLS = ['people', 'groups', 'stays', 'votes', 'comments', 'prefs', 'crit', 'scenarios', 'expenses', 'dateopts'];
 const SINGLES = ['meta', 'pricing'];
 
 /* ---------- small helpers ---------- */
@@ -516,7 +516,7 @@ function leader(t) { const r = ranking(t, groupWeights(t)); return r[0] || null;
    Rendering
    ===================================================================== */
 const TABS = [
-  ['overview', 'Overview'], ['stays', 'Stays'], ['compare', 'Compare'], ['vote', 'Vote'], ['rank', 'Rank'],
+  ['overview', 'Overview'], ['dates', 'Dates'], ['stays', 'Stays'], ['compare', 'Compare'], ['vote', 'Vote'], ['rank', 'Rank'],
   ['results', 'Results'], ['rooms', 'Rooms & rides'], ['costs', 'Costs'], ['people', 'People'], ['share', 'Share'],
 ];
 const LOGO = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0f6e64"/><path d="M6 16.5 16 8l10 8.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 15v9h13v-9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/><path d="m16 15.2 1.3 2.6 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4z" fill="#f2c14e"/></svg>';
@@ -543,7 +543,7 @@ function render() {
   const t = T();
   if (UI.trip && !t) UI.trip = null;
   renderTop();
-  const views = { overview: vOverview, stays: vStays, compare: vCompare, vote: vVote, rank: vRank, results: vResults, rooms: vRooms, costs: vCosts, people: vPeople, share: vShare };
+  const views = { overview: vOverview, dates: vDates, stays: vStays, compare: vCompare, vote: vVote, rank: vRank, results: vResults, rooms: vRooms, costs: vCosts, people: vPeople, share: vShare };
   $('#main').innerHTML = t ? (views[UI.tab] || vOverview)(t) : vHome();
   renderModal();
   document.title = t ? `${t.meta.name} · StayRank` : 'StayRank — Group lodging decisions, simplified';
@@ -620,7 +620,7 @@ function progress(t) {
   const assigned = sc.length && Object.keys(sc[0].assign || {}).length;
   const cm = costModel(t), paid = cm.transfers.filter(x => t.pricing.paid[x.from + '>' + x.to]).length;
   return [
-    { k: 'Trip details', tab: 'tripinfo', done: !!(t.meta.checkIn && t.meta.dest), txt: t.meta.checkIn ? fmtRange(t.meta.checkIn, t.meta.checkOut) : 'Add dates & place' },
+    { k: 'Dates', tab: 'dates', done: !!t.meta.checkIn, txt: t.meta.checkIn ? fmtRange(t.meta.checkIn, t.meta.checkOut) : list(t, 'dateopts').length ? plural(list(t, 'dateopts').length, 'option') + ' proposed' : 'Find dates' },
     { k: 'People', tab: 'people', done: ppl.length >= 2, txt: plural(ppl.length, 'person', 'people') },
     { k: 'Stays', tab: 'stays', done: ss.length >= 2, txt: plural(ss.length, 'option') },
     { k: 'Votes', tab: 'vote', done: vs.length > 0 && voted >= Math.ceil(vs.length / 2), txt: `${voted} of ${vs.length} voted` },
@@ -1418,6 +1418,192 @@ function vReport(t) {
   <div class="card mt"><h2>Costs</h2><pre style="white-space:pre-wrap;font:inherit" class="small">${esc(costSummary(t))}</pre></div>`;
 }
 
+/* =====================================================================
+   Dates: find trip dates from Kinfold calendars
+   Kinfold lives on the same site (/kinfold/), so its calendar can be read straight from this
+   browser, or from the Kinfold family sync with the family code. Calendar details stay on this
+   device; only the date ranges someone proposes are added to the trip.
+   ===================================================================== */
+const KIN_SYNC = 'https://kinfold-sync.elijah-h-smith114.workers.dev';
+const KIN = { data: null, src: '', at: 0, err: '', busy: false };
+function kinCfg() { DB.kin = DB.kin || { code: '', people: null }; return DB.kin; }
+function kinNorm(c) { return String(c || '').toLowerCase().replace(/[^a-z0-9]/g, '').replace(/(.{4})(?=.)/g, '$1-'); }
+function kinLocal() { try { return JSON.parse(localStorage.getItem('horizon_v1') || 'null'); } catch { return null; } }
+function kinLocalCode() { try { const k = JSON.parse(localStorage.getItem('kinfold_sync') || 'null'); return k && k.code ? k.code : ''; } catch { return ''; } }
+async function kinLoad(force) {
+  if (KIN.busy) return; if (KIN.data && !force && now() - KIN.at < 5 * 60e3) return;
+  const cfg = kinCfg(), code = cfg.code || kinLocalCode(), local = kinLocal();
+  KIN.busy = true; KIN.err = '';
+  if (code) {
+    try {
+      const r = await fetch(KIN_SYNC + '/v1/data', { headers: { Authorization: 'Bearer ' + code }, cache: 'no-store' });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.data) { KIN.data = j.data; KIN.src = 'Kinfold family sync'; KIN.at = now(); }
+      else KIN.err = r.status === 401 ? 'That family code wasn’t accepted.' : r.ok ? 'No Kinfold records found for that family code.' : 'Kinfold sync answered ' + r.status + '.';
+    } catch (e) { KIN.err = 'Couldn’t reach Kinfold sync.'; }
+  }
+  if (!KIN.data && local && Array.isArray(local.events)) { KIN.data = local; KIN.src = 'Kinfold on this device'; KIN.at = now(); KIN.err = ''; }
+  KIN.busy = false;
+  if (KIN.data && !cfg.people) { const me = (local && (local.fam || []).find(m => m.me)) || null; cfg.people = me ? [me.id] : ((KIN.data.fam || [])[0] ? [KIN.data.fam[0].id] : []); persist(); }
+  if (UI.tab === 'dates') safeRender();
+}
+/* Kinfold's own rule for which events fall on a day (occ), plus its multi-day ranges */
+function kinOn(e, ds) {
+  if (!e || e.cx || (e.skip || []).includes(ds)) return false;
+  if (e.end && e.end > e.date && !e.rep) return ds >= e.date && ds <= e.end;
+  if (e.date === ds) return true;
+  if (!e.rep || ds < e.date || (e.until && ds > e.until)) return false;
+  const d = Math.round((parseDate(ds) - parseDate(e.date)) / 864e5);
+  return e.rep === 'daily' || (e.rep === 'weekly' && d % 7 === 0) || (e.rep === 'biweekly' && d % 14 === 0) || (e.rep === 'monthly' && parseDate(ds).getUTCDate() === parseDate(e.date).getUTCDate());
+}
+function kinFor(e, ids) { const w = Array.isArray(e.who) ? e.who : []; return !w.length || w.includes('fam') || w.some(x => ids.includes(x)); }
+/* busy time on each day: [{t, a, b, note}] in minutes, with multi-day timed ranges split per day like Kinfold does */
+function kinDays(from, to, ids) {
+  const evs = ((KIN.data && KIN.data.events) || []).filter(e => kinFor(e, ids));
+  const out = {}; let d = from;
+  for (let i = 0; i < 800 && d <= to; i++, d = addDays(d, 1)) {
+    out[d] = evs.filter(e => kinOn(e, d)).map(e => {
+      const span = e.end && e.end > e.date && !e.rep;
+      let a = e.allDay ? 0 : (e.s || 0), b = e.allDay ? 1440 : (e.e || a + 60);
+      if (span && !e.allDay) { if (d > e.date) a = 0; if (d < e.end) b = 1440; }
+      return { t: e.title || 'Busy', a, b, note: !!(e.allDay && e.note && !(span && !e.allDay)) };
+    });
+  }
+  return out;
+}
+/* US public holidays most workplaces observe (moved to Fri/Mon when they land on a weekend) */
+function holidays(y) {
+  const nth = (m, wd, n) => { const d = new Date(Date.UTC(y, m, 1)); while (d.getUTCDay() !== wd) d.setUTCDate(d.getUTCDate() + 1); d.setUTCDate(d.getUTCDate() + 7 * (n - 1)); return iso(d); };
+  const last = (m, wd) => { const d = new Date(Date.UTC(y, m + 1, 0)); while (d.getUTCDay() !== wd) d.setUTCDate(d.getUTCDate() - 1); return iso(d); };
+  const obs = s => { const d = parseDate(s), w = d.getUTCDay(); return w === 6 ? addDays(s, -1) : w === 0 ? addDays(s, 1) : s; };
+  const p = (m, d) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  const thx = nth(10, 4, 4);
+  return { [obs(p(1, 1))]: 'New Year’s Day', [nth(0, 1, 3)]: 'MLK Day', [nth(1, 1, 3)]: 'Presidents’ Day', [last(4, 1)]: 'Memorial Day', [obs(p(6, 19))]: 'Juneteenth', [obs(p(7, 4))]: 'Independence Day', [nth(8, 1, 1)]: 'Labor Day', [thx]: 'Thanksgiving', [addDays(thx, 1)]: 'Day after Thanksgiving', [obs(p(12, 25))]: 'Christmas' };
+}
+function holidayMap(from, to) { const o = {}; for (let y = +from.slice(0, 4); y <= +to.slice(0, 4); y++) Object.assign(o, holidays(y)); return o; }
+function dq(t) {
+  DB.dq = DB.dq || {};
+  const today = new Date().toISOString().slice(0, 10);
+  const q = DB.dq[t.id] = Object.assign({ from: addDays(today, 7), to: addDays(today, 183), mode: 'pick', pick: [2, 3], min: 2, max: 10, pto: 2, work: [1, 2, 3, 4, 5], hol: true, leave: '12:00', back: '17:00', notesBusy: false, starts: 'any' }, DB.dq[t.id] || {});
+  if (q.from < today) q.from = today;
+  return q;
+}
+const hm = s => { const [h, m] = String(s || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
+function findWindows(t) {
+  const q = dq(t), ids = kinCfg().people || [];
+  const lens = q.mode === 'range' ? Array.from({ length: Math.max(0, Math.min(21, q.max) - q.min + 1) }, (_, i) => q.min + i) : [...q.pick].sort((a, b) => a - b);
+  const maxN = Math.max(1, ...lens), to = q.to;
+  const days = kinDays(q.from, addDays(to, maxN), ids), hol = q.hol ? holidayMap(q.from, addDays(to, maxN)) : {};
+  const leave = hm(q.leave), back = hm(q.back);
+  // what keeps a day from being part of a trip, depending on whether it's the travel-out day, a full day, or the travel-home day
+  const blocks = (ds, pos) => (days[ds] || []).filter(x => (q.notesBusy || !x.note) && (pos === 'first' ? x.b > leave : pos === 'last' ? x.a < back : true));
+  const isWork = ds => q.work.includes(parseDate(ds).getUTCDay()) && !hol[ds];
+  const groups = [];
+  for (const n of lens) {
+    const opts = [];
+    for (let s = q.from; s <= to; s = addDays(s, 1)) {
+      const wd = parseDate(s).getUTCDay();
+      if (q.starts === 'thufri' && ![4, 5].includes(wd)) continue;
+      if (q.starts === 'fri' && wd !== 5) continue;
+      if (q.starts === 'weekend' && ![5, 6].includes(wd)) continue;
+      const conf = []; let pto = 0; const hs = [];
+      for (let i = 0; i <= n; i++) {
+        const ds = addDays(s, i), pos = i === 0 ? 'first' : i === n ? 'last' : 'mid';
+        blocks(ds, pos).forEach(x => conf.push({ ds, t: x.t }));
+        if (isWork(ds)) pto++; if (hol[ds]) hs.push(hol[ds]);
+      }
+      if (pto > q.pto) continue;
+      opts.push({ s, e: addDays(s, n), n, pto, conf, hs });
+    }
+    const free = opts.filter(o => !o.conf.length), close = opts.filter(o => o.conf.length === 1);
+    const best = list => { const byWeek = {}; list.forEach(o => { const k = isoWeek(o.s); const c = byWeek[k]; if (!c || o.pto < c.pto || (o.pto === c.pto && o.hs.length > c.hs.length)) byWeek[k] = o; }); return Object.values(byWeek).sort((a, b) => a.s.localeCompare(b.s)); };
+    groups.push({ n, free: best(free), close: best(close).filter(c => !free.some(f => isoWeek(f.s) === isoWeek(c.s))), total: free.length });
+  }
+  // longest stretches of days with nothing booked at all
+  const runs = []; let start = null, d = q.from;
+  const dayFree = ds => dayLoad(days[ds], q) < 240;
+  for (; d <= addDays(to, 1); d = addDays(d, 1)) { if (dayFree(d) && d <= to) { if (!start) start = d; } else if (start) { const len = Math.round((parseDate(d) - parseDate(start)) / 864e5); if (len >= 2) runs.push({ s: start, e: addDays(d, -1), days: len }); start = null; } }
+  runs.sort((a, b) => b.days - a.days || a.s.localeCompare(b.s));
+  return { groups, runs: runs.slice(0, 6), days, hol, ids };
+}
+/* minutes of plans on a day (all-day plans count as the whole day) */
+function dayLoad(evs, q) { let m = 0; (evs || []).forEach(x => { if (x.note && !q.notesBusy) return; m += x.a === 0 && x.b === 1440 ? 1440 : Math.max(0, x.b - x.a); }); return m; }
+function isoWeek(s) { const d = parseDate(s); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return iso(d); }
+function rangeLbl(s, e) { return fmtDate(s, { weekday: 'short', month: 'short', day: 'numeric' }) + ' → ' + fmtDate(e, { weekday: 'short', month: 'short', day: 'numeric' }); }
+
+function vDates(t) {
+  const cfg = kinCfg(), q = dq(t);
+  if (!KIN.data && !KIN.busy && !KIN.err && (cfg.code || kinLocalCode() || kinLocal())) setTimeout(() => kinLoad(), 0);
+  const fam = (KIN.data && KIN.data.fam) || [];
+  const opts = list(t, 'dateopts').sort((a, b) => a.checkIn.localeCompare(b.checkIn));
+  const res = KIN.data ? findWindows(t) : null;
+  const me = meId(t);
+  const optBtn = o => { const exists = opts.find(x => x.checkIn === o.s && x.checkOut === o.e); return `<div class="row nw" style="padding:8px 0;border-bottom:1px solid var(--line)">
+    <div style="flex:1;min-width:0"><div class="b">${rangeLbl(o.s, o.e)}</div><div class="tiny muted">${plural(o.n, 'night')} · ${o.pto ? plural(o.pto, 'weekday') + ' off' : 'no weekdays off'}${o.hs.length ? ' · includes ' + esc([...new Set(o.hs)].join(', ')) : ''}${o.conf.length ? ` · <span style="color:var(--warn)">clashes with ${esc(o.conf[0].t)} (${fmtDate(o.conf[0].ds, { weekday: 'short' })})</span>` : ''}</div></div>
+    ${exists ? '<span class="pill acc">Proposed</span>' : `<button class="btn sm line" data-act="propose" data-s="${o.s}" data-e="${o.e}" data-pto="${o.pto}" title="Add to the trip so the group can say which dates work">Propose</button>`}
+    <button class="btn sm ghost" data-act="usedates" data-s="${o.s}" data-e="${o.e}">Use</button></div>`; };
+  return `<div class="row between mb"><div><h1>Dates</h1><div class="muted">Find nights everyone is free using Kinfold calendars, then let the group pick.</div></div>
+    ${t.meta.checkIn ? `<span class="pill good" style="font-size:13px">Booked for ${fmtRange(t.meta.checkIn, t.meta.checkOut)}</span>` : ''}</div>
+  ${opts.length ? `<div class="card mb"><h2>Date options for the group</h2><p class="small muted">Everyone with the trip link can say which dates work for them.</p>
+    ${opts.map(o => { const ans = {}; list(t, 'votes').forEach(v => { const a = (v.dates || {})[o.id]; if (a && t.people[v.id] && !t.people[v.id].del) (ans[a] = ans[a] || []).push(pname(t, v.id)); }); const mine = me && t.votes[me] && !t.votes[me].del ? (t.votes[me].dates || {})[o.id] : '';
+      const picked = t.meta.checkIn === o.checkIn && t.meta.checkOut === o.checkOut;
+      return `<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="flex:1;min-width:200px"><div class="b">${rangeLbl(o.checkIn, o.checkOut)} ${picked ? '<span class="pill good">Chosen</span>' : ''}</div>
+        <div class="tiny muted">${plural(Math.round((parseDate(o.checkOut) - parseDate(o.checkIn)) / 864e5), 'night')}${o.by ? ' · proposed by ' + esc(pname(t, o.by)) : ''}</div>
+        <div class="small mt">${['yes', 'maybe', 'no'].map(k => ans[k] ? `<span class="pill ${k === 'yes' ? 'good' : k === 'no' ? 'bad' : 'warn'}" title="${esc(ans[k].join(', '))}">${k === 'yes' ? '✓' : k === 'no' ? '✗' : '?'} ${ans[k].length}</span>` : '').join(' ')} <span class="tiny muted">${['yes', 'maybe'].flatMap(k => (ans[k] || []).map(n => esc(n) + (k === 'maybe' ? ' (maybe)' : ''))).join(', ')}</span></div></div>
+        <div class="seg">${[['yes', 'Works'], ['maybe', 'Maybe'], ['no', 'Can’t']].map(([k, l]) => `<button class="${mine === k ? 'on' : ''}" data-act="dateans" data-id="${o.id}" data-v="${k}" ${me ? '' : 'disabled title="Choose who you are first (top right)"'}>${l}</button>`).join('')}</div>
+        <div class="row" style="gap:4px">${picked ? '' : `<button class="btn sm" data-act="usedates" data-s="${o.checkIn}" data-e="${o.checkOut}">Choose</button>`}<button class="icon-btn" data-act="deldateopt" data-v="${o.id}" title="Remove">✕</button></div></div>`; }).join('')}</div>` : ''}
+  <div class="grid" style="grid-template-columns:minmax(260px,330px) 1fr;align-items:start" id="dategrid">
+    <div class="card"><h3>Calendars</h3>
+      ${KIN.data ? `<div class="small"><span class="pill good">Connected</span> <span class="muted">${esc(KIN.src)} · ${ago(KIN.at)}</span> <button class="icon-btn tiny" data-act="kinrefresh">refresh</button></div>
+        <label class="f">Whose calendars must be free</label>${fam.map(m => `<label class="chk"><input type="checkbox" data-act="kinwho" data-v="${esc(m.id)}" ${(cfg.people || []).includes(m.id) ? 'checked' : ''}> ${esc(m.n)}${m.kid ? ' <span class="tiny muted">(kid)</span>' : ''}</label>`).join('') || '<div class="small muted">No family members in Kinfold.</div>'}`
+      : `<p class="small muted">${KIN.busy ? 'Connecting to Kinfold…' : 'Connect Kinfold to see when you’re free.'}</p>`}
+      ${KIN.err ? `<div class="note bad small mt">${esc(KIN.err)}</div>` : ''}
+      <details class="mt" ${KIN.data ? '' : 'open'}><summary class="small">${cfg.code ? 'Family code saved on this device' : 'Use a Kinfold family code'}</summary>
+        <p class="tiny muted">In Kinfold, open sync settings and copy the family code (the one you use to add a device). It stays on this device and is never added to shared trips.</p>
+        <div class="row nw"><input type="text" id="kincode" placeholder="abcd-efgh-…" value="${esc(cfg.code)}" autocomplete="off" data-enter="kinsave"><button class="btn sm" data-act="kinsave">Connect</button></div>
+        ${cfg.code ? '<button class="icon-btn tiny mt" data-act="kinforget">Forget the code</button>' : ''}</details>
+      <h3 class="mt2">Trip length</h3>
+      <div class="seg"><button class="${q.mode === 'pick' ? 'on' : ''}" data-act="dqset" data-k="mode" data-v="pick">Pick nights</button><button class="${q.mode === 'range' ? 'on' : ''}" data-act="dqset" data-k="mode" data-v="range">A range</button></div>
+      ${q.mode === 'pick' ? `<div class="row mt" style="gap:4px">${Array.from({ length: 14 }, (_, i) => i + 1).map(n => `<button class="btn sm ${q.pick.includes(n) ? '' : 'line'}" data-act="dqpick" data-v="${n}" style="min-width:38px">${n}</button>`).join('')}</div><div class="tiny muted mt">Nights. Choose one or more.</div>`
+      : `<div class="row nw mt small"><input type="number" min="1" max="21" value="${q.min}" data-act="dqnum" data-k="min" style="width:70px"><span>to</span><input type="number" min="1" max="21" value="${q.max}" data-act="dqnum" data-k="max" style="width:70px"><span>nights</span></div>`}
+      <h3 class="mt2">When</h3>
+      <div class="row nw small"><input type="date" value="${q.from}" data-act="dqdate" data-k="from"><span>to</span><input type="date" value="${q.to}" data-act="dqdate" data-k="to"></div>
+      <label class="f">Start on</label><select data-act="dqsel" data-k="starts">${[['any', 'Any day'], ['thufri', 'Thursday or Friday'], ['fri', 'Friday'], ['weekend', 'Friday or Saturday']].map(([k, l]) => `<option value="${k}" ${q.starts === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+      <h3 class="mt2">Work</h3>
+      <div class="row" style="gap:3px">${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((l, i) => `<button class="btn sm ${q.work.includes(i) ? '' : 'line'}" data-act="dqwork" data-v="${i}" style="min-width:34px" title="${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][i]}">${l}</button>`).join('')}</div>
+      <div class="tiny muted mt">Days you normally work.</div>
+      <label class="f">Weekdays off I can take</label><input type="number" min="0" max="30" value="${q.pto}" data-act="dqnum" data-k="pto">
+      <label class="chk small mt"><input type="checkbox" data-act="dqchk" data-k="hol" ${q.hol ? 'checked' : ''}> Public holidays are days off</label>
+      <details class="mt"><summary class="small">Travel days & all-day notes</summary>
+        <div class="fgrid"><div><label class="f">Leave by (first day)</label><input type="time" value="${q.leave}" data-act="dqdate" data-k="leave"></div><div><label class="f">Home by (last day)</label><input type="time" value="${q.back}" data-act="dqdate" data-k="back"></div></div>
+        <p class="tiny muted">A morning meeting on the day you leave, or an evening plan once you’re home, won’t rule out the dates.</p>
+        <label class="chk small"><input type="checkbox" data-act="dqchk" data-k="notesBusy" ${q.notesBusy ? 'checked' : ''}> Count all-day notes (birthdays, reminders) as busy</label></details>
+    </div>
+    <div>${!res ? `<div class="card empty"><div class="big">📅</div><h2>Connect Kinfold</h2><p>StayRank reads the Kinfold calendar on this device, or through Kinfold sync with your family code, and suggests nights that are free for everyone you pick.</p><p class="small muted">You can also just set the dates yourself in <a href="#" data-act="tripinfo">trip details</a>.</p></div>`
+      : `${dateCalendar(t, res)}
+      ${res.runs.length ? `<div class="card mt"><h3>Longest free stretches</h3><p class="tiny muted">Days in a row with no all-day plans (short plans like a morning practice don’t break a stretch).</p><div class="row" style="gap:6px">${res.runs.map(r => `<span class="chip" style="padding-right:10px">${fmtDate(r.s, { month: 'short', day: 'numeric' })} – ${fmtDate(r.e, { month: 'short', day: 'numeric' })} · <b>${r.days} days</b></span>`).join('')}</div></div>` : ''}
+      ${res.groups.map(g => `<div class="card mt"><div class="row between"><h3 style="margin:0">${plural(g.n, 'night')}</h3><span class="tiny muted">${g.free.length ? `${g.free.length} week${g.free.length > 1 ? 's' : ''} with free dates` : 'nothing fully free'}</span></div>
+        ${g.free.slice(0, UI.dmore === g.n ? 40 : 5).map(optBtn).join('')}
+        ${g.free.length > 5 && UI.dmore !== g.n ? `<button class="icon-btn small mt" data-act="dmore" data-v="${g.n}">Show ${g.free.length - 5} more</button>` : ''}
+        ${g.close.length ? `<details class="mt"><summary class="small muted">${plural(g.close.length, 'close call')} (one clash)</summary>${g.close.slice(0, 6).map(optBtn).join('')}</details>` : ''}
+        ${!g.free.length && !g.close.length ? `<p class="small muted mt">No ${plural(g.n, 'night')} trips fit. Try more weekdays off, a longer search window, or fewer calendars.</p>` : ''}</div>`).join('')}`}
+    </div></div>
+  <style>@media(max-width:800px){#dategrid{grid-template-columns:1fr!important}}.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.cal i{font-style:normal;font-size:11px;text-align:center;padding:4px 0;border-radius:5px;background:var(--panel2)}.cal i.h{background:none;color:var(--muted);font-weight:700}.cal i.busy{background:var(--danger-soft);color:var(--danger)}.cal i.soft{background:var(--gold-soft)}.cal i.free{background:var(--good-soft);color:var(--good)}.cal i.wk{font-weight:700}.cal i.hol{outline:1px solid var(--accent)}.cal i.trip{background:var(--accent);color:var(--accent-ink)}.cal i.x{visibility:hidden}</style>`;
+}
+function dateCalendar(t, res) {
+  const q = dq(t); const months = []; let d = q.from.slice(0, 8) + '01';
+  while (d <= q.to && months.length < 12) { months.push(d); const x = parseDate(d); x.setUTCMonth(x.getUTCMonth() + 1); d = iso(x); }
+  const inTrip = ds => t.meta.checkIn && ds >= t.meta.checkIn && ds <= t.meta.checkOut;
+  return `<div class="card"><div class="row between"><h3 style="margin:0">Calendar</h3><span class="tiny muted"><span class="pill good">free</span> <span class="pill gold">part of the day</span> <span class="pill bad">busy</span></span></div>
+    <div class="grid mt" style="grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px">${months.map(m => { const x = parseDate(m), y = x.getUTCFullYear(), mo = x.getUTCMonth(), first = x.getUTCDay(), n = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate();
+      let cells = ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(l => `<i class="h">${l}</i>`).join('') + '<i class="x"></i>'.repeat(first);
+      for (let i = 1; i <= n; i++) { const ds = `${y}-${String(mo + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`; const evs = res.days[ds] || []; const load = dayLoad(evs, q), out = ds < q.from || ds > q.to;
+        const cls = out ? '' : inTrip(ds) ? 'trip' : load >= 240 ? 'busy' : evs.length ? 'soft' : 'free';
+        const wk = [0, 6].includes(parseDate(ds).getUTCDay()) ? ' wk' : ''; const hol = res.hol[ds] ? ' hol' : '';
+        cells += `<i class="${cls}${wk}${hol}" title="${esc([fmtDate(ds), res.hol[ds], ...evs.map(e => e.t + (e.note ? ' (note)' : ''))].filter(Boolean).join('\n'))}">${i}</i>`; }
+      return `<div><div class="small b">${x.toLocaleDateString(undefined, { timeZone: 'UTC', month: 'long', year: 'numeric' })}</div><div class="cal mt">${cells}</div></div>`; }).join('')}</div></div>`;
+}
+
 /* ---------- small modals ---------- */
 function mNewTrip() {
   return `<h2>Plan a trip</h2>
@@ -1434,6 +1620,7 @@ function mTripInfo() {
     <div class="wall"><label class="f">Trip name</label><input type="text" data-tm="name" value="${esc(M.name)}"></div>
     <div class="wall"><label class="f">Where</label><input type="text" data-tm="dest" value="${esc(M.dest)}"></div>
     <div><label class="f">Check-in</label><input type="date" data-tm="checkIn" value="${esc(M.checkIn)}"></div><div><label class="f">Check-out</label><input type="date" data-tm="checkOut" value="${esc(M.checkOut)}"></div>
+    <div class="wall small"><a href="#" data-act="tab" data-v="dates">Not sure? Find free dates from Kinfold →</a></div>
     <div><label class="f">Budget per person (optional)</label><input type="number" step="any" data-tm="budget" value="${esc(M.budget ?? '')}"></div>
     <div><label class="f">Currency</label><select data-tm="currency">${['USD', 'CAD', 'EUR', 'GBP', 'AUD', 'MXN', 'NZD', 'CHF', 'JPY'].map(c => `<option ${M.currency === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
     <div><label class="f">Votes due by (optional)</label><input type="date" data-tm="voteBy" value="${esc(M.voteBy)}"></div>
@@ -1559,10 +1746,10 @@ function curScenario() { return T().scenarios[UI.scenario]; }
 function editScenario(fn) { const t = T(), sc = JSON.parse(JSON.stringify(curScenario())); fn(sc); put('scenarios', sc); render(); }
 
 const ACT = {
-  home: goHome, open: el => openTrip(el.dataset.v), tab: el => { UI.tab = el.dataset.v; closeModal(); render(); window.scrollTo(0, 0); },
+  home: goHome, open: el => openTrip(el.dataset.v), tab: (el, e) => { if (el.tagName === 'A') e.preventDefault(); UI.tab = el.dataset.v; closeModal(); render(); window.scrollTo(0, 0); },
   close: closeModal, bgclose: (el, e) => { if (e.target === el) closeModal(); },
   toastact: () => { $('#toast').innerHTML = ''; toast.fn && toast.fn(); },
-  newtrip: () => openModal('newtrip'), joinmodal: () => openModal('join'), settings: () => openModal('settings'), tripinfo: () => openModal('tripinfo'),
+  newtrip: () => openModal('newtrip'), joinmodal: () => openModal('join'), settings: () => openModal('settings'), tripinfo: (el, e) => { if (el.tagName === 'A') e.preventDefault(); openModal('tripinfo'); },
   demo: () => { const t = demoTrip(); openTrip(t.id); toast('Sample trip added'); },
   createtrip: () => {
     const name = $('#nt-name').value.trim(); if (!name) { toast('Give the trip a name'); return; }
@@ -1584,6 +1771,24 @@ const ACT = {
   join: async () => { const ok = await joinTrip($('#joincode').value); if (ok && UI.modal && UI.modal.kind === 'join') closeModal(); },
   savesettings: () => { DB.settings.myName = $('#set-name').value.trim(); DB.settings.syncUrl = $('#set-sync').value.trim() || DEFAULT_SYNC; persist(); closeModal(); toast('Settings saved'); },
   testsync: async () => { const u = ($('#set-sync').value.trim() || DEFAULT_SYNC).replace(/\/+$/, ''); $('#synctest').textContent = 'Checking…'; try { const r = await fetch(u + '/'); const j = await r.json(); $('#synctest').textContent = j.app === 'stayrank-sync' ? '✓ Connected' : 'Reached, but it is not the StayRank Worker'; } catch { $('#synctest').textContent = '✗ Could not reach it'; } },
+
+  /* dates */
+  kinrefresh: () => kinLoad(true),
+  kinsave: async () => { const c = kinNorm($('#kincode').value); if (c.replace(/-/g, '').length < 24) { toast('That family code looks too short'); return; } kinCfg().code = c; persist(); KIN.data = null; await kinLoad(true); if (KIN.data) toast('Kinfold connected'); },
+  kinforget: () => { kinCfg().code = ''; persist(); KIN.data = null; KIN.err = ''; render(); kinLoad(true); },
+  kinwho: el => { const c = kinCfg(); const set = new Set(c.people || []); if (el.checked) set.add(el.dataset.v); else set.delete(el.dataset.v); c.people = [...set]; persist(); render(); },
+  dqset: el => { dq(T())[el.dataset.k] = el.dataset.v; persist(); render(); },
+  dqpick: el => { const q = dq(T()), n = +el.dataset.v; q.pick = q.pick.includes(n) ? q.pick.filter(x => x !== n) : q.pick.concat(n); if (!q.pick.length) q.pick = [n]; persist(); render(); },
+  dqnum: el => { const q = dq(T()); q[el.dataset.k] = clamp(Math.round(+el.value || 0), el.dataset.k === 'pto' ? 0 : 1, el.dataset.k === 'pto' ? 30 : 21); if (q.min > q.max) [q.min, q.max] = [q.max, q.min]; persist(); render(); },
+  dqdate: el => { if (!el.value) return; const q = dq(T()); q[el.dataset.k] = el.value; if (q.to < q.from) q.to = addDays(q.from, 30); if (parseDate(q.to) - parseDate(q.from) > 730 * 864e5) q.to = addDays(q.from, 730); persist(); render(); },
+  dqsel: el => { dq(T())[el.dataset.k] = el.value; persist(); render(); },
+  dqwork: el => { const q = dq(T()), d = +el.dataset.v; q.work = q.work.includes(d) ? q.work.filter(x => x !== d) : q.work.concat(d); persist(); render(); },
+  dqchk: el => { dq(T())[el.dataset.k] = el.checked; persist(); render(); },
+  dmore: el => { UI.dmore = +el.dataset.v; render(); },
+  propose: el => { const t = T(), me = meId(t), id = uid(); put('dateopts', { id, checkIn: el.dataset.s, checkOut: el.dataset.e, by: me, created: now() }); if (me) { const v = myVote(t, me); v.dates = Object.assign({}, v.dates, { [id]: 'yes' }); put('votes', v); } render(); toast(t.code ? 'Proposed — the group can now say if it works' : 'Proposed. Share the trip so the group can answer'); },
+  usedates: el => { patch('meta', null, { checkIn: el.dataset.s, checkOut: el.dataset.e }); render(); toast(`Trip set for ${fmtRange(el.dataset.s, el.dataset.e)}`); },
+  dateans: el => { const t = T(), me = meId(t); if (!me) return; const v = myVote(t, me); v.dates = Object.assign({}, v.dates); v.dates[el.dataset.id] = v.dates[el.dataset.id] === el.dataset.v ? '' : el.dataset.v; put('votes', v); render(); },
+  deldateopt: el => { remove('dateopts', el.dataset.v, 'Date option'); render(); },
   /* stays */
   addstay: () => { UI.modal = null; openModal('stay', { s: {}, mode: 'paste' }); },
   editstay: el => openModal('stay', { s: JSON.parse(JSON.stringify(T().stays[el.dataset.v])), mode: 'manual' }),

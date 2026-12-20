@@ -4,7 +4,7 @@
 // Each trip is identified by a private trip code that StayRank creates; the code is never stored,
 // only a SHA-256 hash of it is used as the storage key.
 // It also looks up listing details (GET /v1/import?url=…) so pasting an Airbnb, VRBO or Booking.com link fills
-// in the stay. Optional: add a secret named FIRECRAWL_API_KEY to fall back to Firecrawl when a site blocks the lookup.
+// in the stay, and finds Airbnb stays for a trip's place, dates and filters (GET /v1/search?place=…). Optional: add a secret named FIRECRAWL_API_KEY to fall back to Firecrawl when a site blocks the lookup.
 // Accounts: people sign in with a passkey (Face ID, Touch ID, Windows Hello, Android screen lock) or a backup code,
 // and their account remembers which trips they belong to, so every device they sign in on shows the same trips.
 // Group codes: a short code like K7QM-4XPA stands in for a trip's long private code when inviting people.
@@ -176,6 +176,106 @@ async function handleImport(req, env, url) {
   const found = Object.keys(result.fields).length + (result.text ? 1 : 0);
   if (!found) return json(req, { error: 'blocked', status, url: target.toString() }, 502);
   return json(req, { ok: true, via, url: target.toString(), fields: result.fields, text: result.text.slice(0, 200000) });
+}
+
+
+/* ---------- finding stays: Airbnb search results for the trip's place, dates and filters ---------- */
+// Airbnb's own filter ids for the amenities StayRank offers; the rest are checked on the listing after it's added
+const AIRBNB_AMENITY = { 'Wifi': 4, 'Kitchen': 8, 'Air conditioning': 5, 'Pool': 7, 'Hot tub': 25, 'Free parking': 9, 'Washer': 33, 'Dryer': 34, 'Fireplace': 27, 'BBQ': 99, 'Grill': 99, 'Gym': 15, 'EV charger': 97, 'Crib': 286, 'Self check-in': 51, 'Workspace': 47 };
+const TYPE_WORDS = { house: /\b(home|house|townhouse|villa|cottage|bungalow|farm stay|chalet|lodge)\b/i, cabin: /\b(cabin|chalet|lodge|treehouse)\b/i, condo: /\b(condo|apartment|rental unit|loft|serviced apartment)\b/i, villa: /\b(villa|mansion)\b/i, cottage: /\b(cottage|bungalow|tiny home|guesthouse|guest suite)\b/i, unique: /\b(treehouse|dome|yurt|tent|barn|boat|castle|tiny home|camper|earth house|container|tower|windmill)\b/i };
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
+function airbnbSearchUrl(q) {
+  const place = q.place.replace(/,\s*/g, '--').replace(/\s+/g, '-');
+  const u = new URL('https://www.airbnb.com/s/' + encodeURIComponent(place).replace(/%2D/gi, '-') + '/homes');
+  const p = u.searchParams;
+  p.set('refinement_paths[]', '/homes');
+  if (q.checkIn && q.checkOut) { p.set('checkin', q.checkIn); p.set('checkout', q.checkOut); }
+  if (q.adults) p.set('adults', String(q.adults));
+  if (q.minBedrooms) p.set('min_bedrooms', String(q.minBedrooms));
+  if (q.minBeds) p.set('min_beds', String(q.minBeds));
+  if (q.minBaths) p.set('min_bathrooms', String(q.minBaths));
+  if (q.priceMax) { p.set('price_max', String(q.priceMax)); p.set('price_filter_input_type', '2'); p.set('price_filter_num_nights', String(q.nights || 1)); }
+  if (q.entire) p.append('room_types[]', 'Entire home/apt');
+  if (q.pets) p.set('pets', '1');
+  [...new Set(q.amenities.map(a => AIRBNB_AMENITY[a]).filter(Boolean))].forEach(id => p.append('amenities[]', String(id)));
+  if (q.cursor) { p.set('cursor', q.cursor); p.set('pagination_search', 'true'); }
+  return u;
+}
+const toNum = s => { const m = String(s || '').replace(/,/g, '').match(/\d+(?:\.\d+)?/); return m ? +m[0] : null; };
+function searchResults(html) {
+  const found = [];
+  const walk = o => {
+    if (!o || typeof o !== 'object') return;
+    if (Array.isArray(o)) { o.forEach(walk); return; }
+    if (o.__typename === 'StaySearchResult') { found.push(o); return; }
+    for (const k in o) walk(o[k]);
+  };
+  for (const m of html.matchAll(/<script[^>]*data-deferred-state[^>]*>([\s\S]*?)<\/script>/g)) { try { walk(JSON.parse(m[1])); } catch { } }
+  const out = [], seen = new Set();
+  for (const r of found) {
+    const d = r.demandStayListing || {};
+    let id = '';
+    try { id = (atob(d.id || '').match(/:(\d+)$/) || [])[1] || ''; } catch { }
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    const lines = [].concat((r.structuredContent || {}).primaryLine || [], (r.structuredContent || {}).mapPrimaryLine || []).map(x => String(x && x.body || ''));
+    const pick = re => { const l = lines.find(x => re.test(x)); return l ? toNum(l) : null; };
+    const pl = (r.structuredDisplayPrice || {}).primaryLine || {};
+    const priceText = pl.price || pl.discountedPrice || '';
+    const nightsM = String(pl.qualifier || pl.accessibilityLabel || '').match(/(\d+)\s*nights?/i);
+    const rat = String(r.avgRatingLocalized || '').match(/([\d.]+)\s*\(([\d,]+)\)/);
+    const kind = String(r.title || '');
+    const loc = d.location && d.location.coordinate;
+    const msgs = (r.paymentMessages || []).map(x => x && x.text).filter(Boolean);
+    out.push({
+      id, url: 'https://www.airbnb.com/rooms/' + id,
+      name: (d.description && d.description.name && d.description.name.localizedStringWithTranslationPreference) || (typeof r.nameLocalized === 'string' ? r.nameLocalized : (r.nameLocalized && r.nameLocalized.localizedStringWithTranslationPreference)) || kind,
+      kind: (kind.match(/^(.+?)\s+in\s+/i) || [, ''])[1], place: (kind.match(/\s+in\s+(.+)$/i) || [, ''])[1], about: String(r.subtitle || ''),
+      photo: ((r.contextualPictures || [])[0] || {}).picture || '',
+      total: toNum(priceText), priceText, was: pl.originalPrice ? toNum(pl.originalPrice) : null, nights: nightsM ? +nightsM[1] : null,
+      rating: rat ? +rat[1] : null, reviews: rat ? +rat[2].replace(/,/g, '') : 0, isNew: /^new$/i.test(String(r.avgRatingLocalized || '')),
+      bedrooms: pick(/bedroom/i) ?? (lines.some(x => /studio/i.test(x)) ? 0 : null), beds: pick(/\bbeds?\b/i), baths: pick(/bath/i),
+      freeCancel: msgs.some(x => /free cancellation/i.test(x)), superhost: (r.badges || []).some(b => /superhost/i.test(JSON.stringify(b))), guestFavorite: (r.badges || []).some(b => /guest favou?rite/i.test(JSON.stringify(b))),
+      lat: loc ? loc.latitude : null, lng: loc ? loc.longitude : null,
+    });
+  }
+  let cursors = [];
+  const cm = html.match(/"pageCursors":\[([^\]]*)\]/);
+  if (cm) { try { cursors = JSON.parse('[' + cm[1] + ']').filter(x => typeof x === 'string'); } catch { } }
+  return { items: out, cursors };
+}
+async function handleSearch(req, env, url) {
+  const sp = url.searchParams, int = (k, max) => { const v = Math.floor(+sp.get(k) || 0); return v > 0 ? Math.min(v, max) : 0; };
+  const q = {
+    place: String(sp.get('place') || '').replace(/[^\p{L}\p{N} ,.'-]/gu, '').trim().slice(0, 80),
+    checkIn: ISO.test(sp.get('check_in') || '') ? sp.get('check_in') : '', checkOut: ISO.test(sp.get('check_out') || '') ? sp.get('check_out') : '',
+    adults: int('adults', 16), minBedrooms: int('min_bedrooms', 50), minBeds: int('min_beds', 50), minBaths: int('min_baths', 50),
+    priceMax: int('price_max', 1000000), type: String(sp.get('type') || ''), entire: sp.get('entire') !== '0', pets: sp.get('pets') === '1',
+    amenities: String(sp.get('amenities') || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 20),
+    cursor: /^[A-Za-z0-9+/=]{8,400}$/.test(sp.get('cursor') || '') ? sp.get('cursor') : '',
+  };
+  if (q.place.length < 2) return json(req, { error: 'no_place' }, 400);
+  const nights = q.checkIn && q.checkOut ? Math.round((Date.parse(q.checkOut) - Date.parse(q.checkIn)) / 864e5) : 0;
+  if (nights < 0 || nights > 60) return json(req, { error: 'bad_dates' }, 400);
+  q.nights = nights || 1;
+  // Airbnb's price filter is per night; the app sends the most the whole stay may cost
+  const totalMax = q.priceMax; if (q.priceMax) q.priceMax = Math.ceil(q.priceMax / q.nights);
+  const target = airbnbSearchUrl(q);
+  let got;
+  try { got = await fetchListing(target); } catch { got = { html: '', status: 0 }; }
+  if (!got.html) return json(req, { error: 'blocked', status: got.status, url: target.toString() }, 502);
+  const { items, cursors } = searchResults(got.html);
+  const typeRe = TYPE_WORDS[q.type];
+  // Airbnb mixes in suggestions for other dates; keep only prices for the trip's own nights
+  const shown = items.filter(x => (!nights || !x.nights || x.nights === nights)
+    && (!typeRe || typeRe.test(x.kind))
+    && (!totalMax || x.total == null || x.total <= totalMax * 1.15)
+    && (!q.minBedrooms || x.bedrooms == null || x.bedrooms >= q.minBedrooms)
+    && (!q.minBeds || x.beds == null || x.beds >= q.minBeds));
+  // the next page is the cursor after the one used for this page
+  const at = q.cursor ? cursors.indexOf(q.cursor) : 0;
+  const next = cursors.length && at >= 0 && at + 1 < cursors.length ? cursors[at + 1] : '';
+  return json(req, { ok: true, url: target.toString(), nights, items: shown, total: items.length, next });
 }
 
 
@@ -401,8 +501,9 @@ export default {
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
     const url = new URL(req.url);
-    if (url.pathname === '/') return json(req, { ok: true, app: 'stayrank-sync', import: true, accounts: true, invites: true, firecrawl: !!env.FIRECRAWL_API_KEY });
+    if (url.pathname === '/') return json(req, { ok: true, app: 'stayrank-sync', import: true, search: true, accounts: true, invites: true, firecrawl: !!env.FIRECRAWL_API_KEY });
     if (url.pathname === '/v1/import' && req.method === 'GET') return handleImport(req, env, url);
+    if (url.pathname === '/v1/search' && req.method === 'GET') return handleSearch(req, env, url);
     if (!env.STAYRANK) return json(req, { error: 'kv_not_bound' }, 500);
     if (url.pathname.startsWith('/v1/auth/')) return handleAuth(req, env, url.pathname);
     if (url.pathname === '/v1/me' || url.pathname.startsWith('/v1/me/')) return handleMe(req, env, url.pathname);

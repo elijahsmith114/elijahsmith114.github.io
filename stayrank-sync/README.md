@@ -51,6 +51,16 @@ Airbnb loads prices separately from the page, so a plain lookup doesn't include 
 Secrets → Add → Secret**, name `FIRECRAWL_API_KEY`. Firecrawl is only called when the price or basic details
 are missing, and only when the trip has dates.
 
+## Find stays (search Airbnb)
+
+On the Stays tab, **Find stays** searches Airbnb for the trip's place, dates and group size, with optional filters: type of place, most each person will pay, minimum bedrooms and beds, and must-have amenities. The app calls `GET /v1/search?place=…&check_in=…&check_out=…&adults=…`; the Worker loads Airbnb's search page and returns each result's name, photo, total price for the dates, bedrooms, beds, baths, rating and link. Results Airbnb suggests for other dates are left out, so every price is for the trip's own nights.
+
+- **Add** puts a stay on the list right away with its Airbnb price for those dates, then fills in amenities, rooms and beds, guests and the rest from the listing page (the same lookup as pasting a link).
+- **Compare date options** runs the same search for every proposed date option and shows the cheapest and middle price per person for each, plus each stay's price on the other dates.
+- **VRBO, Booking.com, Expedia and Google** don't allow automated searching, so StayRank opens their search pages with the place, dates and group filled in. **Paste several links at once** adds the ones you like in one go.
+
+Nothing is stored for a search; it uses no Workers KV reads or writes.
+
 ## How it works
 
 - `GET /v1/trip` and `PUT /v1/trip` with `Authorization: Bearer <trip code>`.

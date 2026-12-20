@@ -159,6 +159,29 @@ td.num,th.num{text-align:right;white-space:nowrap}
 .modal-bg{position:fixed;inset:0;background:rgba(10,15,14,.5);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto}
 .modal{background:var(--panel);border-radius:18px;max-width:760px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3);padding:22px;position:relative}
 .modal.wide{max-width:980px}
+/* find stays */
+.flist{display:flex;flex-direction:column;gap:10px}
+.fres{display:grid;grid-template-columns:auto 116px 1fr auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--panel)}
+.fres.have{background:var(--panel2)}
+.fres>*{min-width:0}
+.fpick{display:flex;align-items:center}
+.fpick input{width:20px;height:20px}
+.fimg{position:relative;display:flex;align-items:center;justify-content:center;width:116px;height:84px;border-radius:10px;overflow:hidden;background:linear-gradient(135deg,var(--accent-soft),var(--gold-soft));color:var(--accent);font-weight:800;text-decoration:none}
+.fimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fbody{display:flex;flex-direction:column;gap:2px}
+.fbody a.b{color:inherit;text-decoration:none;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fcmp{display:flex;flex-wrap:wrap;gap:4px 10px}
+.fbar{position:sticky;bottom:0;margin:14px -22px -22px;padding:12px 22px;background:var(--panel);border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;border-radius:0 0 18px 18px;z-index:2}
+@media (max-width:640px){
+  .fres{grid-template-columns:auto 68px 1fr;gap:4px 10px;align-items:start;padding:10px 10px 8px}
+  .fpick{padding-top:22px}
+  .fimg{width:68px;height:60px;font-size:13px}
+  .fres .small{font-size:13px}
+  .fres .pill{font-size:11px;padding:1px 7px}
+  .fres .price{font-size:16px!important}
+  .fact{grid-column:1/-1;justify-self:end}
+  .fbar{margin:14px -14px -18px;padding:12px 14px}
+}
 .modal .x{position:absolute;right:12px;top:12px;font-size:20px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1d2422;color:#fff;padding:10px 16px;border-radius:12px;z-index:80;display:flex;gap:12px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.3);max-width:calc(100vw - 24px)}
 .toast button{background:none;border:0;color:#7fe0d2;font-weight:700;cursor:pointer}
@@ -786,7 +809,7 @@ function closeModal() { UI.modal = null; renderModal(); }
 function renderModal() {
   const m = UI.modal;
   if (!m) { $('#modal').innerHTML = ''; return; }
-  const views = { stay: mStayForm, detail: mStayDetail, newtrip: mNewTrip, who: mWho, settings: mSettings, rooms: mRoomEditor, tripinfo: mTripInfo, join: mJoin, install: mInstall, signup: mSignup, recover: mRecover, recovery: mRecovery };
+  const views = { stay: mStayForm, detail: mStayDetail, newtrip: mNewTrip, who: mWho, settings: mSettings, rooms: mRoomEditor, tripinfo: mTripInfo, join: mJoin, install: mInstall, signup: mSignup, recover: mRecover, recovery: mRecovery, find: mFind };
   const v = views[m.kind]; if (!v) return;
   const scroll = $('#modal .modal-bg')?.scrollTop || 0;
   const body = v(m.data);
@@ -874,7 +897,7 @@ function vOverview(t) {
   <div class="steps mb">${steps.map((s, i) => `<div class="step ${s.done ? 'done' : i === nowI ? 'now' : ''}" data-act="${s.tab === 'tripinfo' ? 'tripinfo' : 'tab'}" data-v="${s.tab}"><div class="k">${s.done ? '✓ ' : ''}${s.k}</div><div class="small ell">${esc(s.txt)}</div></div>`).join('')}</div>
   <div class="grid g2 mt2">
     <div class="card"><div class="row between"><h2 style="margin:0">${d ? 'Your pick' : 'Leaderboard'}</h2><button class="btn sm ghost" data-act="tab" data-v="${d ? 'results' : 'rank'}">${d ? 'Results' : 'Adjust ranking'}</button></div>
-      ${d ? miniStay(t, d, 1, null) : top.length ? top.map((x, i) => miniStay(t, x.s, i + 1, x)).join('') : `<div class="empty"><div class="big">🏡</div>Add a few places you’re considering.<div class="mt"><button class="btn" data-act="addstay">+ Add a stay</button></div></div>`}
+      ${d ? miniStay(t, d, 1, null) : top.length ? top.map((x, i) => miniStay(t, x.s, i + 1, x)).join('') : `<div class="empty"><div class="big">🏡</div>Add a few places you’re considering.<div class="mt row" style="justify-content:center"><button class="btn" data-act="findstays">🔎 Find stays</button><button class="btn line" data-act="addstay">+ Add a stay</button></div></div>`}
     </div>
     <div class="card"><h2>Voting</h2>
       ${vs.length ? `<div class="row between small"><span>${vs.length - waiting.length} of ${vs.length} have voted</span>${voteDays != null ? `<span class="pill ${voteDays < 0 ? 'bad' : voteDays <= 2 ? 'warn' : ''}">${voteDays < 0 ? 'Voting closed' : voteDays === 0 ? 'Votes due today' : `Votes due in ${voteDays}d`}</span>` : ''}</div>${bar(100 * (vs.length - waiting.length) / vs.length)}
@@ -905,7 +928,7 @@ function activity(t) {
 function vStays(t) {
   const ss = stays(t);
   if (!ss.length) return `<h1>Stays</h1><p class="sub">Every place you’re considering, in one list.</p>
-    <div class="card empty"><div class="big">🏡</div><h2>Add your first option</h2><p>Paste a listing link or its text, drop in a screenshot, or type the details.</p><button class="btn lg" data-act="addstay">+ Add a stay</button></div>`;
+    <div class="card empty"><div class="big">🏡</div><h2>Add your first option</h2><p>Search Airbnb for your dates and group, or paste a listing link, drop in a screenshot, or type the details.</p><div class="row" style="justify-content:center"><button class="btn lg" data-act="findstays">🔎 Find stays</button><button class="btn lg line" data-act="addstay">+ Add a stay</button></div></div>`;
   const rank = ranking(t, groupWeights(t)); const pos = {}; rank.forEach((r, i) => pos[r.s.id] = { i: i + 1, r });
   let shown = ss.filter(s => {
     if (UI.filter === 'fits' && stayCapacity(s) < headcount(t)) return false;
@@ -924,7 +947,7 @@ function vStays(t) {
   };
   shown.sort(sorters[UI.sort] || sorters.rank);
   return `<div class="row between mb"><div><h1>Stays</h1><div class="muted">${plural(ss.length, 'option')} · ${plural(headcount(t), 'person', 'people')} sleeping over${nightCount(t) ? ' · ' + plural(nightCount(t), 'night') : ''}</div></div>
-    <button class="btn" data-act="addstay">+ Add a stay</button></div>
+    <div class="row" style="gap:6px"><button class="btn line" data-act="findstays">🔎 Find stays</button><button class="btn" data-act="addstay">+ Add a stay</button></div></div>
   <div class="row mb">
     <input type="search" placeholder="Search title, town, amenity, notes…" value="${esc(UI.q)}" data-act="q" style="max-width:300px">
     <div class="seg">${[['all', 'All'], ['active', 'Still in'], ['fits', 'Fits everyone'], ['budget', 'In budget'], ['short', 'Shortlist']].map(([k, l]) => `<button class="${UI.filter === k ? 'on' : ''}" data-act="filter" data-v="${k}">${l}</button>`).join('')}</div>
@@ -970,7 +993,8 @@ function mStayForm(d) {
   ${mode === 'paste' ? `<p class="small muted">Paste the listing link (Airbnb, VRBO, Booking.com…) and StayRank looks up the name, photo, guests, rooms and beds, amenities, reviews and, when the site shows it, the price. You can also paste the listing’s text. Check the details below before saving.</p>
     <textarea id="pastebox" rows="4" placeholder="https://www.airbnb.com/rooms/…  or the listing’s text" autofocus>${esc(d.raw || '')}</textarea>
     <div class="row mt"><button class="btn" data-act="parsepaste" ${d.busy ? 'disabled' : ''}>${d.busy ? 'Looking it up…' : 'Get details'}</button>${d.found && !d.busy ? `<span class="small muted">Found ${esc(d.found)}. Review below.</span>` : ''}</div>
-    ${d.lookupMsg ? `<div class="note mt small">${d.lookupMsg}</div>` : ''}` : ''}
+    ${d.lookupMsg ? `<div class="note mt small">${d.lookupMsg}</div>` : ''}
+    <p class="small muted mt">No links yet? <button class="btn sm ghost" data-act="findstays">🔎 Find stays on Airbnb</button></p>` : ''}
   ${mode === 'shot' ? `<p class="small muted">Take screenshots of the listing (title, price breakdown, “what this place offers”). The text is read on this device; images are not saved or uploaded.</p>
     <label class="drop" id="drop"><input type="file" accept="image/*" multiple hidden data-act="shots"><div class="big" style="font-size:30px">📷</div>${d.ocr ? esc(d.ocr) : 'Choose or drop screenshots'}</label>${d.found ? `<div class="small muted mt">Found ${d.found}. Review below.</div>` : ''}` : ''}
   ${dup ? `<div class="note mt">Looks like <b>${esc(dup.title)}</b> is already on the list. <button class="btn sm ghost" data-act="detail" data-v="${dup.id}">View it</button></div>` : ''}
@@ -1083,14 +1107,11 @@ function listingFields(j) {
 }
 // page titles that aren't the listing's name (redirect, bot-check and error pages)
 const JUNK_TITLE = /^\s*(redirecting|just a moment|access denied|attention required|are you a (robot|human)|pardon our interruption|page not found|404|403|error|sign in|log in)\b/i;
-async function lookupListing(url) {
-  const t = T(), d = UI.modal.data;
+/* ask the StayRank Worker for a listing's details; used by Add a stay and by Find stays */
+async function fetchDetails(url, t) {
   const q = new URLSearchParams({ url }); if (t.meta.checkIn && t.meta.checkOut) { q.set('check_in', t.meta.checkIn); q.set('check_out', t.meta.checkOut); } if (headcount(t)) q.set('guests', headcount(t));
-  d.busy = true; d.lookupMsg = ''; renderModal();
   let j = null, status = 0;
   try { const r = await fetch(syncUrl() + '/v1/import?' + q, { cache: 'no-store' }); status = r.status; j = await r.json().catch(() => null); } catch (e) { status = -1; }
-  d.busy = false;
-  if (!UI.modal || UI.modal.data !== d) return;
   let out = null;
   if (j && j.ok) {
     const fromText = parseListing(j.text || '');
@@ -1105,6 +1126,14 @@ async function lookupListing(url) {
     const found = Object.keys(out).filter(k => !['url', 'platform'].includes(k) && out[k] != null && out[k] !== '');
     if (!found.length) j = { error: 'blocked' };
   }
+  return { j, status, out };
+}
+async function lookupListing(url) {
+  const t = T(), d = UI.modal.data;
+  d.busy = true; d.lookupMsg = ''; renderModal();
+  let { j, status, out } = await fetchDetails(url, t);
+  d.busy = false;
+  if (!UI.modal || UI.modal.data !== d) return;
   if (j && j.ok) {
     const found = Object.keys(out).filter(k => !['url', 'platform'].includes(k) && out[k] != null && out[k] !== '');
     const priceMissing = out.nightly == null && out.total == null;
@@ -1158,6 +1187,219 @@ function saveStay() {
   delete s.mode;
   put('stays', s);
   closeModal(); render(); toast(`Saved ${s.title}`);
+}
+
+/* ---------- Find stays: Airbnb results for the trip's place, dates and filters ---------- */
+// amenities Airbnb can filter on (the Worker maps them to Airbnb's filter ids); the rest are checked once a stay is added
+const AIRBNB_FILTERS = ['Hot tub', 'Pool', 'Wifi', 'Kitchen', 'Free parking', 'Washer', 'Dryer', 'Air conditioning', 'Fireplace', 'Grill', 'BBQ', 'Gym', 'EV charger', 'Self check-in', 'Crib', 'Workspace', 'Pets allowed'];
+const PLACE_TYPES = [['', 'Any type'], ['house', 'House'], ['cabin', 'Cabin or chalet'], ['condo', 'Condo or apartment'], ['villa', 'Villa'], ['cottage', 'Cottage or guesthouse'], ['unique', 'Something unique']];
+const FINDR = { cache: {}, busy: null, adding: {}, queue: [], running: 0 };
+const splitCount = t => Math.max(1, payers(t).length || headcount(t));
+function findPrefs(t) {
+  DB.settings.find = DB.settings.find || {};
+  const f = DB.settings.find[t.id] = DB.settings.find[t.id] || {};
+  if (f.place == null) f.place = t.meta.dest || '';
+  if (f.budget == null) f.budget = num(t.meta.budget) || '';
+  if (!Array.isArray(f.am)) f.am = (t.meta.must || []).filter(a => AIRBNB_FILTERS.includes(a));
+  if (f.type == null) f.type = '';
+  return f;
+}
+// the trip's chosen dates first, then every proposed date option
+function findDates(t) {
+  const out = [], seen = new Set();
+  const add = (ci, co, label) => { const k = ci + '_' + co; if (!ci || !co || seen.has(k)) return; seen.add(k); out.push({ k, ci, co, label }); };
+  add(t.meta.checkIn, t.meta.checkOut, 'Trip dates');
+  list(t, 'dateopts').sort((a, b) => a.checkIn.localeCompare(b.checkIn)).forEach(o => add(o.checkIn, o.checkOut, 'Proposed'));
+  return out;
+}
+const guestsOf = (t, f) => num(f.adults) || headcount(t) || 2;
+function findQuery(t, f, d) {
+  const q = new URLSearchParams({ place: f.place.trim(), adults: guestsOf(t, f) });
+  if (d) { q.set('check_in', d.ci); q.set('check_out', d.co); }
+  if (num(f.budget)) q.set('price_max', Math.round(num(f.budget) * splitCount(t)));
+  if (num(f.minBr)) q.set('min_bedrooms', num(f.minBr));
+  if (num(f.minBeds)) q.set('min_beds', num(f.minBeds));
+  if (f.type) q.set('type', f.type);
+  const am = f.am.filter(a => a !== 'Pets allowed'); if (am.length) q.set('amenities', am.join(','));
+  if (f.am.includes('Pets allowed')) q.set('pets', '1');
+  return q;
+}
+const roomId = u => (String(u || '').match(/airbnb\.[a-z.]+\/rooms\/(?:plus\/)?(\d+)/i) || [])[1] || '';
+function addedStay(t, x) { return stays(t).find(s => roomId(s.url) === x.id); }
+async function runSearch(t, f, d, more) {
+  const q = findQuery(t, f, d), key = q.toString();
+  const cur = FINDR.cache[key];
+  if (more && cur && cur.next) q.set('cursor', cur.next);
+  else if (cur && !cur.err && !more) return cur;
+  let j = null, status = 0;
+  try { const r = await fetch(syncUrl() + '/v1/search?' + q, { cache: 'no-store' }); status = r.status; j = await r.json().catch(() => null); } catch { status = -1; }
+  if (!j || !j.ok) {
+    const err = status === -1 ? 'Couldn’t reach the StayRank lookup service. Check your connection and try again.' : j && j.error === 'no_place' ? 'Type a town, region or address to search.' : 'Airbnb didn’t answer this time. Try again in a minute, or use the links below.';
+    if (more && cur) { cur.moreErr = err; return cur; }
+    return FINDR.cache[key] = { key, items: [], err, url: j && j.url };
+  }
+  const items = more && cur ? cur.items.concat(j.items.filter(x => !cur.items.some(y => y.id === x.id))) : j.items;
+  return FINDR.cache[key] = { key, items, next: j.next, nights: j.nights, url: j.url, at: now() };
+}
+async function doFind(more) {
+  const t = T(), f = findPrefs(t), d = UI.modal.data;
+  if (f.place.trim().length < 2) { d.err = 'Type a town, region or address to search.'; renderModal(); return; }
+  d.err = ''; d.busy = more ? 'more' : 'search'; d.compare = null; renderModal();
+  const dates = findDates(t), sel = dates.find(x => x.k === f.dates) || dates[0] || null;
+  const res = await runSearch(t, f, sel, more);
+  if (!UI.modal || UI.modal.data !== d) return;
+  d.busy = ''; d.key = res.key; d.sel = sel && sel.k;
+  persist(); renderModal();
+}
+// the same search for every proposed date option, so the group can see which dates are cheaper
+async function compareDates() {
+  const t = T(), f = findPrefs(t), d = UI.modal.data, dates = findDates(t);
+  d.busy = 'compare'; renderModal();
+  const out = {};
+  for (const x of dates) out[x.k] = await runSearch(t, f, x, false);
+  if (!UI.modal || UI.modal.data !== d) return;
+  d.busy = ''; d.compare = out; renderModal();
+}
+function stayFromFound(t, x, dt) {
+  const s = { id: uid(), created: now(), addedBy: meId(t), status: 'idea', title: x.name, platform: 'Airbnb', url: x.url, photo: x.photo, type: String(x.kind || '').toLowerCase(), city: x.place, bedrooms: x.bedrooms, beds: x.beds, baths: x.baths, rating: x.rating, reviews: x.reviews || null };
+  if (x.superhost) s.superhost = true;
+  if (x.freeCancel) s.cancel = 'Free cancellation';
+  if (x.total != null) {
+    const tripDates = dt && dt.ci === t.meta.checkIn && dt.co === t.meta.checkOut;
+    if (dt && (tripDates || !t.meta.checkIn)) s.total = x.total;
+    else if (!dt) s.nightly = x.total;
+    s.notes = dt ? `Airbnb price for ${fmtRange(dt.ci, dt.co)}: ${money(x.total, t.meta.currency)} total for ${plural(guestsOf(t, findPrefs(t)), 'guest')}.` : '';
+  }
+  Object.keys(s).forEach(k => (s[k] == null || s[k] === '') && delete s[k]);
+  return s;
+}
+// add right away from the search result, then fill in amenities, rooms and the rest from the listing page
+function addFound(t, x, dt) {
+  if (addedStay(t, x)) return null;
+  const s = stayFromFound(t, x, dt);
+  put('stays', s, t);
+  FINDR.adding[x.id] = 1;
+  enrichSoon(t, s.id, s.url, x.id);
+  return s;
+}
+function enrichSoon(t, id, url, key) { FINDR.queue.push({ t, id, url, key }); pumpEnrich(); }
+async function pumpEnrich() {
+  while (FINDR.running < 2 && FINDR.queue.length) {
+    const job = FINDR.queue.shift(); FINDR.running++;
+    (async () => {
+      try {
+        const { j, out } = await fetchDetails(job.url, job.t);
+        const s = job.t.stays[job.id];
+        if (j && j.ok && out && s && !s.del) {
+          const add = {};
+          for (const [k, v] of Object.entries(out)) {
+            if (v == null || v === '' || ['url', 'platform', 'title', 'notes', 'status'].includes(k)) continue;
+            if (k === 'amenities') { add.amenities = [...new Set(amenityList(s).concat(v))]; continue; }
+            if (k === 'rooms') { if (!rooms(s).length) add.rooms = v; continue; }
+            if (['nightly', 'cleaning', 'service', 'taxes', 'total'].includes(k) && num(s.total) != null) continue;
+            if (s[k] == null || s[k] === '') add[k] = v;
+          }
+          if (Object.keys(add).length) patch('stays', job.id, add, job.t);
+        }
+      } catch { }
+      delete FINDR.adding[job.key]; FINDR.running--;
+      if (T() === job.t) { safeRender(); }
+      pumpEnrich();
+    })();
+  }
+}
+function otherSites(t, f, dt) {
+  const place = encodeURIComponent(f.place.trim()), g = guestsOf(t, f), ci = dt ? dt.ci : '', co = dt ? dt.co : '';
+  const br = num(f.minBr) || '';
+  return [
+    ['VRBO', `https://www.vrbo.com/search?destination=${place}${ci ? `&startDate=${ci}&endDate=${co}` : ''}&adults=${g}${br ? `&minBedrooms=${br}` : ''}`],
+    ['Booking.com', `https://www.booking.com/searchresults.html?ss=${place}${ci ? `&checkin=${ci}&checkout=${co}` : ''}&group_adults=${g}&no_rooms=${Math.max(1, br || 1)}&nflt=privacy_type%3D3`],
+    ['Expedia', `https://www.expedia.com/Hotel-Search?destination=${place}${ci ? `&startDate=${ci}&endDate=${co}` : ''}&adults=${g}&lodging=VACATION_RENTAL`],
+    ['Google', `https://www.google.com/travel/search?q=${encodeURIComponent('vacation rentals in ' + f.place.trim())}${ci ? `&checkin=${ci}&checkout=${co}` : ''}`],
+  ];
+}
+function foundCard(t, x, dt, res, cmp) {
+  const cur = t.meta.currency, have = addedStay(t, x), n = splitCount(t);
+  const pp = x.total != null ? x.total / n : null, over = num(findPrefs(t).budget) && dt && pp > num(findPrefs(t).budget);
+  const pic = x.photo ? `<img src="${esc(x.photo.replace(/\?.*$/, '') + '?im_w=480')}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
+  const facts = [x.bedrooms != null ? plural(x.bedrooms, 'bedroom') : '', x.beds != null ? plural(x.beds, 'bed') : '', x.baths != null ? plural(x.baths, 'bath') : ''].filter(Boolean).join(' · ');
+  const others = cmp ? findDates(t).filter(o => o.k !== (dt && dt.k)).map(o => { const y = (cmp[o.k] && cmp[o.k].items || []).find(i => i.id === x.id); return `<span>${fmtDate(o.ci, { month: 'short', day: 'numeric' })}: <b>${y && y.total != null ? money(y.total / n, cur) : '—'}</b></span>`; }).join('') : '';
+  return `<div class="fres ${have ? 'have' : ''}">
+    ${have ? '<span class="fpick"></span>' : `<label class="fpick" title="Select"><input type="checkbox" data-fsel="${esc(x.id)}" ${UI.modal.data.picked && UI.modal.data.picked[x.id] ? 'checked' : ''}></label>`}
+    <a class="fimg" href="${esc(x.url)}" target="_blank" rel="noopener">${initials(x.name)}${pic}</a>
+    <div class="fbody">
+      <a class="b" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a>
+      <div class="small muted">${esc([x.kind, x.place].filter(Boolean).join(' in '))}${x.rating ? ` · ★ ${x.rating.toFixed(2)}${x.reviews ? ` (${x.reviews})` : ''}` : x.isNew ? ' · New' : ''}</div>
+      ${facts ? `<div class="small">${facts}</div>` : ''}
+      <div class="row" style="gap:6px;margin-top:2px">${x.total != null ? (dt ? `<span><span class="price" style="font-size:17px">${money(pp, cur)}</span><span class="small muted"> /person · ${money(x.total, cur)} total</span></span>` : `<span><span class="price" style="font-size:17px">${money(x.total, cur)}</span><span class="small muted"> /night</span></span>`) : '<span class="small muted">No price shown</span>'}
+        ${x.was ? `<span class="pill good">was ${money(x.was, cur)}</span>` : ''}${over ? '<span class="pill warn">Over budget</span>' : ''}${x.freeCancel ? '<span class="pill">Free cancellation</span>' : ''}${x.guestFavorite ? '<span class="pill">Guest favorite</span>' : ''}</div>
+      ${others ? `<div class="fcmp small muted">Other dates, per person: ${others}</div>` : ''}
+    </div>
+    <div class="fact">${have ? (FINDR.adding[x.id] ? '<span class="small muted">Adding details…</span>' : `<button class="btn sm ghost" data-act="detail" data-v="${have.id}">✓ Added</button>`) : `<button class="btn sm" data-act="findadd" data-v="${esc(x.id)}">Add</button>`}</div>
+  </div>`;
+}
+function mFind(d) {
+  const t = T(), f = findPrefs(t), cur = t.meta.currency, dates = findDates(t);
+  const sel = dates.find(x => x.k === f.dates) || dates[0] || null;
+  const res = d.key && FINDR.cache[d.key], items = res ? res.items : [];
+  const picked = Object.keys(d.picked || {}).filter(id => d.picked[id] && items.some(x => x.id === id && !addedStay(t, x)));
+  const offAirbnb = (t.meta.must || []).filter(a => !AIRBNB_FILTERS.includes(a));
+  const n = splitCount(t);
+  return `<h2>Find stays</h2>
+  <p class="small muted" style="margin-top:-4px">StayRank searches Airbnb for your dates and group, then adds the ones you pick with their photos, rooms and amenities.</p>
+  <div class="fgrid mt">
+    <div class="w2"><label class="f" for="fd-place">Where</label><input id="fd-place" type="text" data-fd="place" value="${esc(f.place)}" placeholder="Town, region or address" autocomplete="off" data-enter="find" ${f.place ? '' : 'autofocus'}></div>
+    <div class="w2"><label class="f" for="fd-dates">Dates</label>${dates.length ? `<select id="fd-dates" data-fd="dates">${dates.map(x => `<option value="${x.k}" ${sel && sel.k === x.k ? 'selected' : ''}>${fmtRange(x.ci, x.co)} · ${x.label}</option>`).join('')}</select>` : `<div class="small muted" style="padding:9px 0">No dates yet, so prices are per night. <button class="btn sm ghost" data-act="tab" data-v="dates">Pick dates</button></div>`}</div>
+    <div><label class="f" for="fd-adults">Guests</label><input id="fd-adults" type="number" inputmode="numeric" min="1" max="16" data-fd="adults" value="${esc(f.adults || '')}" placeholder="${headcount(t) || 2}"></div>
+    <div><label class="f" for="fd-type">Type of place</label><select id="fd-type" data-fd="type">${PLACE_TYPES.map(([k, l]) => `<option value="${k}" ${f.type === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+    <div><label class="f" for="fd-budget">Max per person</label><input id="fd-budget" type="number" inputmode="decimal" min="0" data-fd="budget" value="${esc(f.budget)}" placeholder="Any"></div>
+    <div><label class="f" for="fd-minBr">Min bedrooms</label><input id="fd-minBr" type="number" inputmode="numeric" min="0" data-fd="minBr" value="${esc(f.minBr || '')}" placeholder="Any"></div>
+    <div><label class="f" for="fd-minBeds">Min beds</label><input id="fd-minBeds" type="number" inputmode="numeric" min="0" data-fd="minBeds" value="${esc(f.minBeds || '')}" placeholder="Any"></div>
+  </div>
+  ${num(f.budget) ? `<div class="tiny muted mt">Up to ${money(num(f.budget) * n, cur)} for the whole stay, split ${n} ways.</div>` : ''}
+  <label class="f mt">Must have</label>
+  <div class="row" style="gap:4px">${AIRBNB_FILTERS.map(a => `<button class="chip ${f.am.includes(a) ? 'g' : ''}" style="padding-right:10px;cursor:pointer;border:0" data-act="findam" data-v="${esc(a)}" aria-pressed="${f.am.includes(a)}">${esc(a)}</button>`).join('')}</div>
+  ${offAirbnb.length ? `<div class="tiny muted mt">${esc(offAirbnb.join(', '))}: not an Airbnb filter, so StayRank checks ${offAirbnb.length > 1 ? 'them' : 'it'} after you add a stay.</div>` : ''}
+  <div class="row mt"><button class="btn" data-act="find" ${d.busy ? 'disabled' : ''}>${d.busy === 'search' ? 'Searching Airbnb…' : '🔎 Search Airbnb'}</button>
+    ${res && !res.err && dates.length > 1 ? `<button class="btn line" data-act="findcmp" ${d.busy ? 'disabled' : ''}>${d.busy === 'compare' ? 'Checking each date…' : `Compare ${dates.length} date options`}</button>` : ''}</div>
+  ${d.err ? `<div class="note bad mt small">${esc(d.err)}</div>` : ''}
+  ${res && res.err ? `<div class="note bad mt small">${esc(res.err)}</div>` : ''}
+  ${res && !res.err ? `<div class="row between mt2"><h3 style="margin:0">${items.length ? plural(items.length, 'stay') + ' on Airbnb' : 'No matches'}</h3>${res.url ? `<a class="small" href="${esc(res.url)}" target="_blank" rel="noopener">Open on Airbnb ↗</a>` : ''}</div>
+    ${items.length ? '' : '<p class="small muted">Nothing on Airbnb fits every filter. Try fewer must-haves, a higher budget or a wider area.</p>'}
+    ${d.compare ? `<div class="note info small mt">${findDates(t).map(o => { const r = d.compare[o.k]; const ps = (r && r.items || []).map(x => x.total).filter(v => v != null).sort((a, b) => a - b); return `<div><b>${fmtRange(o.ci, o.co)}</b>: ${ps.length ? `${plural(ps.length, 'stay')}, from ${money(ps[0] / n, cur)} per person (middle ${money(ps[Math.floor(ps.length / 2)] / n, cur)})` : 'nothing found'}</div>`; }).join('')}</div>` : ''}
+    <div class="flist mt">${items.map(x => foundCard(t, x, sel, res, d.compare)).join('')}</div>
+    ${res.next ? `<div class="mt" style="text-align:center"><button class="btn line" data-act="findmore" ${d.busy ? 'disabled' : ''}>${d.busy === 'more' ? 'Loading…' : 'Show more'}</button></div>` : ''}
+    ${res.moreErr ? `<div class="note bad mt small">${esc(res.moreErr)}</div>` : ''}` : ''}
+  ${picked.length ? `<div class="fbar"><span>${plural(picked.length, 'stay')} selected</span><button class="btn" data-act="findaddsel">Add ${picked.length}</button></div>` : ''}
+  <details class="mt2" ${d.openOther ? 'open' : ''}><summary>Search VRBO, Booking.com and more</summary>
+    <p class="small muted">These sites don’t let StayRank search for you, so these open their search with your place, dates and group filled in. Copy the links you like, then paste them below.</p>
+    <div class="row" style="gap:6px">${f.place.trim() ? otherSites(t, f, sel).map(([n, u]) => `<a class="btn line sm" href="${esc(u)}" target="_blank" rel="noopener">${n} ↗</a>`).join('') : '<span class="small muted">Type where you’re going first.</span>'}</div>
+  </details>
+  <details class="mt" ${d.openBulk ? 'open' : ''}><summary>Paste several links at once</summary>
+    <textarea id="bulkbox" rows="4" class="mt" placeholder="One link per line, from Airbnb, VRBO, Booking.com…">${esc(d.bulk || '')}</textarea>
+    <div class="row mt"><button class="btn sm" data-act="bulkadd" ${d.bulkBusy ? 'disabled' : ''}>${d.bulkBusy ? esc(d.bulkBusy) : 'Add all'}</button>${d.bulkMsg ? `<span class="small muted">${esc(d.bulkMsg)}</span>` : ''}</div>
+  </details>`;
+}
+async function bulkAdd() {
+  const t = T(), d = UI.modal.data, box = $('#bulkbox'); d.bulk = box ? box.value : d.bulk || '';
+  const urls = [...new Set((d.bulk.match(/https?:\/\/[^\s"'<>]+/g) || []).map(u => u.replace(/[).,]+$/, '')))];
+  if (!urls.length) { d.bulkMsg = 'Paste at least one listing link.'; d.openBulk = 1; renderModal(); return; }
+  let added = 0, skipped = 0, partial = 0;
+  for (let i = 0; i < urls.length; i++) {
+    const url = urls[i];
+    d.bulkBusy = `Adding ${i + 1} of ${urls.length}…`; d.openBulk = 1; renderModal();
+    if (stays(t).some(s => s.url && (s.url === url || (roomId(url) && roomId(s.url) === roomId(url))))) { skipped++; continue; }
+    const { j, out } = await fetchDetails(url, t);
+    const base = j && j.ok ? out : parseListing(url).out;
+    const s = Object.assign({}, base, { id: uid(), created: now(), addedBy: meId(t), status: 'idea', url, platform: platformOf(url) });
+    if (!s.title) { try { const u = new URL(url); s.title = `${s.platform || u.hostname} listing ${(u.pathname.match(/\d{5,}/) || [''])[0].slice(-6)}`.trim(); } catch { s.title = 'Listing'; } }
+    if (!(j && j.ok)) partial++;
+    put('stays', s, t); added++;
+  }
+  if (!UI.modal || UI.modal.data !== d) { render(); return; }
+  d.bulkBusy = ''; d.bulk = '';
+  d.bulkMsg = `Added ${plural(added, 'stay')}${skipped ? `, ${skipped} already on the list` : ''}${partial ? `. ${partial} couldn’t be read, so check ${partial > 1 ? 'their' : 'its'} details` : ''}.`;
+  render();
 }
 
 /* ---------- Stay detail ---------- */
@@ -2069,6 +2311,14 @@ const ACT = {
   deldateopt: el => { remove('dateopts', el.dataset.v, 'Date option'); render(); },
   /* stays */
   addstay: () => { UI.modal = null; openModal('stay', { s: {}, mode: 'paste' }); },
+  findstays: () => { UI.modal = null; openModal('find', {}); UI.modal.wide = true; renderModal(); },
+  find: () => doFind(false),
+  findmore: () => doFind(true),
+  findcmp: () => compareDates(),
+  findam: el => { const f = findPrefs(T()), a = el.dataset.v; f.am = f.am.includes(a) ? f.am.filter(x => x !== a) : f.am.concat(a); persist(); renderModal(); },
+  findadd: el => { const t = T(), d = UI.modal.data, res = FINDR.cache[d.key], x = res && res.items.find(i => i.id === el.dataset.v); if (!x) return; const s = addFound(t, x, findDates(t).find(o => o.k === d.sel) || null); if (d.picked) delete d.picked[x.id]; render(); if (s) toast(`Added ${s.title}`); },
+  findaddsel: () => { const t = T(), d = UI.modal.data, res = FINDR.cache[d.key], dt = findDates(t).find(o => o.k === d.sel) || null; const xs = res ? res.items.filter(x => d.picked && d.picked[x.id]) : []; const n = xs.filter(x => addFound(t, x, dt)).length; d.picked = {}; render(); toast(`Added ${plural(n, 'stay')}. Details are filling in.`); },
+  bulkadd: () => bulkAdd(),
   editstay: el => openModal('stay', { s: JSON.parse(JSON.stringify(T().stays[el.dataset.v])), mode: 'manual' }),
   sfmode: el => { readStayForm(); UI.modal.data.mode = el.dataset.v; renderModal(); },
   parsepaste: () => { const txt = $('#pastebox').value; if (!txt.trim()) { toast('Paste a link or the listing text first'); return; } UI.modal.data.raw = txt; const url = (txt.match(/https?:\/\/[^\s"'<>]+/) || [])[0]; const linkOnly = url && txt.replace(url, '').trim().length < 40; if (linkOnly) lookupListing(url.replace(/[).,]+$/, '')); else applyParsed(parseListing(txt)); },
@@ -2178,6 +2428,7 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => {
   const el = e.target; const act = el.dataset.act;
   if (el.dataset.am != null) { el.closest('.chip').classList.toggle('g', el.checked); return; }
+  if (findInput(el)) { const d = UI.modal.data; if (el.dataset.fsel) renderModal(); else if (el.tagName === 'SELECT' && d.key) doFind(false); else if (el.tagName === 'SELECT' || el.dataset.fd === 'budget') renderModal(); return; }
   if (!act) return;
   if (act === 'importjson' || act === 'shots') return fileAct(el);
   if (el.tagName === 'INPUT' && el.type === 'text' && !['dealwhy', 'scname', 'pname'].includes(act)) return;
@@ -2187,8 +2438,16 @@ document.addEventListener('change', e => {
   if (act === 'critscore') { const t = T(), c = JSON.parse(JSON.stringify(t.crit[el.dataset.id])); c.scores = c.scores || {}; c.scores[el.dataset.v] = +el.value; put('crit', c); render(); return; }
   const f = ACT[act]; if (f) f(el, e);
 });
+function findInput(el) {
+  if (!UI.modal || UI.modal.kind !== 'find') return false;
+  if (el.dataset.fd) { const f = findPrefs(T()); f[el.dataset.fd] = el.type === 'number' ? (el.value === '' ? '' : +el.value) : el.value; persist(); return true; }
+  if (el.dataset.fsel) { const d = UI.modal.data; d.picked = d.picked || {}; d.picked[el.dataset.fsel] = el.checked; return true; }
+  if (el.id === 'bulkbox') { UI.modal.data.bulk = el.value; return true; }
+  return false;
+}
 document.addEventListener('input', e => {
   const el = e.target, act = el.dataset.act;
+  if (findInput(el)) return;
   if (act === 'q') { UI.q = el.value; const pos = el.selectionStart; render(); const n = $('[data-act=q]'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }
   if (act === 'weight') {
     const t = T(), me = meId(t); if (!me) return;

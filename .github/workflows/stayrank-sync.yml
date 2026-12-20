@@ -1,0 +1,59 @@
+# Deploys the StayRank sync Worker (stayrank-sync/worker.js) to Cloudflare.
+# Runs when the worker changes on main, or by hand from the Actions tab.
+# Needs two repository secrets: CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
+name: Deploy StayRank sync worker
+
+on:
+  push:
+    branches: [main]
+    paths: ['stayrank-sync/**', '.github/workflows/stayrank-sync.yml']
+  workflow_dispatch:
+
+concurrency: stayrank-sync-deploy
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    defaults:
+      run:
+        working-directory: stayrank-sync
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check secrets
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Add the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repository secrets (see stayrank-sync/README.md)."
+            exit 1
+          fi
+      - name: Find or create the KV namespace
+        run: |
+          npm i -g wrangler@4 >/dev/null
+          find_id() { wrangler kv namespace list 2>/dev/null | sed -n '/^\[/,$p' | jq -r '[.[] | select(.title=="stayrank" or .title=="stayrank-sync-stayrank")][0].id // empty'; }
+          ID=$(find_id)
+          if [ -z "$ID" ]; then wrangler kv namespace create stayrank; ID=$(find_id); fi
+          if [ -z "$ID" ]; then echo "::error::Could not find or create the KV namespace"; exit 1; fi
+          echo "KV namespace: $ID"
+          echo "KV_ID=$ID" >> "$GITHUB_ENV"
+      - name: Deploy
+        run: |
+          cat > wrangler.toml <<TOML
+          name = "stayrank-sync"
+          main = "worker.js"
+          compatibility_date = "2025-01-01"
+          workers_dev = true
+
+          [[kv_namespaces]]
+          binding = "STAYRANK"
+          id = "$KV_ID"
+          TOML
+          wrangler deploy
+      - name: Check it answers
+        run: |
+          sleep 5
+          curl -fsS https://stayrank-sync.elijah-h-smith114.workers.dev/ || echo "::warning::Deployed, but the workers.dev address didn't answer yet. Try it in a minute."

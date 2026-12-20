@@ -4,7 +4,25 @@ StayRank (`/stayrank/` on GitHub Pages) keeps each trip in the browser. When the
 **Share → Get a share link**, the trip is also stored by this Cloudflare Worker, so everyone who opens
 the link sees and edits the same stays, votes, rooms and costs.
 
-## Deploy (one time, about 5 minutes)
+## Deploy from GitHub (works from a phone, no copy and paste)
+
+The workflow `.github/workflows/stayrank-sync.yml` deploys this Worker, creates its KV
+namespace if needed and binds it as `STAYRANK`. It runs whenever this folder changes on
+`main`, and you can run it by hand from the repository's **Actions** tab.
+
+1. In Cloudflare: **My Profile → API Tokens → Create Token**. Choose the
+   **Edit Cloudflare Workers** template, set **Account Resources** to your account,
+   then **Continue to summary → Create Token** and copy the token.
+2. In GitHub: repository **Settings → Secrets and variables → Actions → New repository secret**.
+   - `CLOUDFLARE_API_TOKEN`: the token from step 1.
+   - `CLOUDFLARE_ACCOUNT_ID`: the Account ID shown on the Cloudflare **Workers & Pages** page.
+3. In GitHub: **Actions → Deploy StayRank sync worker → Run workflow**.
+
+When it finishes, https://stayrank-sync.elijah-h-smith114.workers.dev answers with
+`{"ok":true,"app":"stayrank-sync",...}`. Secrets such as `FIRECRAWL_API_KEY` set in the
+Cloudflare dashboard are kept across deploys.
+
+## Deploy by hand in the dashboard
 
 1. In the Cloudflare dashboard go to **Workers & Pages → Create → Create Worker**.
    Name it `stayrank-sync` and deploy the placeholder.

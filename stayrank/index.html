@@ -768,9 +768,7 @@ function vHome() {
   </section>
   ${acctCard()}${installCard()}
   ${trips.length ? `<h2>Your trips</h2><div class="grid g3">${trips.map(tripCard).join('')}</div>` : ''}
-  <div class="grid g2 mt2">
-    <div class="card flat"><h3>Moving from the old StayRank?</h3><p class="small muted">Choose the <span class="kbd">d1_dump.sql</span> file from your Mocha export. Your trips, guests, listings, votes and cost settings are copied into this browser${signedIn() ? ' and saved to your account' : '. Nothing is uploaded unless you share the trip or sign in'}.</p>
-      <label class="btn line sm">Import Mocha export (.sql)<input type="file" accept=".sql,text/plain" data-act="importsql" hidden></label></div>
+  <div class="mt2">
     <div class="card flat"><h3>Backups</h3><p class="small muted">${signedIn() ? 'Your trips are saved to your account and this device. You can also download a copy.' : 'Trips are saved in this browser. Shared trips are also kept by the sync service, so you can open them on any device from their link or group code.'}</p>
       <div class="row"><label class="btn line sm">Restore a backup (.json)<input type="file" accept=".json,application/json" data-act="importjson" hidden></label>${trips.length ? '<button class="btn line sm" data-act="exportall">Download all trips</button>' : ''}</div></div>
   </div>`;
@@ -1934,70 +1932,6 @@ function mSettings() {
 }
 function askWho(t) { if (!meId(t)) openModal('who', { joined: true }); }
 
-/* ---------- import the old StayRank (Mocha) database export ---------- */
-function sqlRows(sql, table) {
-  const out = []; const re = new RegExp('INSERT INTO "' + table + '" \\(([^)]*)\\) VALUES\\(', 'g'); let m;
-  while ((m = re.exec(sql))) {
-    const cols = m[1].split(',').map(c => c.trim().replace(/^"|"$/g, ''));
-    let i = re.lastIndex; const vals = [];
-    const value = () => {
-      while (sql[i] === ' ') i++;
-      if (sql.startsWith('NULL', i)) { i += 4; return null; }
-      if (sql[i] === "'") { let s = ''; i++; for (; ;) { if (sql[i] === "'") { if (sql[i + 1] === "'") { s += "'"; i += 2; continue; } i++; break; } s += sql[i++]; if (i > sql.length) break; } return s; }
-      if (sql.startsWith('replace(', i)) { i += 8; const a = value(); i++; const b = value(); i++; while (sql[i] !== ')') i++; i++; return String(a).split(b).join('\n'); }
-      if (sql.startsWith('char(', i)) { const j = sql.indexOf(')', i); const c = String.fromCharCode(+sql.slice(i + 5, j)); i = j + 1; return c; }
-      let j = i; while (j < sql.length && !',)'.includes(sql[j])) j++; const v = sql.slice(i, j).trim(); i = j; return v === '' ? null : Number(v);
-    };
-    for (; ;) { vals.push(value()); while (sql[i] === ' ') i++; if (sql[i] === ',') { i++; continue; } break; }
-    const row = {}; cols.forEach((c, k) => row[c] = vals[k]); out.push(row); re.lastIndex = i;
-  }
-  return out;
-}
-function importMocha(sql) {
-  const J = s => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
-  const trips = sqlRows(sql, 'trips'); if (!trips.length) throw new Error('No trips found in that file.');
-  const members = sqlRows(sql, 'trip_members'), props = sqlRows(sql, 'properties'), photos = sqlRows(sql, 'property_photos');
-  const votes = sqlRows(sql, 'votes'), comments = sqlRows(sql, 'comments'), deals = sqlRows(sql, 'dealbreakers');
-  const tg = sqlRows(sql, 'trip_travel_groups'), tgm = sqlRows(sql, 'trip_travel_group_members'), ml = sqlRows(sql, 'trip_member_logistics'), pr = sqlRows(sql, 'trip_pricing');
-  const made = [];
-  for (const tr of trips) {
-    const t = blankTrip(tr.name);
-    Object.assign(t.meta, { name: (tr.name || 'Imported trip').trim(), dest: (tr.destination || '').trim(), checkIn: tr.check_in_date || '', checkOut: tr.check_out_date || '' });
-    const memMap = {}, userMap = {};
-    members.filter(m => m.trip_id === tr.id).forEach((m, k) => {
-      const id = uid(); memMap[m.id] = id; if (m.user_id) userMap[m.user_id] = id;
-      t.people[id] = { id, u: now(), name: (m.display_name || (m.email || '').split('@')[0] || 'Guest').trim(), role: m.role === 'owner' ? 'organizer' : 'member', order: k };
-    });
-    tg.filter(g => g.trip_id === tr.id).forEach(g => { const id = uid(); t.groups[id] = { id, u: now(), name: g.name }; tgm.filter(x => x.group_id === g.id).forEach(x => { if (memMap[x.member_id]) t.people[memMap[x.member_id]].groupId = id; }); });
-    ml.filter(x => x.trip_id === tr.id).forEach(x => { const p = t.people[memMap[x.member_id]]; if (!p) return; if (x.arrival_date) p.arrive = x.arrival_date; if (x.departure_date) p.depart = x.departure_date; if (x.arrival_time) p.arriveTime = x.arrival_time; if (x.departure_time) p.departTime = x.departure_time; });
-    const propMap = {};
-    props.filter(p => p.trip_id === tr.id).forEach(p => {
-      const id = uid(); propMap[p.id] = id;
-      const ph = photos.filter(x => x.property_id === p.id).sort((a, b) => (a.display_order || 0) - (b.display_order || 0))[0];
-      const bd = J(p.bedroom_details);
-      const s = { id, u: now(), created: Date.parse(p.created_at) || now(), title: p.title, platform: p.platform || '', url: p.url || '', photo: p.thumbnail_url || (ph && ph.url) || '', type: p.property_type || '', address: p.location_address || '', city: (p.location_city || '').trim(), state: (p.location_state || '').trim(), bedrooms: p.bedrooms, beds: p.beds, baths: p.bathrooms, maxGuests: p.max_guests, nightly: p.price_per_night, cleaning: p.cleaning_fee, service: p.service_fee, taxes: p.taxes, total: p.total_price, rating: p.rating, reviews: p.review_count, superhost: !!p.host_is_superhost, hostName: p.host_name || '', amenities: String(p.amenities || '').split(',').map(x => x.trim()).filter(Boolean), cancel: p.cancellation_policy || '', checkInTime: p.check_in_time || '', checkOutTime: p.check_out_time || '', rules: [p.house_rules, p.quiet_hours && 'Quiet hours: ' + p.quiet_hours].filter(Boolean).join(' · '), notes: p.notes || '', couches: p.num_couches, airSpots: p.air_mattress_spaces, parking: p.parking_spaces, pool: !!p.has_pool, hotTub: !!p.has_hot_tub, accessible: !!p.is_wheelchair_accessible, gated: !!p.is_gated_community, petsOk: p.has_no_pets_rule === 0 ? true : false, distance: p.distance_to_venue || '', messaged: !!p.has_messaged_host, hostReplied: !!p.has_host_responded, status: 'idea' };
-      if (Array.isArray(bd) && bd.length) s.rooms = bd.map((r, k) => ({ id: uid(6), name: r.name || 'Bedroom ' + (k + 1), beds: (r.beds || []).map(b => String(b.type || b).toLowerCase()).filter(b => BEDS[b]) }));
-      t.stays[id] = s;
-    });
-    // remove exact duplicates (same link path) that the old app allowed
-    const seen = {}; Object.values(t.stays).forEach(s => { const k = normUrl(s.url) || s.title.toLowerCase(); if (seen[k]) { s.notes = (s.notes ? s.notes + '\n' : '') + 'Possible duplicate of ' + seen[k].title; } else seen[k] = s; });
-    votes.forEach(v => { const pid = userMap[v.user_id], sid = propMap[v.property_id]; if (!pid || !sid) return; const r = t.votes[pid] = t.votes[pid] || { id: pid, u: now(), stars: {}, deal: {}, rank: [] }; r.stars[sid] = v.score; if (v.rank_position >= 1 && v.rank_position <= 3) r.rank[v.rank_position - 1] = sid; });
-    deals.forEach(v => { const pid = userMap[v.user_id], sid = propMap[v.property_id]; if (!pid || !sid) return; const r = t.votes[pid] = t.votes[pid] || { id: pid, u: now(), stars: {}, deal: {}, rank: [] }; r.deal[sid] = v.reason || ''; });
-    Object.values(t.votes).forEach(v => v.rank = (v.rank || []).filter(Boolean));
-    comments.forEach(c => { const sid = propMap[c.property_id]; if (!sid) return; const id = uid(); t.comments[id] = { id, u: now(), stayId: sid, by: userMap[c.user_id] || '', text: c.content, at: Date.parse(c.created_at) || now() }; });
-    const p0 = pr.filter(x => x.trip_id === tr.id).sort((a, b) => (Date.parse(b.updated_at) || 0) - (Date.parse(a.updated_at) || 0))[0];
-    if (p0) {
-      Object.assign(t.pricing, { u: now(), stayId: propMap[p0.selected_property_id] || '', method: { 'by-night': 'night', 'by-room': 'bed', custom: 'custom' }[p0.split_method] || 'equal', override: p0.custom_total_cost, extraOn: !!p0.extra_guest_enabled, extraOver: p0.extra_guest_threshold ?? 10, extraFee: p0.extra_guest_fee_per_night ?? 20, targetOn: !!p0.target_cost_enabled, target: p0.target_cost_per_guest ?? 50 });
-      const al = J(p0.member_allocations) || {};
-      Object.values(al).forEach(a => { const pid = memMap[a.memberId]; if (!pid) return; if (a.isIncluded === false) t.pricing.excluded[pid] = 1; if (a.isPayingFixed) t.pricing.fixed[pid] = a.fixedAmount; });
-      if (t.pricing.stayId) t.meta.decidedId = t.pricing.stayId;
-    }
-    const org = Object.values(t.people).find(p => p.role === 'organizer'); if (org) t.pricing.payer = t.pricing.payer || org.id;
-    DB.trips[t.id] = t; DB.order.unshift(t.id); if (org) DB.me[t.id] = org.id; made.push(t);
-  }
-  persist(); return made;
-}
-
 /* ---------- sample trip ---------- */
 function demoTrip() {
   const d0 = new Date(); d0.setDate(d0.getDate() + 45); while (d0.getDay() !== 5) d0.setDate(d0.getDate() + 1);
@@ -2189,7 +2123,7 @@ document.addEventListener('change', e => {
   const el = e.target; const act = el.dataset.act;
   if (el.dataset.am != null) { el.closest('.chip').classList.toggle('g', el.checked); return; }
   if (!act) return;
-  if (act === 'importsql' || act === 'importjson' || act === 'shots') return fileAct(el);
+  if (act === 'importjson' || act === 'shots') return fileAct(el);
   if (el.tagName === 'INPUT' && el.type === 'text' && !['dealwhy', 'scname', 'pname'].includes(act)) return;
   if (act === 'dealwhy') { const t = T(), v = myVote(t, UI.voteAs); v.deal[el.dataset.id] = el.value.trim(); put('votes', v); return; }
   if (act === 'scname') { editScenario(sc => sc.name = el.value.trim() || sc.name); return; }
@@ -2222,8 +2156,7 @@ async function fileAct(el) {
   if (el.dataset.act === 'shots') return readShots([...el.files]);
   const text = await f.text(); el.value = '';
   try {
-    if (el.dataset.act === 'importsql') { const made = importMocha(text); toast(`Imported ${plural(made.length, 'trip')} with ${plural(sum(made.map(t => stays(t).length)), 'stay')}`); if (made.length === 1) openTrip(made[0].id); else render(); }
-    else { const j = JSON.parse(text); const ts = j.trips || (j.meta ? [j] : []); if (!ts.length) throw new Error('No trips in that file'); ts.forEach(x => { const t = normalizeTrip(x); const ex = DB.trips[t.id]; if (ex) DB.trips[t.id] = Object.assign(mergeTrip(ex, t), { id: ex.id, code: ex.code, rev: ex.rev }); else { DB.trips[t.id] = t; DB.order.unshift(t.id); } }); persist(); toast(`Restored ${plural(ts.length, 'trip')}`); render(); }
+    { const j = JSON.parse(text); const ts = j.trips || (j.meta ? [j] : []); if (!ts.length) throw new Error('No trips in that file'); ts.forEach(x => { const t = normalizeTrip(x); const ex = DB.trips[t.id]; if (ex) DB.trips[t.id] = Object.assign(mergeTrip(ex, t), { id: ex.id, code: ex.code, rev: ex.rev }); else { DB.trips[t.id] = t; DB.order.unshift(t.id); } }); persist(); toast(`Restored ${plural(ts.length, 'trip')}`); render(); }
   } catch (err) { toast('Could not import: ' + err.message); }
 }
 

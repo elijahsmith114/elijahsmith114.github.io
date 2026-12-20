@@ -1033,6 +1033,8 @@ function listingFields(j) {
   if (o.type) o.type = String(o.type).toLowerCase();
   return o;
 }
+// page titles that aren't the listing's name (redirect, bot-check and error pages)
+const JUNK_TITLE = /^\s*(redirecting|just a moment|access denied|attention required|are you a (robot|human)|pardon our interruption|page not found|404|403|error|sign in|log in)\b/i;
 async function lookupListing(url) {
   const t = T(), d = UI.modal.data;
   const q = new URLSearchParams({ url }); if (t.meta.checkIn && t.meta.checkOut) { q.set('check_in', t.meta.checkIn); q.set('check_out', t.meta.checkOut); } if (headcount(t)) q.set('guests', headcount(t));
@@ -1041,15 +1043,21 @@ async function lookupListing(url) {
   try { const r = await fetch(syncUrl() + '/v1/import?' + q, { cache: 'no-store' }); status = r.status; j = await r.json().catch(() => null); } catch (e) { status = -1; }
   d.busy = false;
   if (!UI.modal || UI.modal.data !== d) return;
+  let out = null;
   if (j && j.ok) {
     const fromText = parseListing(j.text || '');
     const fields = listingFields(j);
     // the page's own data wins over guesses from its text
-    const out = Object.assign({}, fromText.out, fields, { url, platform: platformOf(url) });
+    out = Object.assign({}, fromText.out, fields, { url, platform: platformOf(url) });
     if (fromText.out.city && fromText.out.state && !fields.state) { out.city = fromText.out.city; out.state = fromText.out.state; }
     const host = (j.text || '').match(/^Hosted by (.{2,40})$/m); if (host) out.hostName = host[1].trim();
     if (/^No pets$/m.test(j.text || '')) out.petsOk = false;
     if (fromText.out.amenities && fields.amenities) out.amenities = [...new Set(fields.amenities.concat(fromText.out.amenities))];
+    if (out.title && JUNK_TITLE.test(out.title)) delete out.title;
+    const found = Object.keys(out).filter(k => !['url', 'platform'].includes(k) && out[k] != null && out[k] !== '');
+    if (!found.length) j = { error: 'blocked' };
+  }
+  if (j && j.ok) {
     const found = Object.keys(out).filter(k => !['url', 'platform'].includes(k) && out[k] != null && out[k] !== '');
     const priceMissing = out.nightly == null && out.total == null;
     d.lookupMsg = priceMissing ? (t.meta.checkIn ? `${esc(platformOf(url))} loads prices separately from the listing page, so add the price for your dates from the listing (nightly price and fees, or the total).` : 'Set the trip dates (Overview → Edit trip details) so StayRank can ask for the price for your stay. For now, add it from the listing.') : '';
@@ -1070,7 +1078,7 @@ function applyParsed(parsed, override) {
     if (v == null || v === '') continue;
     if (k === 'amenities') s.amenities = [...new Set(amenityList(s).concat(v))];
     else if (k === 'rooms') { if (override || !rooms(s).length) s.rooms = v; }
-    else if (s[k] == null || s[k] === '' || s[k] === false || (override && k !== 'notes' && k !== 'status') || (k === 'title' && placeholder.test(s[k]))) s[k] = v;
+    else if (s[k] == null || s[k] === '' || s[k] === false || (override && k !== 'notes' && k !== 'status') || (k === 'title' && (placeholder.test(s[k]) || JUNK_TITLE.test(s[k])))) s[k] = v;
   }
   d.s = s; d.found = parsed.found.length ? parsed.found.join(', ') : 'nothing recognizable — fill in the details below';
   renderModal();

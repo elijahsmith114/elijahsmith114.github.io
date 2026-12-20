@@ -21,6 +21,18 @@ or edit `DEFAULT_SYNC` near the top of the script in `stayrank/index.html`.
 
 No secrets, cron triggers or paid features are needed.
 
+## Listing lookup (paste a link)
+
+When someone pastes an Airbnb, VRBO or Booking.com link, the app calls `GET /v1/import?url=…` and the Worker
+reads the listing page: name, photo, location, guests, bedrooms, beds, baths, room-by-room beds, amenities,
+rating, reviews, host and Superhost. Browsers can't read other sites directly, which is why this goes through
+the Worker.
+
+Airbnb loads prices separately from the page, so a plain lookup doesn't include the price. To get prices
+(and a fallback when a site blocks the lookup), add your Firecrawl key: Worker → **Settings → Variables and
+Secrets → Add → Secret**, name `FIRECRAWL_API_KEY`. Firecrawl is only called when the price or basic details
+are missing, and only when the trip has dates.
+
 ## How it works
 
 - `GET /v1/trip` and `PUT /v1/trip` with `Authorization: Bearer <trip code>`.
@@ -30,3 +42,4 @@ No secrets, cron triggers or paid features are needed.
   and saves again, so two people editing at once don't overwrite each other.
 - Only `https://elijahsmith114.github.io` (and `http://localhost:8766` for testing) may call it.
 - Trips untouched for a year expire. Limit: 5 MB per trip.
+- `/v1/import` only fetches pages from listing sites (Airbnb, VRBO, Booking.com, Expedia, Hotels.com and a few others).

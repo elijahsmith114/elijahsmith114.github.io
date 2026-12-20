@@ -111,6 +111,42 @@ async function firecrawl(env, url) {
   if (!r.ok) return null;
   const j = await r.json(); return j && j.data ? j.data : null;
 }
+/* Some sites answer with a "Redirecting to www.airbnb.co.uk" page (picked by where the request comes from)
+   instead of the listing. Follow those, keeping cookies, until the real page arrives. */
+const isRedirectPage = html => /<title>\s*Redirecting/i.test(html) || (html.length < 60000 && /http-equiv=["']?refresh/i.test(html)) || (html.length < 8000 && !/<meta[^>]+og:title|data-deferred-state|__NEXT_DATA__|ld\+json/i.test(html));
+function redirectTarget(html, base) {
+  const pick = [
+    /http-equiv=["']?refresh["']?[^>]*content=["'][^"']*url=([^"'>\s]+)/i,
+    /content=["'][^"']*url=([^"'>\s]+)["'][^>]*http-equiv=["']?refresh/i,
+    /(?:window\.)?location(?:\.href)?\s*=\s*["']([^"']+)["']/i,
+    /location\.replace\(\s*["']([^"']+)["']/i,
+    /<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']+)["']/i,
+    /<a[^>]+href=["'](https?:\/\/[^"']+)["']/i,
+  ];
+  for (const re of pick) { const m = html.match(re); if (m) { try { return new URL(m[1].replace(/&amp;/g, '&'), base); } catch { } } }
+  // only the site is named ("Redirecting to www.airbnb.co.uk"): same listing on that site
+  const h = html.match(/Redirecting to\s+(?:https?:\/\/)?([a-z0-9.-]+\.[a-z]{2,})/i);
+  if (h) { const u = new URL(base); u.hostname = h[1]; return u; }
+  return null;
+}
+async function fetchListing(target) {
+  let url = new URL(target), cookies = {}, status = 0;
+  for (let hop = 0; hop < 5; hop++) {
+    const headers = { 'User-Agent': UA, Accept: 'text/html,application/xhtml+xml', 'Accept-Language': 'en-US,en;q=0.9' };
+    const ck = Object.entries(cookies).map(([k, v]) => k + '=' + v).join('; '); if (ck) headers.Cookie = ck;
+    const r = await fetch(url.toString(), { headers, redirect: 'manual', cf: { cacheTtl: 600 } });
+    status = r.status;
+    const set = typeof r.headers.getSetCookie === 'function' ? r.headers.getSetCookie() : (r.headers.get('set-cookie') || '').split(/,(?=\s*[^;=\s]+=)/);
+    set.forEach(c => { const m = String(c).match(/^\s*([^=;\s]+)=([^;]*)/); if (m) cookies[m[1]] = m[2]; });
+    let next = null;
+    if (status >= 300 && status < 400 && r.headers.get('location')) next = new URL(r.headers.get('location'), url);
+    else if (r.ok) { const html = await r.text(); if (!isRedirectPage(html)) return { html, status, url }; next = redirectTarget(html, url); if (!next) return { html, status, url }; }
+    else return { html: '', status, url };
+    if (!/^https?:$/.test(next.protocol) || !LISTING_HOSTS.test(next.hostname)) return { html: '', status, url };
+    url = next;
+  }
+  return { html: '', status, url };
+}
 async function handleImport(req, env, url) {
   let target;
   try { target = new URL(url.searchParams.get('url') || ''); } catch { return json(req, { error: 'bad_url' }, 400); }
@@ -124,9 +160,9 @@ async function handleImport(req, env, url) {
   }
   let result = { fields: {}, text: '' }, status = 0, via = 'direct';
   try {
-    const r = await fetch(target.toString(), { headers: { 'User-Agent': UA, Accept: 'text/html,application/xhtml+xml', 'Accept-Language': 'en-US,en;q=0.9' }, redirect: 'follow', cf: { cacheTtl: 600 } });
-    status = r.status;
-    if (r.ok) result = extract(await r.text(), target);
+    const got = await fetchListing(target);
+    status = got.status;
+    if (got.html && !isRedirectPage(got.html)) result = extract(got.html, got.url);
   } catch { }
   const thin = !result.fields.title || !/bedroom|guest|bed\b/i.test(result.text);
   const noPrice = !/\$\s?[\d,]+(?:\.\d\d)?\s*(?:USD\s*)?(?:total|night|\/\s*night)|nights?\s*[x×]\s*\$/i.test(result.text);

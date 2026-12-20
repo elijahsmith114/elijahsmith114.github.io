@@ -1,1 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f3d3e"/><stop offset=".65" stop-color="#0f6e64"/><stop offset="1" stop-color="#1b8a7a"/></linearGradient></defs><rect width="512" height="512" fill="url(#g)"/><path d="M106 262 256 134l150 128" fill="none" stroke="#fff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/><path d="M156 240v146h200V240" fill="none" stroke="#fff" stroke-width="34" stroke-linejoin="round"/><path d="m256 236 19 39 43 6-31 30 7 43-38-20-38 20 7-43-31-30 43-6z" fill="#f2c14e"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f3d3e"/><stop offset=".6" stop-color="#11695e"/><stop offset="1" stop-color="#1a8f7d"/></linearGradient>
+<linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#f4a24f"/></linearGradient>
+</defs>
+<rect width="512" height="512" fill="url(#sky)"/>
+<circle cx="256" cy="226" r="122" fill="url(#sun)"/>
+<!-- palm on the right -->
+<path d="M396 356 C392 300 378 252 352 214" fill="none" stroke="#0b3333" stroke-width="11" stroke-linecap="round"/>
+<g fill="#0b3333">
+<path d="M352 214c14-26 44-36 72-28c-28 2-50 12-66 30z"/>
+<path d="M352 214c24-6 50 4 64 26c-20-12-42-16-62-14z"/>
+<path d="M352 214c-4-28 12-52 38-62c-16 16-26 36-30 62z"/>
+<path d="M352 214c-20-18-48-20-70-6c24 0 46 4 64 14z"/>
+</g>
+<!-- podium in sand -->
+<rect x="92" y="348" width="104" height="72" rx="12" fill="#f3e3c3"/>
+<rect x="316" y="368" width="104" height="52" rx="12" fill="#e9d3a8"/>
+<rect x="192" y="320" width="128" height="100" rx="12" fill="#fff7e8"/>
+<g fill="#0f3d3e" font-family="Arial,Helvetica,sans-serif" font-weight="900" text-anchor="middle">
+<text x="256" y="393" font-size="56">1</text>
+<text x="144" y="400" font-size="36" opacity=".75">2</text>
+<text x="368" y="408" font-size="30" opacity=".7">3</text>
+</g>
+<!-- the group, cheering from the side steps -->
+<g fill="#fff">
+<circle cx="144" cy="292" r="19"/><path d="M110 348c0-26 15-38 34-38s34 12 34 38z"/>
+<circle cx="368" cy="316" r="17"/><path d="M338 368c0-23 13-34 30-34s30 11 30 34z"/>
+</g>
+<!-- the chosen stay -->
+<path d="M206 266 256 224l50 42v46H206z" fill="#fff"/>
+<path d="M192 274 256 218l64 56" fill="none" stroke="#e8694a" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="243" y="278" width="26" height="34" rx="4" fill="#11695e"/>
+<!-- check badge -->
+<circle cx="316" cy="196" r="36" fill="#0f3d3e"/>
+<circle cx="316" cy="196" r="28" fill="#f2c14e"/>
+<path d="m302 197 10 10 19-20" fill="none" stroke="#0f3d3e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

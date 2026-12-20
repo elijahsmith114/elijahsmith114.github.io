@@ -103,7 +103,11 @@ label.f{display:block;font-size:12.5px;font-weight:650;color:var(--muted);margin
 table{border-collapse:collapse;width:100%}
 th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.03em}
-.tablewrap{overflow-x:auto}
+.show-sm{display:none}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.grid>*,.row>*,.fgrid>*{min-width:0}
+input,select,textarea{max-width:100%}
+#main{overflow-x:clip}
 td.num,th.num{text-align:right;white-space:nowrap}
 .best{background:var(--good-soft);color:var(--good);font-weight:700;border-radius:6px}
 .worst{color:var(--danger)}
@@ -173,10 +177,10 @@ details>summary{cursor:pointer;font-weight:650}
 .note.bad{background:var(--danger-soft)}
 .note.warn{background:var(--warn-soft)}
 .avatar{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;font-weight:800;font-size:13px;flex:none;vertical-align:middle}
-.steps{list-style:none;padding:0;margin:0;display:grid!important;grid-template-columns:1fr!important;gap:10px;counter-reset:st}
-.steps.alt li::before{display:none}
-.steps li{display:flex;align-items:center;gap:12px;font-size:16px;counter-increment:st}
-.steps li::before{content:counter(st);width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font:800 13px/24px system-ui;text-align:center;flex:none}
+.isteps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr;gap:10px;counter-reset:st}
+.isteps.alt li::before{display:none}
+.isteps li{display:flex;align-items:center;gap:12px;font-size:16px;counter-increment:st}
+.isteps li::before{content:counter(st);width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font:800 13px/24px system-ui;text-align:center;flex:none}
 .si{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;background:var(--panel2);color:var(--accent);flex:none}
 .groupcode{background:var(--panel2);border-radius:14px;padding:12px 16px;margin-top:10px;text-align:center}
 .groupcode .gc{font:800 34px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em;user-select:all}
@@ -187,9 +191,37 @@ details>summary{cursor:pointer;font-weight:650}
 @keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
 @media (max-width:640px){
   .hide-sm{display:none!important}
+  .show-sm{display:block!important}
   .fgrid .w2{grid-column:1/-1}
-  main{padding-top:16px}
+  main{padding:14px 12px 90px}
   .modal{padding:18px 14px}
+  h1{font-size:23px}
+  .sub{font-size:14px;margin-bottom:14px}
+  .card{padding:14px;border-radius:14px}
+  .card.pad0{padding:0}
+  .grid{gap:10px}
+  .topin{padding:8px 12px;gap:8px}
+  .brand{font-size:17px}
+  .tripname{font-size:15px;flex:1}
+  .who{max-width:42vw}
+  .tabs{padding:0 6px}
+  .tabs button{padding:9px 10px 8px;font-size:15px}
+  .stat{padding:10px 12px}
+  .stat .v{font-size:20px}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .step{padding:10px}
+  /* people list: one card per person instead of a wide table */
+  .ptable thead{display:none}
+  .ptable,.ptable tbody{display:block}
+  .ptable tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;padding:12px;border-bottom:1px solid var(--line)}
+  .ptable td{display:block;padding:0;border:0}
+  .ptable td:first-child{grid-column:1/-1}
+  .ptable td.pdates{grid-column:1/-1}
+  .ptable td input:not([type=checkbox]),.ptable td select{min-width:0!important;width:100%}
+  .ptable .pdates .row>input{flex:1;width:auto!important;min-width:0}
+  .ptable .pdates .chk{display:flex;margin-top:6px}
+  .ptable td.pact{display:flex;align-items:center;gap:6px}
+  .ptable td.pact:last-child{justify-content:flex-end}
 }
 @media print{
   header.top,.noprint,.toast{display:none!important}
@@ -702,13 +734,29 @@ function renderTop() {
   if (!t) { $('#top').innerHTML = `<div class="topin"><div class="brand" data-act="home">${LOGO}StayRank</div><div class="spacer"></div>${signedIn() ? `<button class="btn ghost sm" data-act="settings" title="Account and settings"><span class="avatar" style="width:22px;height:22px;font-size:10px;background:var(--accent);color:var(--accent-ink)">${esc(initials(DB.acct.name))}</span> <span class="hide-sm">${esc(DB.acct.name)}</span></button>` : '<button class="btn ghost sm" data-act="signin-top">Sign in</button><button class="btn ghost sm" data-act="settings">Settings</button>'}</div>`; return; }
   const me = meId(t);
   const counts = { stays: stays(t).length, people: people(t).length };
-  $('#top').innerHTML = `<div class="topin">
+  const top = $('#top'), nav = top.querySelector('nav.tabs');
+  const bar = `<div class="topin">
     <div class="brand" data-act="home" title="All trips">${LOGO}<span class="hide-sm">StayRank</span></div>
     <span class="muted hide-sm">/</span><div class="tripname">${esc(t.meta.name)}</div>
     <div class="spacer"></div>${syncBadge(t)}
     <select class="who" data-act="setme" title="Who are you?"><option value="">Who are you?</option>${people(t).map(p => `<option value="${p.id}" ${p.id === me ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}<option value="+">+ Add me…</option></select>
-  </div>
-  <nav class="tabs">${TABS.map(([k, l]) => `<button data-act="tab" data-v="${k}" class="${UI.tab === k ? 'on' : ''}">${l}${counts[k] ? `<span class="n">${counts[k]}</span>` : ''}</button>`).join('')}</nav>`;
+  </div>`;
+  const label = (k, l) => `${l}${counts[k] ? `<span class="n">${counts[k]}</span>` : ''}`;
+  if (nav && nav.dataset.trip === t.id) {
+    // same trip: keep the tab row (and where it's scrolled to) so a tab never moves under your finger
+    const old = top.querySelector('.topin');
+    if (!(old && old.contains(document.activeElement))) { const tmp = document.createElement('div'); tmp.innerHTML = bar; old ? old.replaceWith(tmp.firstElementChild) : top.prepend(tmp.firstElementChild); }
+    nav.querySelectorAll('button').forEach(b => { const tab = TABS.find(x => x[0] === b.dataset.v); b.classList.toggle('on', UI.tab === b.dataset.v); const h = label(tab[0], tab[1]); if (b.innerHTML !== h) b.innerHTML = h; });
+  } else {
+    top.innerHTML = bar + `<nav class="tabs" data-trip="${t.id}">${TABS.map(([k, l]) => `<button data-act="tab" data-v="${k}" class="${UI.tab === k ? 'on' : ''}">${label(k, l)}</button>`).join('')}</nav>`;
+    showTab(false);
+  }
+}
+/* keep the open tab visible in the tab row */
+function showTab(smooth) {
+  const nav = $('#top nav.tabs'), b = nav && nav.querySelector('button.on'); if (!b) return;
+  const left = b.offsetLeft - (nav.clientWidth - b.offsetWidth) / 2;
+  if (b.offsetLeft < nav.scrollLeft + 8 || b.offsetLeft + b.offsetWidth > nav.scrollLeft + nav.clientWidth - 8 || !smooth) nav.scrollTo({ left: Math.max(0, left), behavior: smooth ? 'smooth' : 'auto' });
 }
 function render() {
   const t = T();
@@ -1549,15 +1597,15 @@ function vPeople(t) {
       ${gs.map(g => `<div class="row nw" style="padding:4px 0"><b style="min-width:90px">${esc(g.name)}</b><span class="small" style="flex:1">${ppl.filter(p => p.groupId === g.id).map(p => esc(p.name)).join(', ') || '<span class="muted">empty</span>'}</span><button class="icon-btn" data-act="delgroup" data-v="${g.id}">✕</button></div>`).join('') || '<div class="small muted">None yet.</div>'}
       <div class="row nw mt"><input type="text" id="newgroup" placeholder="e.g. The Smiths" data-enter="addgroup"><button class="btn sm" data-act="addgroup">Add group</button></div></div>
   </div>
-  ${ppl.length ? `<div class="card pad0 mt tablewrap"><table><thead><tr><th>Name</th><th>Role</th><th>Travel group</th>${ns.length ? '<th>Arrives</th><th>Leaves</th>' : ''}<th>Voted</th><th></th></tr></thead><tbody>
+  ${ppl.length ? `<div class="card pad0 mt tablewrap"><table class="ptable"><thead><tr><th>Name</th><th>Role</th><th>Travel group</th>${ns.length ? '<th>Arrives</th><th>Leaves</th>' : ''}<th>Voted</th><th></th></tr></thead><tbody>
     ${ppl.map(p => `<tr><td><input type="text" value="${esc(p.name)}" data-act="pname" data-v="${p.id}" style="min-width:120px">${p.id === me ? '<div class="tiny muted">you</div>' : ''}</td>
       <td><select data-act="prole" data-v="${p.id}" style="min-width:120px">${Object.entries(ROLES).map(([k, l]) => `<option value="${k}" ${p.role === k ? 'selected' : ''}>${l}</option>`).join('')}</select></td>
       <td><select data-act="pgroup" data-v="${p.id}" style="min-width:110px"><option value="">—</option>${gs.map(g => `<option value="${g.id}" ${p.groupId === g.id ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select></td>
-      ${ns.length ? `<td><div class="row nw"><input type="date" value="${esc(p.arrive || t.meta.checkIn)}" min="${t.meta.checkIn}" max="${t.meta.checkOut}" data-act="pfield" data-f="arrive" data-v="${p.id}" style="width:140px"><input type="time" value="${esc(p.arriveTime || '')}" data-act="pfield" data-f="arriveTime" data-v="${p.id}" style="width:105px"></div></td>
-        <td><div class="row nw"><input type="date" value="${esc(p.depart || t.meta.checkOut)}" min="${t.meta.checkIn}" max="${t.meta.checkOut}" data-act="pfield" data-f="depart" data-v="${p.id}" style="width:140px"><input type="time" value="${esc(p.departTime || '')}" data-act="pfield" data-f="departTime" data-v="${p.id}" style="width:105px"></div>
+      ${ns.length ? `<td class="pdates"><div class="tiny muted show-sm">Arrives</div><div class="row nw"><input type="date" value="${esc(p.arrive || t.meta.checkIn)}" min="${t.meta.checkIn}" max="${t.meta.checkOut}" data-act="pfield" data-f="arrive" data-v="${p.id}" style="width:140px"><input type="time" value="${esc(p.arriveTime || '')}" data-act="pfield" data-f="arriveTime" data-v="${p.id}" style="width:105px"></div></td>
+        <td class="pdates"><div class="tiny muted show-sm">Leaves</div><div class="row nw"><input type="date" value="${esc(p.depart || t.meta.checkOut)}" min="${t.meta.checkIn}" max="${t.meta.checkOut}" data-act="pfield" data-f="depart" data-v="${p.id}" style="width:140px"><input type="time" value="${esc(p.departTime || '')}" data-act="pfield" data-f="departTime" data-v="${p.id}" style="width:105px"></div>
         <label class="chk tiny"><input type="checkbox" data-act="pflag" data-f="dayTrip" data-v="${p.id}" ${p.dayTrip ? 'checked' : ''}> Day visit only</label><label class="chk tiny"><input type="checkbox" data-act="pflag" data-f="ownWay" data-v="${p.id}" ${p.ownWay ? 'checked' : ''}> Getting there on their own</label></td>` : ''}
-      <td>${p.role === 'guest' ? '<span class="muted small">—</span>' : hasVoted(t, p.id) ? '<span class="pill good">✓</span>' : `<button class="btn sm line" data-act="voteas" data-v="${p.id}">Vote for them</button>`}</td>
-      <td><button class="icon-btn" data-act="delperson" data-v="${p.id}" title="Remove">🗑</button></td></tr>`).join('')}
+      <td class="pact">${p.role === 'guest' ? '<span class="muted small">—</span>' : hasVoted(t, p.id) ? '<span class="pill good">✓</span>' : `<button class="btn sm line" data-act="voteas" data-v="${p.id}">Vote for them</button>`}</td>
+      <td class="pact"><button class="icon-btn" data-act="delperson" data-v="${p.id}" title="Remove">🗑</button></td></tr>`).join('')}
   </tbody></table></div>${!ns.length ? '<p class="small muted mt">Set the trip dates to plan arrivals and departures.</p>' : ''}` : ''}`;
 }
 function addPeople(t, text, guest) {
@@ -1896,7 +1944,7 @@ function mInstall() {
   <div class="seg" style="margin:4px 0 14px">${[['ios', 'iPhone / iPad'], ['android', 'Android'], ['mac', 'Mac'], ['windows', 'PC']].map(([v, l]) => `<button class="${k === v ? 'on' : ''}" data-act="installtab" data-v="${v}">${l}</button>`).join('')}</div>
   ${inAppBrowser() ? '<div class="note warn small mb">Open this page in Safari or Chrome first.</div>' : ''}
   ${installEvt && k !== 'ios' ? '<button class="btn lg" data-act="installnow" style="width:100%;margin-bottom:12px">Install StayRank</button>' : ''}
-  <ol class="steps ${k === 'mac' || k === 'windows' ? 'alt' : ''}">${STEPS[k].map(([ic, t]) => `<li><span class="si">${ic}</span><span>${t}</span></li>`).join('')}</ol>
+  <ol class="isteps ${k === 'mac' || k === 'windows' ? 'alt' : ''}">${STEPS[k].map(([ic, t]) => `<li><span class="si">${ic}</span><span>${t}</span></li>`).join('')}</ol>
   ${TIPS[k] ? `<p class="tiny muted mt">${TIPS[k]}</p>` : ''}
   <div class="row mt" style="justify-content:flex-end"><button class="btn" data-act="close">Done</button></div>`;
 }
@@ -1976,7 +2024,7 @@ function curScenario() { return T().scenarios[UI.scenario]; }
 function editScenario(fn) { const t = T(), sc = JSON.parse(JSON.stringify(curScenario())); fn(sc); put('scenarios', sc); render(); }
 
 const ACT = {
-  home: goHome, open: el => openTrip(el.dataset.v), tab: (el, e) => { if (el.tagName === 'A') e.preventDefault(); UI.tab = el.dataset.v; closeModal(); render(); window.scrollTo(0, 0); },
+  home: goHome, open: el => openTrip(el.dataset.v), tab: (el, e) => { if (el.tagName === 'A') e.preventDefault(); if (UI.tab === el.dataset.v && !UI.modal) { window.scrollTo(0, 0); return; } UI.tab = el.dataset.v; closeModal(); render(); window.scrollTo(0, 0); showTab(true); },
   close: closeModal, bgclose: (el, e) => { if (e.target === el) closeModal(); },
   toastact: () => { $('#toast').innerHTML = ''; toast.fn && toast.fn(); },
   newtrip: () => openModal('newtrip'), joinmodal: () => openModal('join'), settings: () => openModal('settings'), tripinfo: (el, e) => { if (el.tagName === 'A') e.preventDefault(); openModal('tripinfo'); },

@@ -737,6 +737,13 @@ body.cfmon{overflow:hidden}
 .ndac{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .ndtx{font-size:20px;line-height:1.4;margin:14px 0 6px}.ndmt .ndtx{font-style:italic;text-align:center;font-size:22px;padding:8px 4px}.ndmt .ndac{justify-content:center}
 .ndsum{display:flex;align-items:center;gap:10px;width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit}.ndsum>span{flex:1;display:flex;flex-direction:column;gap:3px}.ndsum small{color:var(--mu);font-size:12.5px}.ndsum b{font-style:italic;font-weight:600}.nd0 b{font-style:normal}
+.raf{margin:10px 0 4px}.ral{display:flex;align-items:center;gap:6px;font-size:14px;margin-bottom:6px}.ral .pvlnk{margin-left:auto}
+.raseg{flex-wrap:wrap;gap:6px}.raseg button{font-size:13px;padding:6px 10px}
+.rah{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px;font-size:13px}.rah label{display:flex;gap:8px;align-items:center}.rah input{max-width:140px}
+.ras .raseg{margin-top:6px}.ras .rah{margin-top:8px}
+.rabell{display:inline-flex;vertical-align:-1px;margin-left:5px;color:var(--primary);opacity:.8}
+.ras{margin-top:12px;padding-top:10px;border-top:1px solid var(--bd);display:flex;flex-direction:column;gap:6px}
+.rash{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.rash b{display:inline-flex;align-items:center;gap:5px}.rash .pvlnk{margin-left:auto}
 </style></head><body><header class="kn"><div class="knw"><a class="klg" href="#" onclick="V.tab='dash';V.dp=0;V.dadd=0;kMenu(false);render();return false"><span class="klt"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="14" r="3"/></svg></span><h1 style="font:inherit;margin:0">Kinfold</h1></a><nav id="nav" aria-label="Sections"></nav><div class="kna"><button class="knp" onclick="kNew()" aria-label="New"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="knl">New</span></button><button class="kav ksb" onclick="shareOpen()" aria-label="Share Kinfold"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg><span>Share</span></button><div class="kuw"><button class="kav" id="kav" onclick="kUser()" aria-haspopup="menu" aria-expanded="false" aria-label="Account and appearance"></button><div id="kud" class="kud" role="menu" hidden></div></div><button class="knm" id="knm" onclick="kMenu()" aria-label="Menu: pages, share and settings" aria-haspopup="true" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div></div><div id="kmp" class="kmp" hidden></div></header><div class="wrap">
 <div class="hd kph"><div class="mu sm" id="sub"></div><div class="mu sm" id="clk"></div></div>
 <main id="app"></main>
@@ -5318,5 +5325,65 @@ let NDV=0;{const v0=vSelf;vSelf=function(){if(V.ss!=='nudges')return v0.apply(th
 {const T0=sfToday;sfToday=function(){if(NDV)return ndView();const h=T0.apply(this,arguments);try{const L=ndList().filter(x=>x.on);let nx=null;L.forEach(x=>{const n=ndNext(x);if(n&&(!nx||n.ds<nx.n.ds||(n.ds===nx.n.ds&&n.m<nx.n.m)))nx={x,n}});
  const c=nx?`<button class="card ndsum" onclick="V.ss='nudges';render()"><span><small>Next ${nx.x.kind==='mantra'?'mantra':'reminder'} · ${nx.n.ds===TODAY?'today':lbl(nx.n.ds)} at ${fm(nx.n.m)}</small><b>${E(ndLine(nx.x,nx.n.ds,ndTimes(nx.x,nx.n.ds).indexOf(nx.n.m)))}</b></span>${IC('chev',16)}</button>`:`<button class="card ndsum nd0" onclick="V.ss='nudges';render()"><span><b>Add mantras or daily reminders</b><small>They pop up at times you pick, even when Kinfold is closed.</small></span>${IC('chev',16)}</button>`;
  const i=h.indexOf('<div class="card"><div class="hd"><b>Check-in</b>');return i<0?h+c:h.slice(0,i)+c+h.slice(i)}catch(e){return h}}}
+
+/* ---------- reminders on a record: pick them while adding (or later in its details); in the app and on the phone ---------- */
+if(typeof ICP==='object'&&!ICP.bell)ICP.bell='<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>';
+const RAL=[[0,'At the start'],[5,'5 min before'],[10,'10 min before'],[15,'15 min before'],[30,'30 min before'],[60,'1 hour before'],[120,'2 hours before'],[1440,'1 day before'],[10080,'1 week before']];
+const RAFIRE='kinfold_rafired';
+const raT=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),raM=s=>{const[h,m]=String(s||'').split(':').map(Number);return isNaN(h)?null:Math.max(0,Math.min(1439,h*60+(m||0)))};
+const raLab=L=>L===0?'at the start':L<60?L+' min before':L<1440?(L/60)+' hour'+(L===60?'':'s')+' before':L<10080?(L/1440)+' day'+(L===1440?'':'s')+' before':'1 week before';
+function raRec(k,id){return k==='task'?S.tasks.find(x=>x.id===id):k==='goal'?S.goals.find(x=>x.id===id):k==='ev'?S.events.find(x=>x.id===id):k==='rt'?(S.chores||[]).find(x=>x.id===id):null}
+function raSum(rm){if(!rm||!(rm.leads||[]).length)return'';return rm.leads.slice().sort((a,b)=>a-b).map(raLab).join(', ')}
+/* when it happens on ds (minutes), or null */
+function raStart(k,r,ds){const at=r.rem&&r.rem.at!=null?r.rem.at:540;
+ if(k==='task'){if(r.done||r.cx)return null;const d=r.pin&&r.pin.ds||r.due;if(d!==ds)return null;return r.pin&&r.pin.s!=null?r.pin.s:at}
+ if(k==='goal'){if(r.done)return null;return r.target===ds?at:null}
+ if(k==='ev'){const o=occRaw(ds).find(e=>e.id===r.id);if(!o)return null;if(spanOn(r)&&ds!==r.date)return null;return o.allDay||o.note?at:o.s}
+ if(k==='rt'){if(!r.on)return null;const x=agenda(ds).find(x=>x.k==='hh'&&x.seg&&x.seg.c&&x.seg.c.id===r.id);return x?x.a:null}return null}
+const RAKS=[['task',()=>S.tasks],['goal',()=>S.goals],['ev',()=>S.events],['rt',()=>S.chores||[]]];
+/* every reminder from now until `days` ahead */
+function raAll(days){const now=Date.now(),out=[],T0=pd(TODAY);
+ RAKS.forEach(([k,L])=>L().forEach(r=>{const rm=r.rem;if(!rm||!(rm.leads||[]).length)return;const mx=Math.max(...rm.leads);
+  for(let i=0;i<=days+Math.ceil(mx/1440);i++){const ds=dk(ad(T0,i)),a=raStart(k,r,ds);if(a==null)continue;const d=pd(ds),st=new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,0).getTime()+a*60000;
+   rm.leads.forEach(L=>{const at=st-L*60000;if(at<=now-120000||at>now+days*864e5)return;out.push({k,id:r.id,t:k==='rt'?r.n:r.title,ds,a,L,at,who:r.who})})}}));
+ return out.sort((p,q)=>p.at-q.at)}
+const raMsgT=x=>(x.L===0?'Now: ':x.L>=1440?(x.L===1440?'Tomorrow: ':'In a week: '):'In '+(x.L<60?x.L+' min':(x.L/60)+' h')+': ')+String(x.t).slice(0,80);
+const raBody=x=>(x.ds===TODAY?'Today':lbl(x.ds))+' at '+fm(x.a)+' · tap to open';
+const raMine=x=>{const me_=typeof kpWho==='function'?kpWho():'';if(!me_)return true;const w=x.who;if(!w||(Array.isArray(w)&&!w.length))return true;const L=(Array.isArray(w)?w:[w]).flatMap(id=>{const g=gMem(id);return g&&g.length?g:[id]});return L.includes(me_)||L.includes('fam')};
+/* phone: with the other reminders */
+if(typeof kpRem==='function'){const R0=kpRem;kpRem=function(){const a=R0.apply(this,arguments)||[];try{const add=raAll(7).filter(x=>x.at>Date.now()&&raMine(x)).slice(0,80).map(x=>({at:x.at,msg:{title:raMsgT(x),body:raBody(x),tag:'ra:'+x.k+':'+x.id+':'+x.ds+':'+x.L,data:{kind:'rem',src:'ra',k:x.k,id:x.id,ds:x.ds,a:x.a,t:String(x.t).slice(0,120)}}}));return a.concat(add).sort((p,q)=>p.at-q.at).slice(0,195)}catch(e){return a}}}
+/* in the app */
+function raFired(){try{return JSON.parse(localStorage.getItem(RAFIRE)||'{}')}catch(e){return{}}}
+function raTick(){try{const now=Date.now(),f=raFired(),due=raAll(1).filter(x=>x.at<=now+15000&&x.at>now-120000&&!f[x.k+x.id+x.ds+x.L]&&raMine(x));if(!due.length)return;
+ due.forEach(x=>f[x.k+x.id+x.ds+x.L]=now);Object.keys(f).forEach(k=>{if(f[k]<now-3*864e5)delete f[k]});localStorage.setItem(RAFIRE,JSON.stringify(f));
+ const items=due.map(x=>({k:'ra:'+x.k+x.id,t:x.t,a:x.a,n:x.L>0&&x.L<1440?x.L:0,rm:{kind:'rem',src:'ra',k:x.k,id:x.id,ds:x.ds,a:x.a,t:x.t}}));
+ if(typeof remShow==='function')remShow(items);if(S.rm&&S.rm.snd&&typeof remBeep==='function')remBeep();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
+ try{if(document.visibilityState!=='visible'&&typeof Notification!=='undefined'&&Notification.permission==='granted')due.forEach(x=>kpLocal(raMsgT(x),{body:raBody(x),tag:'ra:'+x.k+x.id+x.ds+x.L,data:{kind:'rem',src:'ra',k:x.k,id:x.id,ds:x.ds,a:x.a,t:x.t}}))}catch(e){}}catch(e){}}
+setInterval(raTick,30000);setTimeout(raTick,2500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(raTick,600)});
+/* tapping one opens the record's details */
+if(typeof rmModal==='function'){const M2=rmModal;rmModal=function(rem){if(rem&&rem.src==='ra'&&typeof rcOpen==='function'&&raRec(rem.k,rem.id)){rcOpen(rem.k,rem.id);return}return M2.apply(this,arguments)}}
+/* ---------- the Add form ---------- */
+const raChips=(sel,fn)=>RAL.map(([v,l])=>`<button type="button" class="${sel.includes(v)?'on':''}" aria-pressed="${sel.includes(v)}" onclick="${fn}(${v})">${l}</button>`).join('');
+function raForm(q){const f=V.raf||(V.raf={leads:[],at:540});const any=f.leads.length;
+ return`<div class="raf"><div class="ral">${IC('bell',15)} Reminder <span class="mu">(optional)</span>${any?`<button type="button" class="pvlnk" onclick="V.raf.leads=[];render()">None</button>`:''}</div>
+ <div class="seg raseg" role="group" aria-label="Remind me">${raChips(f.leads,'raPick')}</div>
+ ${any?`<div class="rah"><label>${q==='goal'?'On the target day, remind at':'If there’s no start time, remind at'}<input id="raat" type="time" value="${raT(f.at)}" onchange="V.raf.at=raM(this.value)??540"></label><span class="sm mu">${typeof KP!=='undefined'&&KP&&KP.on?'Pops up in Kinfold and on this phone.':'Pops up in Kinfold. Turn on phone notifications in Inputs › Reminders to get it when Kinfold is closed.'}</span></div>`:''}</div>`}
+function raPick(v){const f=V.raf||(V.raf={leads:[],at:540});f.leads=f.leads.includes(v)?f.leads.filter(x=>x!==v):f.leads.concat([v]);render()}
+{const K0=kAdd;kAdd=function(){V.raf={leads:[],at:540};return K0.apply(this,arguments)}}
+{const F1=dForm;dForm=function(){const h=F1.apply(this,arguments),q=V.dq||'task';try{if(q==='routine'){const i=h.lastIndexOf('<button class="btn pri"');return i<0?h:h.slice(0,i)+raForm(q)+h.slice(i)}
+ const i=h.indexOf('<div id="fzp"');return i<0?h:h.slice(0,i)+raForm(q)+h.slice(i)}catch(e){return h}}}
+{const A1=dAdd;dAdd=function(){const f=V.raf,q=V.dq||'task',L=q==='task'?S.tasks:q==='event'?S.events:q==='goal'?S.goals:S.chores||[],n=L.length,first=new Set(L.map(x=>x.id));
+ const r=A1.apply(this,arguments);try{const L2=q==='task'?S.tasks:q==='event'?S.events:q==='goal'?S.goals:S.chores||[];if(f&&f.leads.length&&L2.length>n){const it=L2.find(x=>!first.has(x.id));if(it){chg(()=>{it.rem={leads:f.leads.slice().sort((a,b)=>a-b),at:f.at!=null?f.at:540}});if(typeof kpSoon==='function')kpSoon()}}
+  V.raf={leads:[],at:540}}catch(e){}return r}}
+/* ---------- details window: see and change it ---------- */
+function raSet(k,id,v){const r=raRec(k,id);if(!r)return;chg(()=>{const rm=r.rem||{leads:[],at:540};rm.leads=rm.leads.includes(v)?rm.leads.filter(x=>x!==v):rm.leads.concat([v]).sort((a,b)=>a-b);r.rem=rm.leads.length?rm:null;if(!r.rem)delete r.rem});if(typeof kpSoon==='function')kpSoon();if(typeof rcDraw==='function')rcDraw()}
+function raAt(k,id,v){const r=raRec(k,id),m=raM(v);if(!r||!r.rem||m==null)return;chg(()=>{r.rem.at=m});if(typeof kpSoon==='function')kpSoon()}
+function raSec(k,id,r){if(!r||!['task','goal','ev','rt'].includes(k))return'';const rm=r.rem||{leads:[]},open=V.rcm&&V.rcm.ra,nx=raAll(400).find(x=>x.k===k&&x.id===id);
+ return`<div class="ras"><div class="rash"><b>${IC('bell',15)} Reminder</b><span class="sm mu">${rm.leads.length?E(raSum(rm)):'None'}</span><button class="pvlnk" onclick="V.rcm.ra=!V.rcm.ra;rcDraw()">${open?'Done':rm.leads.length?'Change':'Add'}</button></div>
+ ${nx&&!open?`<div class="sm mu">Next: ${nx.ds===TODAY?'today':lbl(nx.ds)} at ${fm(Math.round((nx.at-new Date(pd(nx.ds).getFullYear(),pd(nx.ds).getMonth(),pd(nx.ds).getDate()).getTime())/60000+1440)%1440)}${nx.L>=1440?' ('+lbl(dk(new Date(nx.at)))+')':''}</div>`:''}
+ ${open?`<div class="seg raseg">${RAL.map(([v,l])=>`<button class="${rm.leads.includes(v)?'on':''}" aria-pressed="${rm.leads.includes(v)}" onclick="raSet('${k}','${id}',${v})">${l}</button>`).join('')}</div>${rm.leads.length?`<label class="rah">${k==='goal'?'On the target day, remind at':'If there’s no start time, remind at'}<input type="time" value="${raT(rm.at!=null?rm.at:540)}" onchange="raAt('${k}','${id}',this.value)"></label>`:''}`:''}</div>`}
+if(typeof lkSec==='function'){const LS=lkSec;lkSec=function(k,id,r){let a='';try{a=raSec(k,id,r)}catch(e){}return a+LS.apply(this,arguments)}}
+/* a small bell on rows that have one */
+if(typeof dRow==='function'){const DR=dRow;dRow=function(x){const h=DR.apply(this,arguments);try{const k=x&&x.k==='hh'?'rt':x&&x.k,id=x&&(x.k==='hh'?x.seg&&x.seg.c&&x.seg.c.id:x.id),r=k&&id&&raRec(k,id);if(r&&r.rem&&(r.rem.leads||[]).length){const i=h.indexOf('</b>');if(i>0)return h.slice(0,i)+`<span class="rabell" title="Reminder: ${E(raSum(r.rem))}" aria-label="Has a reminder">${IC('bell',12)}</span>`+h.slice(i)}}catch(e){}return h}}
 
 </script></body></html>

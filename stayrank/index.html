@@ -171,6 +171,7 @@ details>summary{cursor:pointer;font-weight:650}
 .note{background:var(--gold-soft);border-radius:12px;padding:10px 14px;font-size:14px}
 .note.info{background:var(--accent-soft)}
 .note.bad{background:var(--danger-soft)}
+.note.warn{background:var(--warn-soft)}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
 .confetti i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall 2.6s linear forwards}
 @keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
@@ -1460,13 +1461,15 @@ function kinFor(e, ids) { const w = Array.isArray(e.who) ? e.who : []; return !w
 /* busy time on each day: [{t, a, b, note}] in minutes, with multi-day timed ranges split per day like Kinfold does */
 function kinDays(from, to, ids) {
   const evs = ((KIN.data && KIN.data.events) || []).filter(e => kinFor(e, ids));
+  const names = {}; ((KIN.data && KIN.data.fam) || []).forEach(m => names[m.id] = m.n);
+  const whoOf = e => { const w = e.who || []; if (!w.length || w.includes('fam')) return 'everyone'; return w.filter(x => ids.includes(x)).map(x => names[x] || 'someone').join(', '); };
   const out = {}; let d = from;
   for (let i = 0; i < 800 && d <= to; i++, d = addDays(d, 1)) {
     out[d] = evs.filter(e => kinOn(e, d)).map(e => {
       const span = e.end && e.end > e.date && !e.rep;
       let a = e.allDay ? 0 : (e.s || 0), b = e.allDay ? 1440 : (e.e || a + 60);
       if (span && !e.allDay) { if (d > e.date) a = 0; if (d < e.end) b = 1440; }
-      return { t: e.title || 'Busy', a, b, note: !!(e.allDay && e.note && !(span && !e.allDay)) };
+      return { t: e.title || 'Busy', a, b, w: whoOf(e), all: !!e.allDay || (a === 0 && b === 1440), note: !!(e.allDay && e.note && !(span && !e.allDay)) };
     });
   }
   return out;
@@ -1489,14 +1492,41 @@ function dq(t) {
   return q;
 }
 const hm = s => { const [h, m] = String(s || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
+/* plans a trip from s for n nights would run over, using the travel-day times */
+function tripClashes(days, q, s, n) {
+  const leave = hm(q.leave), back = hm(q.back), conf = [], notes = [];
+  for (let i = 0; i <= n; i++) {
+    const ds = addDays(s, i), pos = i === 0 ? 'first' : i === n ? 'last' : 'mid';
+    (days[ds] || []).forEach(x => {
+      if (x.note && !q.notesBusy) { notes.push({ ds, ...x }); return; }
+      if (pos === 'first' ? x.b > leave : pos === 'last' ? x.a < back : true) conf.push({ ds, ...x });
+    });
+  }
+  return { conf, notes };
+}
+function clockLbl(m) { const h = Math.floor(m / 60) % 24, mm = m % 60; return (h % 12 || 12) + (mm ? ':' + String(mm).padStart(2, '0') : '') + (h < 12 ? 'am' : 'pm'); }
+function clashLbl(c) { return `${c.t} · ${fmtDate(c.ds, { weekday: 'short', month: 'short', day: 'numeric' })}${c.all ? '' : ', ' + (c.b >= 1440 ? 'from ' + clockLbl(c.a) : c.a <= 0 ? 'until ' + clockLbl(c.b) : clockLbl(c.a) + '–' + clockLbl(c.b))}${c.w && c.w !== 'everyone' ? ' · ' + c.w : ''}`; }
+/* warnings for any date range, against the calendars picked on the Dates tab (only on this device) */
+function clashesFor(t, s, e) {
+  if (!KIN.data || !s || !e || e <= s) return null;
+  const q = dq(t), n = Math.round((parseDate(e) - parseDate(s)) / 864e5);
+  return tripClashes(kinDays(s, e, kinCfg().people || []), q, s, n);
+}
+function clashBox(c, short) {
+  if (!c || (!c.conf.length && !c.notes.length)) return '';
+  const lim = short ? 3 : 8;
+  // one line for a plan that runs over several days in a row
+  const lines = []; c.conf.forEach(x => { const l = lines.find(y => y.all && x.all && y.t === x.t && y.w === x.w && addDays(y.last, 1) === x.ds); if (l) l.last = x.ds; else lines.push({ ...x, last: x.ds }); });
+  const lbl = x => x.last !== x.ds ? `${x.t} · ${fmtDate(x.ds, { weekday: 'short', month: 'short', day: 'numeric' })} – ${fmtDate(x.last, { weekday: 'short', month: 'short', day: 'numeric' })}${x.w && x.w !== 'everyone' ? ' · ' + x.w : ''}` : clashLbl(x);
+  const conf = c.conf.length ? `<div class="tiny" style="color:var(--warn)"><b>⚠ Would override ${plural(c.conf.length, 'plan')}:</b> ${lines.slice(0, lim).map(x => esc(lbl(x))).join('; ')}${lines.length > lim ? `; and ${lines.length - lim} more` : ''}</div>` : '';
+  const notes = c.notes.length ? `<div class="tiny muted">Also on these days: ${[...new Set(c.notes.map(x => x.t))].slice(0, 4).map(esc).join(', ')}</div>` : '';
+  return conf + notes;
+}
 function findWindows(t) {
   const q = dq(t), ids = kinCfg().people || [];
   const lens = q.mode === 'range' ? Array.from({ length: Math.max(0, Math.min(21, q.max) - q.min + 1) }, (_, i) => q.min + i) : [...q.pick].sort((a, b) => a - b);
   const maxN = Math.max(1, ...lens), to = q.to;
   const days = kinDays(q.from, addDays(to, maxN), ids), hol = q.hol ? holidayMap(q.from, addDays(to, maxN)) : {};
-  const leave = hm(q.leave), back = hm(q.back);
-  // what keeps a day from being part of a trip, depending on whether it's the travel-out day, a full day, or the travel-home day
-  const blocks = (ds, pos) => (days[ds] || []).filter(x => (q.notesBusy || !x.note) && (pos === 'first' ? x.b > leave : pos === 'last' ? x.a < back : true));
   const isWork = ds => q.work.includes(parseDate(ds).getUTCDay()) && !hol[ds];
   const groups = [];
   for (const n of lens) {
@@ -1506,18 +1536,21 @@ function findWindows(t) {
       if (q.starts === 'thufri' && ![4, 5].includes(wd)) continue;
       if (q.starts === 'fri' && wd !== 5) continue;
       if (q.starts === 'weekend' && ![5, 6].includes(wd)) continue;
-      const conf = []; let pto = 0; const hs = [];
-      for (let i = 0; i <= n; i++) {
-        const ds = addDays(s, i), pos = i === 0 ? 'first' : i === n ? 'last' : 'mid';
-        blocks(ds, pos).forEach(x => conf.push({ ds, t: x.t }));
-        if (isWork(ds)) pto++; if (hol[ds]) hs.push(hol[ds]);
-      }
+      let pto = 0; const hs = [];
+      for (let i = 0; i <= n; i++) { const ds = addDays(s, i); if (isWork(ds)) pto++; if (hol[ds]) hs.push(hol[ds]); }
       if (pto > q.pto) continue;
-      opts.push({ s, e: addDays(s, n), n, pto, conf, hs });
+      const { conf, notes } = tripClashes(days, q, s, n);
+      // all-day plans weigh more than an hour-long one
+      const cost = conf.reduce((m, x) => m + (x.all ? 3 : 1), 0);
+      opts.push({ s, e: addDays(s, n), n, pto, conf, notes, hs, cost });
     }
-    const free = opts.filter(o => !o.conf.length), close = opts.filter(o => o.conf.length === 1);
-    const best = list => { const byWeek = {}; list.forEach(o => { const k = isoWeek(o.s); const c = byWeek[k]; if (!c || o.pto < c.pto || (o.pto === c.pto && o.hs.length > c.hs.length)) byWeek[k] = o; }); return Object.values(byWeek).sort((a, b) => a.s.localeCompare(b.s)); };
-    groups.push({ n, free: best(free), close: best(close).filter(c => !free.some(f => isoWeek(f.s) === isoWeek(c.s))), total: free.length });
+    const free = opts.filter(o => !o.conf.length), plans = opts.filter(o => o.conf.length);
+    const better = (o, c) => o.cost < c.cost || (o.cost === c.cost && (o.pto < c.pto || (o.pto === c.pto && o.hs.length > c.hs.length)));
+    const best = list => { const byWeek = {}; list.forEach(o => { const k = isoWeek(o.s); const c = byWeek[k]; if (!c || better(o, c)) byWeek[k] = o; }); return Object.values(byWeek).sort((a, b) => a.s.localeCompare(b.s)); };
+    const freeWeeks = new Set(free.map(o => isoWeek(o.s)));
+    // weeks with no fully free dates: the option that overrides the fewest plans, easiest first
+    const withPlans = best(plans).filter(o => !freeWeeks.has(isoWeek(o.s))).sort((a, b) => a.cost - b.cost || a.s.localeCompare(b.s));
+    groups.push({ n, free: best(free), plans: withPlans, total: free.length });
   }
   // longest stretches of days with nothing booked at all
   const runs = []; let start = null, d = q.from;
@@ -1539,16 +1572,17 @@ function vDates(t) {
   const res = KIN.data ? findWindows(t) : null;
   const me = meId(t);
   const optBtn = o => { const exists = opts.find(x => x.checkIn === o.s && x.checkOut === o.e); return `<div class="row nw" style="padding:8px 0;border-bottom:1px solid var(--line)">
-    <div style="flex:1;min-width:0"><div class="b">${rangeLbl(o.s, o.e)}</div><div class="tiny muted">${plural(o.n, 'night')} · ${o.pto ? plural(o.pto, 'weekday') + ' off' : 'no weekdays off'}${o.hs.length ? ' · includes ' + esc([...new Set(o.hs)].join(', ')) : ''}${o.conf.length ? ` · <span style="color:var(--warn)">clashes with ${esc(o.conf[0].t)} (${fmtDate(o.conf[0].ds, { weekday: 'short' })})</span>` : ''}</div></div>
+    <div style="flex:1;min-width:0"><div class="b">${rangeLbl(o.s, o.e)}</div><div class="tiny muted">${plural(o.n, 'night')} · ${o.pto ? plural(o.pto, 'weekday') + ' off' : 'no weekdays off'}${o.hs.length ? ' · includes ' + esc([...new Set(o.hs)].join(', ')) : ''}</div>${clashBox(o, true)}</div>
     ${exists ? '<span class="pill acc">Proposed</span>' : `<button class="btn sm line" data-act="propose" data-s="${o.s}" data-e="${o.e}" data-pto="${o.pto}" title="Add to the trip so the group can say which dates work">Propose</button>`}
     <button class="btn sm ghost" data-act="usedates" data-s="${o.s}" data-e="${o.e}">Use</button></div>`; };
   return `<div class="row between mb"><div><h1>Dates</h1><div class="muted">Find nights everyone is free using Kinfold calendars, then let the group pick.</div></div>
     ${t.meta.checkIn ? `<span class="pill good" style="font-size:13px">Booked for ${fmtRange(t.meta.checkIn, t.meta.checkOut)}</span>` : ''}</div>
+  ${(() => { const c = clashesFor(t, t.meta.checkIn, t.meta.checkOut); return c && c.conf.length ? `<div class="note warn mb">${clashBox(c)}<div class="tiny muted mt">Only you see this. Remember to move or cancel these in Kinfold.</div></div>` : ''; })()}
   ${opts.length ? `<div class="card mb"><h2>Date options for the group</h2><p class="small muted">Everyone with the trip link can say which dates work for them.</p>
     ${opts.map(o => { const ans = {}; list(t, 'votes').forEach(v => { const a = (v.dates || {})[o.id]; if (a && t.people[v.id] && !t.people[v.id].del) (ans[a] = ans[a] || []).push(pname(t, v.id)); }); const mine = me && t.votes[me] && !t.votes[me].del ? (t.votes[me].dates || {})[o.id] : '';
       const picked = t.meta.checkIn === o.checkIn && t.meta.checkOut === o.checkOut;
       return `<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="flex:1;min-width:200px"><div class="b">${rangeLbl(o.checkIn, o.checkOut)} ${picked ? '<span class="pill good">Chosen</span>' : ''}</div>
-        <div class="tiny muted">${plural(Math.round((parseDate(o.checkOut) - parseDate(o.checkIn)) / 864e5), 'night')}${o.by ? ' · proposed by ' + esc(pname(t, o.by)) : ''}</div>
+        <div class="tiny muted">${plural(Math.round((parseDate(o.checkOut) - parseDate(o.checkIn)) / 864e5), 'night')}${o.by ? ' · proposed by ' + esc(pname(t, o.by)) : ''}</div>${clashBox(clashesFor(t, o.checkIn, o.checkOut), true)}
         <div class="small mt">${['yes', 'maybe', 'no'].map(k => ans[k] ? `<span class="pill ${k === 'yes' ? 'good' : k === 'no' ? 'bad' : 'warn'}" title="${esc(ans[k].join(', '))}">${k === 'yes' ? '✓' : k === 'no' ? '✗' : '?'} ${ans[k].length}</span>` : '').join(' ')} <span class="tiny muted">${['yes', 'maybe'].flatMap(k => (ans[k] || []).map(n => esc(n) + (k === 'maybe' ? ' (maybe)' : ''))).join(', ')}</span></div></div>
         <div class="seg">${[['yes', 'Works'], ['maybe', 'Maybe'], ['no', 'Can’t']].map(([k, l]) => `<button class="${mine === k ? 'on' : ''}" data-act="dateans" data-id="${o.id}" data-v="${k}" ${me ? '' : 'disabled title="Choose who you are first (top right)"'}>${l}</button>`).join('')}</div>
         <div class="row" style="gap:4px">${picked ? '' : `<button class="btn sm" data-act="usedates" data-s="${o.checkIn}" data-e="${o.checkOut}">Choose</button>`}<button class="icon-btn" data-act="deldateopt" data-v="${o.id}" title="Remove">✕</button></div></div>`; }).join('')}</div>` : ''}
@@ -1582,13 +1616,13 @@ function vDates(t) {
     <div>${!res ? `<div class="card empty"><div class="big">📅</div><h2>Connect Kinfold</h2><p>StayRank reads the Kinfold calendar on this device, or through Kinfold sync with your family code, and suggests nights that are free for everyone you pick.</p><p class="small muted">You can also just set the dates yourself in <a href="#" data-act="tripinfo">trip details</a>.</p></div>`
       : `${dateCalendar(t, res)}
       ${res.runs.length ? `<div class="card mt"><h3>Longest free stretches</h3><p class="tiny muted">Days in a row with no all-day plans (short plans like a morning practice don’t break a stretch).</p><div class="row" style="gap:6px">${res.runs.map(r => `<span class="chip" style="padding-right:10px">${fmtDate(r.s, { month: 'short', day: 'numeric' })} – ${fmtDate(r.e, { month: 'short', day: 'numeric' })} · <b>${r.days} days</b></span>`).join('')}</div></div>` : ''}
-      ${res.groups.map(g => `<div class="card mt"><div class="row between"><h3 style="margin:0">${plural(g.n, 'night')}</h3><span class="tiny muted">${g.free.length ? `${g.free.length} week${g.free.length > 1 ? 's' : ''} with free dates` : 'nothing fully free'}</span></div>
+      ${res.groups.map(g => `<div class="card mt"><div class="row between"><h3 style="margin:0">${plural(g.n, 'night')}</h3><span class="tiny muted">${g.free.length ? `${g.free.length} week${g.free.length > 1 ? 's' : ''} with free dates` : 'nothing fully free — see below'}</span></div>
         ${g.free.slice(0, UI.dmore === g.n ? 40 : 5).map(optBtn).join('')}
         ${g.free.length > 5 && UI.dmore !== g.n ? `<button class="icon-btn small mt" data-act="dmore" data-v="${g.n}">Show ${g.free.length - 5} more</button>` : ''}
-        ${g.close.length ? `<details class="mt"><summary class="small muted">${plural(g.close.length, 'close call')} (one clash)</summary>${g.close.slice(0, 6).map(optBtn).join('')}</details>` : ''}
-        ${!g.free.length && !g.close.length ? `<p class="small muted mt">No ${plural(g.n, 'night')} trips fit. Try more weekdays off, a longer search window, or fewer calendars.</p>` : ''}</div>`).join('')}`}
+        ${g.plans.length ? `<details class="mt" ${g.free.length ? '' : 'open'}><summary class="small"><b>${plural(g.plans.length, 'more week')} if you move some plans</b> <span class="muted">· a trip can take priority, these show what it would override</span></summary>${g.plans.slice(0, UI.dmore === -g.n ? 40 : 6).map(optBtn).join('')}${g.plans.length > 6 && UI.dmore !== -g.n ? `<button class="icon-btn small mt" data-act="dmore" data-v="${-g.n}">Show ${g.plans.length - 6} more</button>` : ''}</details>` : ''}
+        ${!g.free.length && !g.plans.length ? `<p class="small muted mt">No ${plural(g.n, 'night')} trips fit. Try more weekdays off, a longer search window, or fewer calendars.</p>` : ''}</div>`).join('')}`}
     </div></div>
-  <style>@media(max-width:800px){#dategrid{grid-template-columns:1fr!important}}.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.cal i{font-style:normal;font-size:11px;text-align:center;padding:4px 0;border-radius:5px;background:var(--panel2)}.cal i.h{background:none;color:var(--muted);font-weight:700}.cal i.busy{background:var(--danger-soft);color:var(--danger)}.cal i.soft{background:var(--gold-soft)}.cal i.free{background:var(--good-soft);color:var(--good)}.cal i.wk{font-weight:700}.cal i.hol{outline:1px solid var(--accent)}.cal i.trip{background:var(--accent);color:var(--accent-ink)}.cal i.x{visibility:hidden}</style>`;
+  <style>@media(max-width:800px){#dategrid{grid-template-columns:1fr!important}}.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.cal i{font-style:normal;font-size:11px;text-align:center;padding:4px 0;border-radius:5px;background:var(--panel2)}.cal i.h{background:none;color:var(--muted);font-weight:700}.cal i.busy{background:var(--danger-soft);color:var(--danger)}.cal i.soft{background:var(--gold-soft)}.cal i.free{background:var(--good-soft);color:var(--good)}.cal i.wk{font-weight:700}.cal i.hol{outline:1px solid var(--accent)}.cal i.trip{background:var(--accent);color:var(--accent-ink)}.cal i.trip.clash{box-shadow:inset 0 0 0 2px var(--warn)}.cal i.x{visibility:hidden}</style>`;
 }
 function dateCalendar(t, res) {
   const q = dq(t); const months = []; let d = q.from.slice(0, 8) + '01';
@@ -1598,7 +1632,7 @@ function dateCalendar(t, res) {
     <div class="grid mt" style="grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px">${months.map(m => { const x = parseDate(m), y = x.getUTCFullYear(), mo = x.getUTCMonth(), first = x.getUTCDay(), n = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate();
       let cells = ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(l => `<i class="h">${l}</i>`).join('') + '<i class="x"></i>'.repeat(first);
       for (let i = 1; i <= n; i++) { const ds = `${y}-${String(mo + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`; const evs = res.days[ds] || []; const load = dayLoad(evs, q), out = ds < q.from || ds > q.to;
-        const cls = out ? '' : inTrip(ds) ? 'trip' : load >= 240 ? 'busy' : evs.length ? 'soft' : 'free';
+        const cls = out ? '' : inTrip(ds) ? 'trip' + (evs.some(e => q.notesBusy || !e.note) ? ' clash' : '') : load >= 240 ? 'busy' : evs.length ? 'soft' : 'free';
         const wk = [0, 6].includes(parseDate(ds).getUTCDay()) ? ' wk' : ''; const hol = res.hol[ds] ? ' hol' : '';
         cells += `<i class="${cls}${wk}${hol}" title="${esc([fmtDate(ds), res.hol[ds], ...evs.map(e => e.t + (e.note ? ' (note)' : ''))].filter(Boolean).join('\n'))}">${i}</i>`; }
       return `<div><div class="small b">${x.toLocaleDateString(undefined, { timeZone: 'UTC', month: 'long', year: 'numeric' })}</div><div class="cal mt">${cells}</div></div>`; }).join('')}</div></div>`;
@@ -1785,8 +1819,8 @@ const ACT = {
   dqwork: el => { const q = dq(T()), d = +el.dataset.v; q.work = q.work.includes(d) ? q.work.filter(x => x !== d) : q.work.concat(d); persist(); render(); },
   dqchk: el => { dq(T())[el.dataset.k] = el.checked; persist(); render(); },
   dmore: el => { UI.dmore = +el.dataset.v; render(); },
-  propose: el => { const t = T(), me = meId(t), id = uid(); put('dateopts', { id, checkIn: el.dataset.s, checkOut: el.dataset.e, by: me, created: now() }); if (me) { const v = myVote(t, me); v.dates = Object.assign({}, v.dates, { [id]: 'yes' }); put('votes', v); } render(); toast(t.code ? 'Proposed — the group can now say if it works' : 'Proposed. Share the trip so the group can answer'); },
-  usedates: el => { patch('meta', null, { checkIn: el.dataset.s, checkOut: el.dataset.e }); render(); toast(`Trip set for ${fmtRange(el.dataset.s, el.dataset.e)}`); },
+  propose: el => { const t = T(), me = meId(t), id = uid(); put('dateopts', { id, checkIn: el.dataset.s, checkOut: el.dataset.e, by: me, created: now() }); if (me) { const v = myVote(t, me); v.dates = Object.assign({}, v.dates, { [id]: 'yes' }); put('votes', v); } render(); const c = clashesFor(t, el.dataset.s, el.dataset.e); toast((t.code ? 'Proposed — the group can now say if it works' : 'Proposed. Share the trip so the group can answer') + (c && c.conf.length ? ` · ⚠ overrides ${plural(c.conf.length, 'plan')} of yours` : '')); },
+  usedates: el => { patch('meta', null, { checkIn: el.dataset.s, checkOut: el.dataset.e }); render(); const c = clashesFor(T(), el.dataset.s, el.dataset.e); toast(`Trip set for ${fmtRange(el.dataset.s, el.dataset.e)}` + (c && c.conf.length ? ` · ⚠ overrides ${plural(c.conf.length, 'plan')}, listed at the top of Dates` : '')); },
   dateans: el => { const t = T(), me = meId(t); if (!me) return; const v = myVote(t, me); v.dates = Object.assign({}, v.dates); v.dates[el.dataset.id] = v.dates[el.dataset.id] === el.dataset.v ? '' : el.dataset.v; put('votes', v); render(); },
   deldateopt: el => { remove('dateopts', el.dataset.v, 'Date option'); render(); },
   /* stays */

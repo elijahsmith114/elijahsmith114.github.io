@@ -977,7 +977,7 @@ function vStays(t) {
     rating: (a, b) => (num(b.rating) || 0) - (num(a.rating) || 0),
     space: (a, b) => stayCapacity(b) - stayCapacity(a),
     newest: (a, b) => (b.created || 0) - (a.created || 0),
-    trip: (a, b) => ((travelSum(t, stayPt(a)) || {}).avg ?? 1e9) - ((travelSum(t, stayPt(b)) || {}).avg ?? 1e9),
+    trip: (a, b) => ((staySum(t, a) || {}).avg ?? 1e9) - ((staySum(t, b) || {}).avg ?? 1e9),
   };
   shown.sort(sorters[UI.sort] || sorters.rank);
   return `<div class="row between mb"><div><h1>Stays</h1><div class="muted">${plural(ss.length, 'option')} · ${plural(headcount(t), 'person', 'people')} sleeping over${nightCount(t) ? ' · ' + plural(nightCount(t), 'night') : ''}</div></div>
@@ -995,12 +995,12 @@ function tooFarPill(tx) {
   const who = [...new Set(tx.over.map(v => v.p.name).concat(tx.noWay.map(p => p.name)))];
   return who.length ? `<span class="pill warn" title="${esc(tx.over.map(v => v.p.name + ': ' + v.why).join('\n'))}">Too far for ${esc(who.length > 2 ? plural(who.length, 'person', 'people') : who.join(' & '))}</span>` : '';
 }
-const pastLimits = (t, s) => { const tx = travelSum(t, stayPt(s)); return tx ? tx.over.length + tx.noWay.length : 0; };
+const pastLimits = (t, s) => { const tx = staySum(t, s); return tx ? tx.over.length + tx.noWay.length : 0; };
 function stayCard(t, s, p) {
   const v = voteStats(t, s.id), tot = stayTotal(t, s), pp = perPerson(t, s), cur = t.meta.currency;
   const over = t.meta.budget && pp > num(t.meta.budget);
   const must = (t.meta.must || []).map(a => [a, hasAmenity(s, a)]);
-  const dup = findDuplicate(t, s), tx = travelSum(t, stayPt(s));
+  const dup = findDuplicate(t, s), tx = staySum(t, s);
   const comments = list(t, 'comments').filter(c => c.stayId === s.id).length;
   return `<div class="card pad0 stay ${s.status === 'out' ? 'out' : ''}">
     <div class="ph" data-act="detail" data-v="${s.id}" style="cursor:pointer">${initials(s.title)}${photo(s)}
@@ -1011,7 +1011,7 @@ function stayCard(t, s, p) {
       <div class="small muted">${esc([s.city, s.state].filter(Boolean).join(', ') || s.address || '')}${s.distance ? ' · ' + esc(s.distance) : ''}</div>
       <div class="row between"><div><span class="price">${money(pp, cur)}</span><span class="muted small"> /person</span></div><div class="small muted right">${money(tot, cur)} total${num(s.nightly) ? `<br>${money(num(s.nightly), cur)}/night` : ''}</div></div>
       <div class="facts"><span>🛏 ${num(s.bedrooms) ?? '?'} br · ${num(s.beds) ?? '?'} beds</span><span>🛁 ${num(s.baths) ?? '?'}</span>${num(s.rating) ? `<span>★ ${num(s.rating).toFixed(2)}${s.reviews ? ` (${s.reviews})` : ''}</span>` : ''}${s.superhost ? '<span>🏅 Superhost</span>' : ''}${tx && tx.avg != null ? `<span title="Average trip for the group · ${mny(tx.pp, cur)} travel per person">${tripIcon(tx)} ${fmtMin(tx.avg)} avg</span>` : ''}</div>
-      <div class="row" style="gap:6px">${fitPill(t, s)}${tooFarPill(tx)}${over ? '<span class="pill warn">Over budget</span>' : ''}${dup ? `<span class="pill warn" title="Same link or name as ${esc(dup.title)}">Possible duplicate</span>` : ''}</div>
+      <div class="row" style="gap:6px">${fitPill(t, s)}${tooFarPill(tx) || (tx && tx.stretched ? '<span class="pill" title="Past the usual drive limit, within the beach stretch">🏖 Beach drive</span>' : '')}${over ? '<span class="pill warn">Over budget</span>' : ''}${dup ? `<span class="pill warn" title="Same link or name as ${esc(dup.title)}">Possible duplicate</span>` : ''}</div>
       ${must.length ? `<div class="row" style="gap:4px">${must.map(([a, ok]) => `<span class="pill ${ok ? 'good' : ''}" style="${ok ? '' : 'text-decoration:line-through;opacity:.7'}">${esc(a)}</span>`).join('')}</div>` : ''}
       <div class="row between small" style="margin-top:auto;padding-top:6px;border-top:1px solid var(--line)">
         <span>${starsRO(v.avg)} ${v.n ? `<span class="muted">(${v.n})</span>` : ''} ${v.deals.length ? `<span class="pill bad" title="${esc(v.deals.map(d => pname(t, d.by) + (d.reason ? ': ' + d.reason : '')).join('\n'))}">🚩 ${v.deals.length}</span>` : ''} ${comments ? `<span class="muted">💬 ${comments}</span>` : ''}</span>
@@ -1327,7 +1327,7 @@ function ensureTravel(t, ss) {
   wantRoutes(t, pts);
 }
 /* one group of people (same home) getting to one place */
-function legFor(t, o, p, nightsN) {
+function legFor(t, o, p, nightsN, k = 1) {
   const S = tv(t), n = o.people.length, cars = Math.ceil(n / S.perCar), nn = Math.max(1, nightsN || nightCount(t) || 2);
   const straight = hav(o.pt, p);
   const r = TR.routes[o.key + '>' + ptKey(p)];
@@ -1353,7 +1353,7 @@ function legFor(t, o, p, nightsN) {
   }
   const pick = o.people.map(x => x.travelBy).find(Boolean) || '';
   const leg = { drive, fly }, cur = t.meta.currency;
-  const blockedBy = m => o.people.filter(x => overWhy(t, x, m, leg, cur));
+  const blockedBy = m => o.people.filter(x => overWhy(t, x, m, leg, cur, k));
   let mode = pick === 'fly' && fly ? 'fly' : pick === 'drive' && drive && !drive.pending ? 'drive' : '';
   // the organizer is the main driver: their home drives unless someone there chose to fly
   const mainDriver = o.people.some(x => x.role === 'organizer');
@@ -1365,7 +1365,7 @@ function legFor(t, o, p, nightsN) {
     if (mode && !(drive && drive.pending) && blockedBy(mode).length && (other === 'fly' ? fly : drive) && blockedBy(other).length < blockedBy(mode).length) mode = other;
   }
   const use = mode === 'fly' ? fly : mode === 'drive' ? drive : null;
-  const over = mode && !(drive && drive.pending) ? o.people.map(x => ({ p: x, why: overWhy(t, x, mode, leg, cur) })).filter(x => x.why) : [];
+  const over = mode && !(drive && drive.pending) ? o.people.map(x => ({ p: x, why: overWhy(t, x, mode, leg, cur, k) })).filter(x => x.why) : [];
   return { o, n, drive, fly, mode, auto: !pick, over, min: use && !use.pending ? use.min : null, pp: use && !use.pending ? use.pp : null, cost: use && !use.pending ? use.cost : null, pending: !!(drive && drive.pending) };
 }
 /* travel limits: the organizer (main driver) sets the trip's limits; anyone can set their own instead */
@@ -1377,22 +1377,31 @@ function limitsOf(t, p) {
   return { drive: pick('drive'), fly: pick('fly'), trip: pick('trip') };
 }
 const hasLimits = t => !!(tv(t).maxDrive || tv(t).maxFly || tv(t).maxTrip || people(t).some(p => p.lim && Object.values(p.lim).some(v => num(v) > 0)));
+// beach stretch: beach stays may take a longer drive (up to beachX times each person's drive limit)
+const BEACH_RE = /beach|ocean ?front|ocean ?views?|gulf ?front|gulf views?|sound ?front|seaside|oceanside|by the sea|coastal/i;
+const beachX = t => { const v = num((t.meta.travel || {}).beachX); return v > 1 ? v : 0; };
+const isBeach = x => !!(x && (x.beach || BEACH_RE.test([x.name, x.title, x.about, x.kind, x.place, x.city, x.address].filter(Boolean).join(' '))));
+const stretchOf = (t, x) => beachX(t) && isBeach(x) ? beachX(t) : 1;
+const foundSum = (t, x) => x.lat != null ? travelSum(t, [x.lat, x.lng], stretchOf(t, x)) : null;
+const staySum = (t, s) => travelSum(t, stayPt(s), stretchOf(t, s));
 // why this way of travelling is past a person's limit ('' when it's fine)
-function overWhy(t, p, mode, leg, cur) {
+function overWhy(t, p, mode, leg, cur, k = 1) {
   const L = limitsOf(t, p);
-  if (mode === 'drive') { const d = leg.drive; if (!d || d.pending || d.min == null) return d && d.pending ? '' : 'no road route'; return L.drive && d.min > L.drive * 60 ? `${fmtMin(d.min)} drive is past ${fmtMin(L.drive * 60)}` : ''; }
+  if (mode === 'drive') { const d = leg.drive; if (!d || d.pending || d.min == null) return d && d.pending ? '' : 'no road route'; return L.drive && d.min > L.drive * k * 60 ? `${fmtMin(d.min)} drive is past ${fmtMin(L.drive * k * 60)}${k > 1 ? ' (beach stretch)' : ''}` : ''; }
   const f = leg.fly; if (!f) return 'no flight option';
   if (L.fly && f.fare > L.fly) return `about ${mny(f.fare, cur)} flight is past ${mny(L.fly, cur)}`;
   if (L.trip && f.air > L.trip * 60) return `${fmtMin(f.air)} flight is past ${fmtMin(L.trip * 60)}`;
   return '';
 }
 // everyone getting to one place: average and longest trip, and the group's travel cost
-function travelSum(t, p) {
+function travelSum(t, p, k = 1) {
   if (!p) return null;
-  const legs = origins(t).map(o => legFor(t, o, p));
+  const legs = origins(t).map(o => legFor(t, o, p, 0, k));
   if (!legs.length) return null;
+  // a beach stay that only fits because of the beach stretch
+  const stretched = k > 1 && legs.some(l => l.mode === 'drive' && l.drive && l.drive.min != null && l.o.people.some(x => { const L = limitsOf(t, x); return L.drive && l.drive.min > L.drive * 60; }));
   const ok = legs.filter(l => l.min != null), n = sum(ok.map(l => l.n));
-  return { legs, pending: legs.some(l => l.pending), n, missing: people(t).filter(x => !personPt(x)).length,
+  return { legs, stretched, pending: legs.some(l => l.pending), n, missing: people(t).filter(x => !personPt(x)).length,
     avg: n ? sum(ok.map(l => l.min * l.n)) / n : null, max: ok.length ? Math.max(...ok.map(l => l.min)) : null,
     cost: ok.length ? sum(ok.map(l => l.cost)) : null, pp: n ? sum(ok.map(l => l.cost)) / n : null,
     fly: sum(ok.filter(l => l.mode === 'fly').map(l => l.n)), drive: sum(ok.filter(l => l.mode === 'drive').map(l => l.n)),
@@ -1407,7 +1416,7 @@ function travelBlock(t, s) {
   if (!any) return `<h3 class="mt2">Getting there</h3><div class="small muted">Add where everyone is coming from to see miles, drive and flight times, and what it costs. <button class="btn sm ghost" data-act="tab" data-v="people">Add on People</button></div>`;
   const p = stayPt(s);
   if (!p) return `<h3 class="mt2">Getting there</h3><div class="small muted">${stayGeoQ(s) ? (TR.geoFail.has(stayGeoQ(s)) ? 'Couldn’t find this place on the map. Add its town or address (Edit) to see travel times.' : 'Finding this place on the map…') : 'Add its town or address (Edit) to see travel times.'}</div>`;
-  const x = travelSum(t, p), S = tv(t), pp = perPerson(t, s);
+  const x = travelSum(t, p, stretchOf(t, s)), S = tv(t), pp = perPerson(t, s);
   const row = (l, ic, on, body, act) => `<div class="tleg ${on ? 'on' : ''}"><button class="tpick" data-act="tvmode" data-v="${esc(l.o.key)}" data-m="${act}" ${on ? 'aria-pressed="true"' : ''} title="${act === 'drive' ? 'They’ll drive' : 'They’ll fly'}">${ic}</button><div>${body}</div></div>`;
   return `<h3 class="mt2">Getting there</h3>
   <div class="tlist">${x.legs.map(l => `<div class="tgrp"><div class="small"><b>From ${esc(l.o.label)}</b> <span class="muted">· ${esc(l.o.people.map(q => q.name).join(', '))}</span></div>
@@ -1416,7 +1425,7 @@ function travelBlock(t, s) {
     ${l.over.length ? `<div class="note bad tiny mt" style="padding:6px 10px">Past travel limits: ${l.over.map(v => `<b>${esc(v.p.name)}</b> (${esc(v.why)})`).join(', ')}</div>` : ''}
   </div>`).join('')}</div>
   ${x.avg != null ? `<table class="small mt"><tr><td class="muted">Average trip</td><td class="num">${fmtMin(x.avg)}</td></tr><tr><td class="muted">Longest trip</td><td class="num">${fmtMin(x.max)}</td></tr><tr><td class="muted">Travel for the group</td><td class="num">${mny(x.cost, cur)}</td></tr><tr><td class="muted">Travel per person</td><td class="num">${mny(x.pp, cur)}</td></tr>${pp != null ? `<tr><td class="b">Stay + travel per person</td><td class="num b">${mny(pp + x.pp, cur)}</td></tr>` : ''}</table>` : ''}
-  <div class="tiny muted mt">${x.missing ? `${x.missing === 1 ? '1 person hasn’t' : x.missing + ' people haven’t'} said where they’re coming from. ` : ''}StayRank picks the faster way that stays within everyone’s travel limits, unless you tap 🚗 or ✈️ to choose. Costs use gas at ${money(S.gas, cur, 2)}, ${S.mpg} mpg, ${S.perCar} per car and rentals at ${money(S.rental, cur)}/day (change on People). Fares are typical prices for the distance; check real ones with “flights”. Places © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors · drive times by OSRM · airports from OurAirports.</div>`;
+  <div class="tiny muted mt">${stretchOf(t, s) > 1 ? `🏖 A beach stay: drives up to ${stretchOf(t, s)}× each person’s limit are OK (Find stays). ` : ''}${x.missing ? `${x.missing === 1 ? '1 person hasn’t' : x.missing + ' people haven’t'} said where they’re coming from. ` : ''}StayRank picks the faster way that stays within everyone’s travel limits, unless you tap 🚗 or ✈️ to choose. Costs use gas at ${money(S.gas, cur, 2)}, ${S.mpg} mpg, ${S.perCar} per car and rentals at ${money(S.rental, cur)}/day (change on People). Fares are typical prices for the distance; check real ones with “flights”. Places © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors · drive times by OSRM · airports from OurAirports.</div>`;
 }
 // travel settings and "coming from" help on the People tab
 function travelCard(t) {
@@ -1471,11 +1480,12 @@ function mountMaps() {
       m.layer = L.layerGroup().addTo(m.map);
     }
     m.map.invalidateSize();
-    const sig = JSON.stringify([data.circle, data.homes.map(h => [h.label, h.pt]), data.pins.map(p => [p.id, p.label, p.cls, p.pt])]);
+    const sig = JSON.stringify([data.circle, data.circle2, data.homes.map(h => [h.label, h.pt]), data.pins.map(p => [p.id, p.label, p.cls, p.pt])]);
     if (sig !== m.sig) {
       m.sig = sig; m.layer.clearLayers();
       const icon = (cls, html) => L.divIcon({ className: 'pin ' + cls, html: `<span>${html}</span>`, iconSize: null });
       if (data.circle) L.circle(data.circle.pt, { radius: data.circle.miles * 1609.34, color: matchMedia('(prefers-color-scheme: dark)').matches ? '#3fb8a8' : '#0f6e64', weight: 1.5, dashArray: '6 6', fillOpacity: .05 }).addTo(m.layer);
+      if (data.circle2) L.circle(data.circle2.pt, { radius: data.circle2.miles * 1609.34, color: '#e0a030', weight: 1.5, dashArray: '2 6', fill: false }).addTo(m.layer);
       data.homes.forEach(h => L.marker(h.pt, { icon: icon('home' + (h.main ? ' main' : ''), h.main ? '🏠★' : '🏠'), zIndexOffset: -1000, keyboard: false }).bindPopup(`<b>${esc(h.label)}</b><br>${esc(h.who)}`).addTo(m.layer));
       data.pins.forEach(p => L.marker(p.pt, { icon: icon(p.cls, esc(p.label)), title: p.title, riseOnHover: true }).bindPopup(p.popup, { maxWidth: 260 }).addTo(m.layer));
     }
@@ -1491,15 +1501,15 @@ const homePins = t => origins(t).map(o => ({ pt: o.pt, label: o.label, who: o.pe
 function findMap(t, f, items, dt) {
   const n = splitCount(t), cur = t.meta.currency, c = f.where === 'reach' && reachCenter(t, f), h = tv(t).maxDrive;
   const pins = items.filter(x => x.lat != null).map(x => {
-    const have = addedStay(t, x), pp = x.total != null && dt ? x.total / n : x.total, tx = travelSum(t, [x.lat, x.lng]);
+    const have = addedStay(t, x), pp = x.total != null && dt ? x.total / n : x.total, tx = foundSum(t, x);
     return { id: x.id, pt: [x.lat, x.lng], cls: have ? 'have' : '', label: (have ? '✓ ' : '') + (pp != null ? mny(pp, cur) : '•'), title: x.name,
       popup: `<div class="mpop"><b>${esc(x.name)}</b><div class="tiny">${esc([x.kind, x.place].filter(Boolean).join(' in ') || x.about || '')}</div><div class="small">${pp != null ? `<b>${mny(pp, cur)}</b>${dt ? ' /person' : ' /night'}` : ''}${x.rating ? ` · ★ ${x.rating.toFixed(2)}` : ''}${x.bedrooms != null ? ` · ${plural(x.bedrooms, 'bedroom')}` : ''}</div>${tx && tx.avg != null ? `<div class="tiny">${tripIcon(tx)} ${fmtMin(tx.avg)} avg trip</div>` : ''}<div class="row" style="gap:6px;margin-top:6px">${have ? `<button class="btn sm ghost" data-act="detail" data-v="${have.id}">✓ Added</button>` : `<button class="btn sm" data-act="findadd" data-v="${esc(x.id)}">Add</button>`}<button class="btn sm ghost" data-act="findscroll" data-v="${esc(x.id)}">In list</button></div></div>` };
   });
-  return `<div class="mt">${mapSlot('find', { pins, homes: homePins(t), circle: c && h ? { pt: c.pt, miles: reachMiles(h) } : null, fitKey: (UI.modal.data.key || '') + '|' + (f.rsort || '') + (f.feat || []).join(), fitHomes: false }, 300)}</div>`;
+  return `<div class="mt">${mapSlot('find', { pins, homes: homePins(t), circle: c && h ? { pt: c.pt, miles: reachMiles(h) } : null, circle2: c && h && beachX(t) ? { pt: c.pt, miles: h * beachX(t) * 60 / 1.25 } : null, fitKey: (UI.modal.data.key || '') + '|' + (f.rsort || '') + (f.feat || []).join(), fitHomes: false }, 300)}</div>`;
 }
 function staysMap(t, ss, pos) {
   const cur = t.meta.currency;
-  const pins = ss.filter(s => stayPt(s)).map(s => { const pp = perPerson(t, s), tx = travelSum(t, stayPt(s)), r = pos[s.id];
+  const pins = ss.filter(s => stayPt(s)).map(s => { const pp = perPerson(t, s), tx = staySum(t, s), r = pos[s.id];
     return { id: s.id, pt: stayPt(s), cls: s.status === 'out' ? 'out' : t.meta.decidedId === s.id ? 'have' : '', label: (r ? '#' + r.i + ' ' : '') + (pp != null ? mny(pp, cur) : ''), title: s.title,
       popup: `<div class="mpop"><b>${esc(s.title)}</b><div class="tiny">${esc([s.city, s.state].filter(Boolean).join(', '))}</div><div class="small">${pp != null ? `<b>${mny(pp, cur)}</b> /person` : ''}${num(s.rating) ? ` · ★ ${num(s.rating).toFixed(2)}` : ''}</div>${tx && tx.avg != null ? `<div class="tiny">${tripIcon(tx)} ${fmtMin(tx.avg)} avg trip</div>` : ''}<button class="btn sm mt" data-act="detail" data-v="${s.id}">Details</button></div>` }; });
   const missing = ss.length - pins.length;
@@ -1540,11 +1550,22 @@ function reachCenters(t) {
 const reachCenter = (t, f) => { const cs = reachCenters(t); return cs.find(c => c.k === f.center) || cs[0] || null; };
 const reachMiles = h => h * 60 / 1.45; // straight-line miles a drive of h hours usually covers (roads wind, and the search area is a square)
 function reachBox(c, h) { const r = reachMiles(h), dl = r / 69, dg = r / (69 * Math.max(.2, Math.cos(c.pt[0] * Math.PI / 180))); return { ne_lat: (c.pt[0] + dl).toFixed(4), ne_lng: (c.pt[1] + dg).toFixed(4), sw_lat: (c.pt[0] - dl).toFixed(4), sw_lng: (c.pt[1] - dg).toFixed(4) }; }
+// beach towns searched by name when the beach stretch is on (coast and Great Lakes; [place, lat, lng])
+const BEACHES = 'South Padre Island, TX|26.10|-97.17;Port Aransas, TX|27.83|-97.06;Galveston, TX|29.30|-94.80;Grand Isle, LA|29.24|-90.00;Biloxi, MS|30.40|-88.89;Dauphin Island, AL|30.25|-88.11;Gulf Shores, AL|30.25|-87.70;Orange Beach, AL|30.29|-87.57;Pensacola Beach, FL|30.33|-87.14;Navarre Beach, FL|30.38|-86.86;Fort Walton Beach, FL|30.40|-86.62;Destin, FL|30.39|-86.50;Santa Rosa Beach, FL|30.37|-86.23;Panama City Beach, FL|30.18|-85.81;Mexico Beach, FL|29.94|-85.42;Cape San Blas, FL|29.70|-85.33;St. George Island, FL|29.66|-84.86;Clearwater Beach, FL|27.98|-82.83;St. Pete Beach, FL|27.73|-82.74;Anna Maria Island, FL|27.53|-82.73;Siesta Key, FL|27.27|-82.55;Venice, FL|27.10|-82.45;Fort Myers Beach, FL|26.45|-81.95;Sanibel, FL|26.44|-82.10;Naples, FL|26.14|-81.79;Marco Island, FL|25.94|-81.72;Key Largo, FL|25.09|-80.44;Islamorada, FL|24.92|-80.63;Marathon, FL|24.71|-81.09;Key West, FL|24.56|-81.78;Miami Beach, FL|25.79|-80.13;Fort Lauderdale, FL|26.12|-80.10;Delray Beach, FL|26.46|-80.07;Jupiter, FL|26.93|-80.09;Vero Beach, FL|27.64|-80.36;Cocoa Beach, FL|28.32|-80.61;New Smyrna Beach, FL|29.03|-80.93;Daytona Beach, FL|29.21|-81.02;Flagler Beach, FL|29.48|-81.13;St. Augustine Beach, FL|29.85|-81.27;Jacksonville Beach, FL|30.29|-81.39;Amelia Island, FL|30.67|-81.46;Jekyll Island, GA|31.07|-81.42;St. Simons Island, GA|31.15|-81.37;Tybee Island, GA|32.00|-80.85;Hilton Head Island, SC|32.22|-80.75;Edisto Beach, SC|32.50|-80.30;Kiawah Island, SC|32.61|-80.08;Folly Beach, SC|32.66|-79.94;Isle of Palms, SC|32.79|-79.75;Pawleys Island, SC|33.43|-79.12;Myrtle Beach, SC|33.69|-78.89;North Myrtle Beach, SC|33.82|-78.68;Ocean Isle Beach, NC|33.89|-78.43;Oak Island, NC|33.92|-78.16;Carolina Beach, NC|34.04|-77.89;Wrightsville Beach, NC|34.21|-77.80;Topsail Beach, NC|34.37|-77.63;Emerald Isle, NC|34.68|-77.00;Atlantic Beach, NC|34.70|-76.74;Ocracoke, NC|35.11|-75.98;Rodanthe, NC|35.59|-75.47;Nags Head, NC|35.96|-75.62;Kill Devil Hills, NC|36.03|-75.68;Duck, NC|36.17|-75.75;Corolla, NC|36.38|-75.83;Virginia Beach, VA|36.85|-75.98;Chincoteague, VA|37.93|-75.38;Ocean City, MD|38.36|-75.08;Bethany Beach, DE|38.54|-75.06;Rehoboth Beach, DE|38.72|-75.08;Cape May, NJ|38.94|-74.91;Wildwood, NJ|38.99|-74.81;Ocean City, NJ|39.28|-74.57;Long Beach Island, NJ|39.56|-74.24;Seaside Heights, NJ|39.94|-74.07;Point Pleasant Beach, NJ|40.09|-74.05;Southampton, NY|40.88|-72.39;Montauk, NY|41.04|-71.95;Westerly, RI|41.31|-71.85;Narragansett, RI|41.43|-71.46;Falmouth, MA|41.55|-70.61;Oak Bluffs, MA|41.45|-70.56;Hyannis, MA|41.65|-70.29;Chatham, MA|41.68|-69.96;Provincetown, MA|42.05|-70.19;Nantucket, MA|41.28|-70.10;Hampton Beach, NH|42.91|-70.81;Ogunquit, ME|43.25|-70.60;Kennebunkport, ME|43.36|-70.48;Old Orchard Beach, ME|43.52|-70.38;Bar Harbor, ME|44.39|-68.20;Michigan City, IN|41.71|-86.90;South Haven, MI|42.40|-86.27;Saugatuck, MI|42.65|-86.20;Holland, MI|42.79|-86.11;Grand Haven, MI|43.06|-86.23;Ludington, MI|43.95|-86.45;Traverse City, MI|44.76|-85.62;Petoskey, MI|45.37|-84.96;Sister Bay, WI|45.19|-87.12;Put-in-Bay, OH|41.65|-82.82;Sandusky, OH|41.45|-82.71;Erie, PA|42.13|-80.09;Pacific Beach, San Diego, CA|32.80|-117.25;Encinitas, CA|33.04|-117.29;Carlsbad, CA|33.16|-117.35;Oceanside, CA|33.20|-117.38;Laguna Beach, CA|33.54|-117.78;Newport Beach, CA|33.62|-117.93;Huntington Beach, CA|33.66|-118.00;Malibu, CA|34.03|-118.78;Santa Barbara, CA|34.42|-119.70;Pismo Beach, CA|35.14|-120.64;Morro Bay, CA|35.37|-120.85;Cambria, CA|35.56|-121.08;Carmel-by-the-Sea, CA|36.56|-121.92;Santa Cruz, CA|36.97|-122.03;Half Moon Bay, CA|37.46|-122.43;Bodega Bay, CA|38.33|-123.05;Mendocino, CA|39.31|-123.80;Brookings, OR|42.05|-124.28;Bandon, OR|43.12|-124.41;Florence, OR|43.98|-124.10;Newport, OR|44.64|-124.05;Lincoln City, OR|44.96|-124.02;Pacific City, OR|45.20|-123.96;Cannon Beach, OR|45.89|-123.96;Seaside, OR|45.99|-123.92;Long Beach, WA|46.35|-124.05;Ocean Shores, WA|46.97|-124.16'.split(';').map(x => { const [n, a, b] = x.split('|'); return [n, +a, +b]; });
+// the nearest few beach towns within the stretched drive, at least 30 miles apart
+function beachTowns(t, f) {
+  const c = f.where === 'reach' && reachCenter(t, f), h = tv(t).maxDrive, k = beachX(t);
+  if (!c || !h || !k) return [];
+  const out = [];
+  BEACHES.map(b => ({ b, d: hav(c.pt, [b[1], b[2]]) })).filter(x => x.d <= h * k * 60 / 1.25).sort((a, b) => a.d - b.d)
+    .forEach(({ b }) => { if (out.length < 8 && !out.some(y => hav([y[1], y[2]], [b[1], b[2]]) < 30)) out.push(b); });
+  return out;
+}
 const guestsOf = (t, f) => num(f.adults) || headcount(t) || 2;
 function findQuery(t, f, d) {
   const q = new URLSearchParams({ adults: guestsOf(t, f) });
   const c = f.where === 'reach' && reachCenter(t, f), h = tv(t).maxDrive;
-  if (c && h) Object.entries(reachBox(c, h)).forEach(([k, v]) => q.set(k, v)); else q.set('place', f.place.trim());
+  if (c && h) { Object.entries(reachBox(c, h)).forEach(([k, v]) => q.set(k, v)); if (beachX(t)) q.set('beach', beachX(t)); } else q.set('place', f.place.trim());
   if (d) { q.set('check_in', d.ci); q.set('check_out', d.co); }
   if (num(f.budget)) q.set('price_max', Math.round(num(f.budget) * splitCount(t)));
   if (num(f.minBr)) q.set('min_bedrooms', num(f.minBr));
@@ -1571,7 +1592,7 @@ async function runSearch(t, f, d, more, onPart) {
   const q = findQuery(t, f, d), key = q.toString();
   let cur = FINDR.cache[key];
   if (!more && cur && !cur.err && !cur.partial) return cur;
-  if (!more || !cur) cur = FINDR.cache[key] = { key, items: [], tiles: searchTiles(t, f).map(b => ({ b, next: '', first: true })), at: now() };
+  if (!more || !cur) cur = FINDR.cache[key] = { key, items: [], tiles: searchTiles(t, f).map(b => ({ b, next: '', first: true })).concat(beachTowns(t, f).map(b => ({ town: b[0], next: '', first: true }))), at: now() };
   const jobs = cur.tiles.filter(x => more ? x.next : x.first);
   let fails = 0, lastErr = '', i = 0;
   cur.partial = true; cur.moreErr = '';
@@ -1579,13 +1600,18 @@ async function runSearch(t, f, d, more, onPart) {
     while (i < jobs.length) {
       const tl = jobs[i++], qq = new URLSearchParams(q);
       if (tl.b) Object.entries(tl.b).forEach(([k, v]) => qq.set(k, v));
+      if (tl.town) { ['ne_lat', 'ne_lng', 'sw_lat', 'sw_lng', 'beach'].forEach(k => qq.delete(k)); qq.set('place', tl.town); }
       if (more) qq.set('cursor', tl.next);
       let j = null, status = 0;
       try { const r = await fetch(syncUrl() + '/v1/search?' + qq, { cache: 'no-store' }); status = r.status; j = await r.json().catch(() => null); } catch { status = -1; }
       tl.first = false;
       if (!j || !j.ok) { fails++; tl.next = ''; lastErr = status === -1 ? 'Couldn’t reach the StayRank lookup service. Check your connection and try again.' : j && j.error === 'no_place' ? 'Type a town, region or address to search.' : 'Airbnb didn’t answer this time. Try again in a minute, or use the links below.'; continue; }
       const ids = new Set(cur.items.map(x => x.id));
-      j.items.forEach(x => { if (!ids.has(x.id)) { x.order = cur.items.length; cur.items.push(x); ids.add(x.id); } });
+      j.items.forEach(x => {
+        if (tl.town) x.beach = tl.town;
+        if (!ids.has(x.id)) { x.order = cur.items.length; cur.items.push(x); ids.add(x.id); }
+        else if (tl.town) { const y = cur.items.find(i => i.id === x.id); if (y) y.beach = tl.town; }
+      });
       tl.next = j.next || ''; cur.url = cur.url || j.url; cur.nights = j.nights;
       if (onPart) onPart();
     }
@@ -1624,6 +1650,7 @@ async function compareDates() {
 function stayFromFound(t, x, dt) {
   const s = { id: uid(), created: now(), addedBy: meId(t), status: 'idea', title: x.name, platform: 'Airbnb', url: x.url, photo: x.photo, type: String(x.kind || '').toLowerCase(), city: x.place, bedrooms: x.bedrooms, beds: x.beds, baths: x.baths, rating: x.rating, reviews: x.reviews || null };
   if (x.superhost) s.superhost = true;
+  if (x.beach) s.beach = x.beach;
   if (x.freeCancel) s.cancel = 'Free cancellation';
   if (x.lat != null && x.lng != null) { s.lat = x.lat; s.lng = x.lng; }
   if (x.total != null) {
@@ -1686,6 +1713,7 @@ const FEATURES = [
   ['Lakefront', /lake ?front|on the lake|lakeside|lake access|lake house|on lake\b|private dock|boat dock|boat slip/i],
   ['Riverfront', /river ?front|on the river|riverside|river access|creek ?front|creekside|on the creek|streamside/i],
   ['Beachfront', /beach ?front|ocean ?front|on the beach|steps to (the )?beach|beach access|oceanview|ocean view/i],
+  ['Near the beach', /beach|ocean ?front|ocean ?views?|gulf ?front|gulf views?|sound ?front|seaside|oceanside|by the sea|coastal/i],
   ['Waterfront', /water ?front|lake ?front|river ?front|creek ?front|beach ?front|ocean ?front|on the (lake|river|water|creek)|dock/i],
   ['Mountain views', /mountain views?|mtn\.? views?|mountain vista|long[- ]range|ridge ?top|panoramic|sweeping views|blue ridge views|smoky mountain views|views!?$/i],
   ['Lake or water views', /(lake|water|river|ocean|bay) views?/i],
@@ -1716,7 +1744,7 @@ function viewItems(t, f, list) {
     if (num(f.maxPP) && x.total != null && x.total / splitCount(t) > num(f.maxPP)) return false;
     return true;
   });
-  const trip = x => { const tx = x.lat != null ? travelSum(t, [x.lat, x.lng]) : null; return tx && tx.avg != null ? tx.avg : 1e9; };
+  const trip = x => { const tx = foundSum(t, x); return tx && tx.avg != null ? tx.avg : 1e9; };
   const by = {
     best: (a, b) => (want.length ? featsOf(b).filter(k => want.includes(k)).length - featsOf(a).filter(k => want.includes(k)).length : 0) || (a.order ?? 0) - (b.order ?? 0),
     price: (a, b) => (a.total ?? 1e9) - (b.total ?? 1e9),
@@ -1730,8 +1758,8 @@ function viewItems(t, f, list) {
 function foundCard(t, x, dt, res, cmp) {
   const cur = t.meta.currency, have = addedStay(t, x), n = splitCount(t);
   const pp = x.total != null ? x.total / n : null, over = num(findPrefs(t).budget) && dt && pp > num(findPrefs(t).budget);
-  const tx = x.lat != null ? travelSum(t, [x.lat, x.lng]) : null;
-  const far = tooFarPill(tx);
+  const tx = foundSum(t, x);
+  const far = tooFarPill(tx) || (tx && tx.stretched ? '<span class="pill" title="Past the usual drive limit, within the beach stretch">🏖 Longer drive, it’s the beach</span>' : '');
   const pic = x.photo ? `<img src="${esc(x.photo.replace(/\?.*$/, '') + '?im_w=480')}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
   const facts = [x.bedrooms != null ? plural(x.bedrooms, 'bedroom') : '', x.beds != null ? plural(x.beds, 'bed') : '', x.baths != null ? plural(x.baths, 'bath') : ''].filter(Boolean).join(' · ');
   const others = cmp ? findDates(t).filter(o => o.k !== (dt && dt.k)).map(o => { const y = (cmp[o.k] && cmp[o.k].items || []).find(i => i.id === x.id); return `<span>${fmtDate(o.ci, { month: 'short', day: 'numeric' })}: <b>${y && y.total != null ? money(y.total / n, cur) : '—'}</b></span>`; }).join('') : '';
@@ -1758,6 +1786,13 @@ function limitInputs(t) {
     ${box('maxDrive', '🚗 Longest drive', 'h', 'none')}${box('maxFly', '✈️ Most for a flight', '$', 'none')}${box('maxTrip', '✈️ Longest flight', 'h', 'none')}
     <div class="tiny muted" style="align-self:end;padding-bottom:9px">${own.length ? `${esc(own.map(p => p.name).join(', '))} set${own.length === 1 ? 's' : ''} their own (People tab).` : 'Each person can set their own on People.'}</div>`;
 }
+// let beach stays take a longer drive, and search beach towns out that far
+function beachInputs(t, f) {
+  const k = beachX(t), h = tv(t).maxDrive, towns = k ? beachTowns(t, f) : [];
+  return `<div class="row mt" style="gap:8px;align-items:center"><label class="small b" for="fd-beach">🏖 Beach stays</label>
+    <select id="fd-beach" data-act="tvset" data-v="beachX" style="width:auto">${[[0, 'Same drive limit as everything else'], [1.5, 'Up to 1.5× the drive'], [2, 'Up to 2× the drive'], [2.5, 'Up to 2.5× the drive'], [3, 'Up to 3× the drive']].map(([v, l]) => `<option value="${v}" ${(k || 0) === v ? 'selected' : ''}>${l}${v && h ? ` (${fmtMin(h * v * 60)})` : ''}</option>`).join('')}</select></div>
+    <div class="tiny muted">${!k ? 'Allow a longer drive for a stay at the beach. Everything else keeps the normal limit.' : `A beach stay can be up to ${k}× anyone’s drive limit${h ? ` (${fmtMin(h * k * 60)} with the ${fmtMin(h * 60)} limit)` : ''}; everything else keeps the normal limit. Flights don’t change.${f.where === 'reach' ? (towns.length ? ` The search also looks in ${esc(towns.map(b => b[0].replace(/, [A-Z]{2}$/, '')).join(', '))}.` : h ? ' No beach towns are within that drive.' : '') : ''}`}</div>`;
+}
 function reachInputs(t, f) {
   const cs = reachCenters(t), c = reachCenter(t, f), h = tv(t).maxDrive;
   if (!cs.length) return `<div class="wall note small">Add where people are coming from on the People tab, then StayRank can search everywhere within your drive limit. <button class="btn sm ghost" data-act="tab" data-v="people">Go to People</button></div>`;
@@ -1769,7 +1804,7 @@ function mFind(d) {
   const sel = dates.find(x => x.k === f.dates) || dates[0] || null;
   const res = d.key && FINDR.cache[d.key], all = res ? res.items : [];
   const limOn = hasLimits(t) && origins(t).length, hideFar = limOn && f.hideFar !== false;
-  const near = hideFar ? all.filter(x => x.lat == null || !(tx => tx && (tx.over.length || tx.noWay.length))(travelSum(t, [x.lat, x.lng]))) : all;
+  const near = hideFar ? all.filter(x => x.lat == null || !(tx => tx && (tx.over.length || tx.noWay.length))(foundSum(t, x))) : all;
   const hidden = all.length - near.length;
   const items = viewItems(t, f, near), filtered = near.length - items.length;
   // who the hidden ones are too far for, so the group knows whose limit to look at
@@ -1778,7 +1813,7 @@ function mFind(d) {
   const byHome = {};
   if (hidden) all.forEach(x => {
     if (x.lat == null || items.includes(x)) return;
-    travelSum(t, [x.lat, x.lng]).legs.forEach(l => {
+    foundSum(t, x).legs.forEach(l => {
       if (!l.over.length && l.mode) return;
       const h = byHome[l.o.key] = byHome[l.o.key] || { label: l.o.label, names: new Set(), n: 0, why: '' };
       h.n++; (l.over.length ? l.over.map(v => v.p) : l.o.people).forEach(q => h.names.add(q.name));
@@ -1804,6 +1839,7 @@ function mFind(d) {
     <div><label class="f" for="fd-minBeds">Min beds</label><input id="fd-minBeds" type="number" inputmode="numeric" min="0" data-fd="minBeds" value="${esc(f.minBeds || '')}" placeholder="Any"></div>
   </div>
   ${hasLimits(t) || f.where === 'reach' ? `<div class="fgrid mt">${limitInputs(t)}</div>` : `<details class="mt"><summary class="small">Travel limits</summary><div class="fgrid mt">${limitInputs(t)}</div></details>`}
+  ${f.where === 'reach' || hasLimits(t) ? beachInputs(t, f) : ''}
   ${num(f.budget) ? `<div class="tiny muted mt">Up to ${money(num(f.budget) * n, cur)} for the whole stay, split ${n} ways.</div>` : ''}
   <label class="f mt">Must have</label>
   <div class="row" style="gap:4px">${AIRBNB_FILTERS.map(a => `<button class="chip ${f.am.includes(a) ? 'g' : ''}" style="padding-right:10px;cursor:pointer;border:0" data-act="findam" data-v="${esc(a)}" aria-pressed="${f.am.includes(a)}">${esc(a)}</button>`).join('')}</div>
@@ -1950,7 +1986,7 @@ function vCompare(t) {
   ];
   ensureTravel(t, sel);
   if (origins(t).length) {
-    const tx = {}; sel.forEach(s => tx[s.id] = travelSum(t, stayPt(s)) || {});
+    const tx = {}; sel.forEach(s => tx[s.id] = staySum(t, s) || {});
     rows.splice(3, 0,
       ['Average trip', s => tx[s.id].avg ?? null, 'min', v => fmtMin(v)],
       ['Longest trip', s => tx[s.id].max ?? null, 'min', v => fmtMin(v)],

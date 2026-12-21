@@ -77,9 +77,13 @@ The limits also drive the search. In Find stays, **Within our travel limits** se
 
 Airbnb only returns about 20 popular stays for a large area, so the app splits the area into a 3 by 3 grid and searches each square, nearest first, three at a time. Results show up as they arrive and are merged, so stays close to home are found as well as ones near the edge.
 
+### Beach stays (a longer drive is OK)
+
+**🏖 Beach stays** lets a beach stay take a longer drive than everything else: 1.5×, 2×, 2.5× or 3× each person's drive limit (for example 6h with a 3h limit). Flight limits don't change. A stay counts as a beach stay when its name, description or town mentions the beach or the ocean, or when it was found in a beach-town search. With **Within our travel limits**, the search also looks in up to 8 beach towns (coast and Great Lakes) within the longer drive, and the map shows that range as an orange dotted ring. Stays that only fit because of the longer drive are marked "🏖 Longer drive, it's the beach". The setting is saved with the trip, so the Stays tab uses it too.
+
 ### Look for, sort, filter and map
 
-- **Look for** chips (lakefront, riverfront, beachfront, waterfront, mountain views, water views, basement, pool table, game room, theater room, fire pit, hot tub, pool, dock or kayaks, sauna, secluded, near town, large group) match words in each listing's title and description. Matching stays rank first, with the matches shown on each card. Tick **Must have all** to show only stays with every chosen feature.
+- **Look for** chips (lakefront, riverfront, beachfront, near the beach, waterfront, mountain views, water views, basement, pool table, game room, theater room, fire pit, hot tub, pool, dock or kayaks, sauna, secluded, near town, large group) match words in each listing's title and description. Matching stays rank first, with the matches shown on each card. Tick **Must have all** to show only stays with every chosen feature.
 - **Sort** by best match, price, trip time, closest to home, rating or beds. **Filter** by rating, price per person, free cancellation and guest favorites.
 - **Map** shows the results with price pins, everyone's homes and the drive-limit circle. Tap a pin to add the stay. The Stays tab has its own map (the 🗺 Map button) with each stay's rank and price. Maps use Leaflet (bundled in `vendor/leaflet`, BSD-2-Clause) and OpenStreetMap tiles.
 

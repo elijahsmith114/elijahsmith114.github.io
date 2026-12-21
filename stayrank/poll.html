@@ -43,6 +43,14 @@ select,input[type=text]{width:100%;padding:12px;border:1px solid var(--line);bor
 .status{min-height:22px;margin-top:10px;text-align:center}
 .btn{padding:11px 16px;border-radius:10px;border:0;background:var(--accent);color:var(--accent-ink);font-weight:700;cursor:pointer}
 .link{background:none;border:0;color:var(--accent);padding:0;cursor:pointer;text-decoration:underline}
+.dgrid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}
+.dgrid>div{min-width:0}
+.dwrap{position:relative}.dph{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+/* iOS Safari gives date boxes a fixed width and no placeholder: make them fill the row and look like the other fields */
+.din{display:block;width:100%;max-width:100%;min-width:0;min-height:48px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);-webkit-appearance:none;appearance:none;text-align:left}
+.din::-webkit-date-and-time-value{text-align:left}
+.din.empty::-webkit-datetime-edit{color:transparent}
+@media (min-width:430px){.dgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -128,8 +136,8 @@ function draw() {
   const sugCard = mine && mine.picked && !amOrg ? `<div class="card"><div class="b">Suggest other dates</div><div class="small" style="margin-top:6px">Your suggestion, <b>${fmt(mine.checkIn)} → ${fmt(mine.checkOut)}</b>, was picked for the trip. 🎉</div></div>` : `<div class="card"><div class="b">Suggest other dates</div>
     <div class="tiny muted">${amOrg ? 'As the organizer you can add as many as you like.' : mine ? 'You can suggest one set of dates. Suggesting new ones replaces yours, and the votes on it are cleared.' : 'Don’t see dates that work? You can suggest one set of dates for everyone to vote on.'}</div>
     ${mine ? `<div class="small" style="margin-top:8px">Your suggestion: <b>${fmt(mine.checkIn)} → ${fmt(mine.checkOut)}</b> <button class="link" id="unsug">Remove it</button></div>` : ''}
-    <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px"><div><label class="f" for="sin">Check-in</label><input type="date" id="sin" min="${today()}" value="${esc(sIn)}" style="width:100%;min-width:0;padding:10px 8px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)"></div>
-      <div><label class="f" for="sout">Check-out</label><input type="date" id="sout" min="${esc(sIn ? addDays(sIn, 1) : today())}" value="${esc(sOut)}" style="width:100%;min-width:0;padding:10px 8px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)"></div></div>
+    <div class="dgrid"><div><label class="f" for="sin">Check-in</label><div class="dwrap"><input type="date" id="sin" min="${today()}" value="${esc(sIn)}" class="din${sIn ? '' : ' empty'}">${sIn ? '' : '<span class="dph">Pick a date</span>'}</div></div>
+      <div><label class="f" for="sout">Check-out</label><div class="dwrap"><input type="date" id="sout" min="${esc(sIn ? addDays(sIn, 1) : today())}" value="${esc(sOut)}" class="din${sOut ? '' : ' empty'}">${sOut ? '' : '<span class="dph">Pick a date</span>'}</div></div></div>
     ${sIn && sOut && !checkStay(sIn, sOut) ? `<div class="tiny muted" style="margin-top:6px">${fmt(sIn)} → ${fmt(sOut)} · ${nights(sIn, sOut)} night${nights(sIn, sOut) === 1 ? '' : 's'}</div>` : ''}
     ${sErr ? `<div class="tiny" style="color:var(--danger);margin-top:6px">${esc(sErr)}</div>` : ''}
     <button class="btn" id="sugbtn" style="margin-top:10px;width:100%">${mine && !amOrg ? 'Replace my suggestion' : 'Suggest these dates'}</button></div>`;

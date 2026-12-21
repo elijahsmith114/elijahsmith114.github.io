@@ -93,6 +93,8 @@ The Worker looks up places with `GET /v1/geo?q=…` (OpenStreetMap's Nominatim) 
 
 On the Dates tab, **📊 Make a poll link** creates a link to send in a group chat. It opens `poll.html`, a small page that shows only the trip's name and its proposed dates. Each person picks their name, or types it if they're not on the list, and taps Works, Maybe or Can't. Nobody needs the app or an account. Answers are saved into the trip under that person's name, and new names are added to People. The app picks them up within about 20 seconds.
 
+People can also **suggest their own dates** in the poll. Everyone except the organizer gets one suggestion; a new one replaces their old one (and its votes). Suggestions are checked: real dates, check-out after check-in, 1 to 30 nights, not in the past and within 3 years. Dates already in the poll aren't added twice; they're marked Works for that person instead. Suggestions show in their own group, "Suggested by the group", below the organizer's dates, with who suggested them, in both the poll and the app. Everyone can vote on them. When the organizer chooses one, it becomes the trip's dates and moves up into the proposed dates.
+
 The link holds a poll id, not the trip's private code. The Worker keeps the trip code encrypted under that id (`/v1/poll`), the same way as group codes, so the link can only read the date options, names and answers, and only write date answers. **New link** turns the old link off. Anyone with the link can answer under any name, so share it only with the group.
 
 ## How it works

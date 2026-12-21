@@ -6,7 +6,7 @@
 <title>Which dates work for you? · StayRank</title>
 <meta name="description" content="Tap the dates that work for you. Your answers go straight into the group's StayRank trip.">
 <meta property="og:title" content="Which dates work for you?">
-<meta property="og:description" content="Tap Works, Maybe or Can't for each date. No app or sign-in needed.">
+<meta property="og:description" content="Tap Works, Maybe or Can't for each date, or suggest your own. No app or sign-in needed.">
 <meta property="og:image" content="https://elijahsmith114.github.io/stayrank/icon-512.png">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#0f3d3e">
@@ -57,7 +57,37 @@ const D = s => { const [y, m, d] = s.split('-').map(Number); return new Date(Dat
 const fmt = s => D(s).toLocaleDateString(undefined, { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' });
 const nights = (a, b) => Math.round((D(b) - D(a)) / 864e5);
 const LBL = { yes: 'Works', maybe: 'Maybe', no: 'Can’t' }, ICON = { yes: '✓', maybe: '?', no: '✗' };
-let P = null, me = localStorage.getItem(ME_KEY) || '', newName = '', adding = false, status = '', err = '', saving = 0;
+let P = null, me = localStorage.getItem(ME_KEY) || '', newName = '', adding = false, status = '', err = '', saving = 0, sIn = '', sOut = '', sErr = '';
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const addDays = (s, n) => { const d = D(s); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const WHY = { bad_dates: 'Pick a check-in and a check-out date.', end_before_start: 'Check-out has to be after check-in.', too_long: 'Suggest 30 nights or fewer.', past: 'Those dates have already passed.', too_far: 'Pick dates within the next 3 years.', picked: 'Your suggestion was already picked for the trip, so it can’t be changed here.', too_many_dates: 'The poll has too many dates already. Vote on the ones there.', no_name: 'First choose your name above.' };
+// the same checks the server makes, so mistakes show right away
+function checkStay(a, b) {
+  if (!a || !b) return 'bad_dates';
+  const n = Math.round((D(b) - D(a)) / 864e5);
+  if (n < 1) return 'end_before_start'; if (n > 30) return 'too_long'; if (a < today()) return 'past'; if (D(a) - D(today()) > 3 * 366 * 864e5) return 'too_far';
+  return '';
+}
+async function send(body, done) {
+  const name = newName.trim();
+  if (!me && !name) { status = ''; err = WHY.no_name; return draw(); }
+  saving++; status = 'Saving…'; draw();
+  try {
+    const r = await fetch(API + '/v1/poll?p=' + ID, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign(me ? { person: me } : { name }, body)) });
+    const j = await r.json().catch(() => ({}));
+    saving--;
+    if (!r.ok || !j.ok) { status = ''; if (WHY[j.error]) sErr = WHY[j.error]; else err = 'That didn’t save. Try again.'; return draw(); }
+    P = j; me = j.me; localStorage.setItem(ME_KEY, me); adding = false; newName = ''; err = '';
+    status = saving ? 'Saving…' : done ? done(j) : 'Saved. Your answers are in the group’s StayRank trip.';
+  } catch { saving--; status = ''; err = 'Couldn’t reach StayRank. Check your connection and try again.'; }
+  draw();
+}
+function suggest() {
+  sErr = checkStay(sIn, sOut) ? WHY[checkStay(sIn, sOut)] : ''; status = '';
+  if (sErr) return draw();
+  // dates already in the poll aren't added twice: the server marks them as Works for you instead
+  send({ suggest: { checkIn: sIn, checkOut: sOut } }, j => { sIn = sOut = ''; return j.note === 'dup' ? 'Those dates are already in the poll, so they’re marked Works for you.' : 'Suggested. Everyone can vote on your dates now, and they’re in the StayRank trip.'; });
+}
 
 async function load(quiet) {
   if (!ID) { err = 'This poll link is missing its code. Ask for the link again.'; return draw(); }
@@ -69,22 +99,12 @@ async function load(quiet) {
   } catch { if (!quiet) err = 'Couldn’t reach StayRank. Check your connection and try again.'; }
   if (!saving) draw();
 }
-async function answer(oid, a) {
-  const name = newName.trim();
-  if (!me && !name) { status = 'First choose your name above.'; return draw(); }
+function answer(oid, a) {
+  if (!me && !newName.trim()) { err = WHY.no_name; return draw(); }
   const mine = (P.answers[me] || {})[oid] || '';
   const v = mine === a ? '' : a; // tap again to clear
   if (me) { P.answers[me] = Object.assign({}, P.answers[me], { [oid]: v }); if (!v) delete P.answers[me][oid]; }
-  saving++; status = 'Saving…'; draw();
-  try {
-    const r = await fetch(API + '/v1/poll?p=' + ID, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(me ? { person: me, answers: { [oid]: v } } : { name, answers: { [oid]: v } }) });
-    const j = await r.json().catch(() => ({}));
-    saving--;
-    if (!r.ok || !j.ok) { status = ''; err = 'That didn’t save. Try again.'; return draw(); }
-    P = j; me = j.me; localStorage.setItem(ME_KEY, me); adding = false; newName = ''; err = '';
-    status = saving ? 'Saving…' : 'Saved. Your answers are in the group’s StayRank trip.';
-  } catch { saving--; status = ''; err = 'Couldn’t reach StayRank. Check your connection and try again.'; }
-  draw();
+  send({ answers: { [oid]: v } });
 }
 function draw() {
   const app = document.getElementById('app');
@@ -92,17 +112,27 @@ function draw() {
   if (!P) { app.innerHTML = head + (err ? `<div class="note bad">${esc(err)}</div>` : '<p class="muted">Loading the poll…</p>'); return; }
   const name = id => (P.people.find(p => p.id === id) || {}).name || 'Someone';
   const meName = me ? name(me) : '';
-  const opts = P.dates.map(o => {
+  const row = o => {
     const by = { yes: [], maybe: [], no: [] };
     Object.entries(P.answers).forEach(([pid, a]) => a[o.id] && by[a[o.id]].push(name(pid)));
     const mine = me ? (P.answers[me] || {})[o.id] || '' : '';
     const chosen = P.chosen && P.chosen.checkIn === o.checkIn && P.chosen.checkOut === o.checkOut;
     return `<div class="opt"><div class="b">${fmt(o.checkIn)} → ${fmt(o.checkOut)}${chosen ? ' <span class="pill yes">Picked</span>' : ''}</div>
-      <div class="tiny muted">${nights(o.checkIn, o.checkOut)} night${nights(o.checkIn, o.checkOut) === 1 ? '' : 's'}</div>
+      <div class="tiny muted">${nights(o.checkIn, o.checkOut)} night${nights(o.checkIn, o.checkOut) === 1 ? '' : 's'}${o.sug && o.by ? ` · suggested by ${esc(o.by === me ? 'you' : name(o.by))}` : ''}</div>
       <div class="seg">${['yes', 'maybe', 'no'].map(k => `<button class="${k} ${mine === k ? 'on' : ''}" data-o="${esc(o.id)}" data-a="${k}" aria-pressed="${mine === k}">${LBL[k]}</button>`).join('')}</div>
       ${['yes', 'maybe', 'no'].some(k => by[k].length) ? `<div class="who small">${['yes', 'maybe', 'no'].filter(k => by[k].length).map(k => `<div><span class="pill ${k}">${ICON[k]} ${by[k].length}</span> ${esc(by[k].join(', '))}</div>`).join('')}</div>` : '<div class="who tiny muted">No answers yet.</div>'}
     </div>`;
-  }).join('');
+  };
+  const main = P.dates.filter(o => !o.sug), sug = P.dates.filter(o => o.sug);
+  const amOrg = me && (P.people.find(p => p.id === me) || {}).org, mine = P.dates.find(o => (o.sug || o.picked) && o.by === me);
+  const sugCard = mine && mine.picked && !amOrg ? `<div class="card"><div class="b">Suggest other dates</div><div class="small" style="margin-top:6px">Your suggestion, <b>${fmt(mine.checkIn)} → ${fmt(mine.checkOut)}</b>, was picked for the trip. 🎉</div></div>` : `<div class="card"><div class="b">Suggest other dates</div>
+    <div class="tiny muted">${amOrg ? 'As the organizer you can add as many as you like.' : mine ? 'You can suggest one set of dates. Suggesting new ones replaces yours, and the votes on it are cleared.' : 'Don’t see dates that work? You can suggest one set of dates for everyone to vote on.'}</div>
+    ${mine ? `<div class="small" style="margin-top:8px">Your suggestion: <b>${fmt(mine.checkIn)} → ${fmt(mine.checkOut)}</b> <button class="link" id="unsug">Remove it</button></div>` : ''}
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px"><div><label class="f" for="sin">Check-in</label><input type="date" id="sin" min="${today()}" value="${esc(sIn)}" style="width:100%;min-width:0;padding:10px 8px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)"></div>
+      <div><label class="f" for="sout">Check-out</label><input type="date" id="sout" min="${esc(sIn ? addDays(sIn, 1) : today())}" value="${esc(sOut)}" style="width:100%;min-width:0;padding:10px 8px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)"></div></div>
+    ${sIn && sOut && !checkStay(sIn, sOut) ? `<div class="tiny muted" style="margin-top:6px">${fmt(sIn)} → ${fmt(sOut)} · ${nights(sIn, sOut)} night${nights(sIn, sOut) === 1 ? '' : 's'}</div>` : ''}
+    ${sErr ? `<div class="tiny" style="color:var(--danger);margin-top:6px">${esc(sErr)}</div>` : ''}
+    <button class="btn" id="sugbtn" style="margin-top:10px;width:100%">${mine && !amOrg ? 'Replace my suggestion' : 'Suggest these dates'}</button></div>`;
   app.innerHTML = head + `<h1>Which dates work for you?</h1>
     <div class="muted">${esc(P.trip)}${P.dest ? ' · ' + esc(P.dest) : ''}</div>
     ${P.chosen ? `<div class="note">The group picked ${fmt(P.chosen.checkIn)} → ${fmt(P.chosen.checkOut)}.</div>` : ''}
@@ -111,10 +141,12 @@ function draw() {
         <div class="tiny muted" style="margin-top:6px">You’ll be added to the trip when you answer.${P.people.length ? ' <button class="link" id="back">Pick from the list</button>' : ''}</div>`
       : `<select id="who"><option value="">Choose your name…</option>${P.people.map(p => `<option value="${esc(p.id)}" ${p.id === me ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}<option value="+">I’m not on the list</option></select>`}
       ${meName ? `<div class="tiny muted" style="margin-top:6px">Answering as <b>${esc(meName)}</b>. Tap an answer again to clear it.</div>` : ''}</div>
-    <div class="card">${P.dates.length ? opts : '<p class="muted" style="margin:0">No dates have been proposed yet. Check back soon.</p>'}</div>
+    <div class="card"><div class="b" style="margin-bottom:10px">Proposed dates</div>${main.length ? main.map(row).join('') : '<p class="muted" style="margin:0">No dates have been proposed yet. Suggest some below.</p>'}</div>
+    ${sug.length ? `<div class="card"><div class="b">Suggested by the group</div><div class="tiny muted" style="margin-bottom:10px">Dates people added themselves. Vote on these too.</div>${sug.map(row).join('')}</div>` : ''}
+    ${sugCard}
     ${err ? `<div class="note bad">${esc(err)}</div>` : ''}
     <div class="status small muted">${esc(status)}</div>
-    <p class="tiny muted" style="text-align:center">Anyone with this link can answer. Answers show up in the trip’s Dates tab in StayRank.</p>`;
+    <p class="tiny muted" style="text-align:center">Anyone with this link can answer. Answers and suggested dates show up in the trip’s Dates tab in StayRank.</p>`;
   const w = document.getElementById('who');
   if (w) w.onchange = () => { if (w.value === '+') { adding = true; me = ''; draw(); document.getElementById('newname').focus(); } else { me = w.value; localStorage.setItem(ME_KEY, me); status = ''; draw(); } };
   const n = document.getElementById('newname');
@@ -122,9 +154,15 @@ function draw() {
   const back = document.getElementById('back');
   if (back) back.onclick = () => { adding = false; newName = ''; draw(); };
   app.querySelectorAll('.seg button').forEach(b => b.onclick = () => answer(b.dataset.o, b.dataset.a));
+  const si = document.getElementById('sin'), so = document.getElementById('sout');
+  if (si) si.onchange = () => { sIn = si.value; sErr = ''; if (sIn && (!sOut || sOut <= sIn)) sOut = addDays(sIn, 2); draw(); };
+  if (so) so.onchange = () => { sOut = so.value; sErr = ''; draw(); };
+  const sb = document.getElementById('sugbtn'); if (sb) sb.onclick = suggest;
+  const un = document.getElementById('unsug');
+  if (un) un.onclick = () => { if (confirm('Remove your suggested dates? The votes on them are cleared.')) send({ unsuggest: true }, () => 'Your suggestion was removed.'); };
 }
 load();
-setInterval(() => { if (document.visibilityState === 'visible' && !saving && !(document.activeElement && document.activeElement.id === 'newname')) load(true); }, 20000);
+setInterval(() => { if (document.visibilityState === 'visible' && !saving && !(document.activeElement && ['newname', 'sin', 'sout'].includes(document.activeElement.id))) load(true); }, 20000);
 </script>
 </body>
 </html>

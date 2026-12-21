@@ -186,9 +186,16 @@ const TYPE_WORDS = { house: /\b(home|house|townhouse|villa|cottage|bungalow|farm
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 function airbnbSearchUrl(q) {
   const place = q.place.replace(/,\s*/g, '--').replace(/\s+/g, '-');
-  const u = new URL('https://www.airbnb.com/s/' + encodeURIComponent(place).replace(/%2D/gi, '-') + '/homes');
+  const u = new URL(q.box ? 'https://www.airbnb.com/s/homes' : 'https://www.airbnb.com/s/' + encodeURIComponent(place).replace(/%2D/gi, '-') + '/homes');
   const p = u.searchParams;
   p.set('refinement_paths[]', '/homes');
+  if (q.box) {
+    // a map area: everywhere within reach of the group, not one town
+    const [n, e, so, w] = q.box;
+    p.set('ne_lat', n.toFixed(4)); p.set('ne_lng', e.toFixed(4)); p.set('sw_lat', so.toFixed(4)); p.set('sw_lng', w.toFixed(4));
+    p.set('search_by_map', 'true'); p.set('search_type', 'user_map_move');
+    p.set('zoom_level', String(Math.max(5, Math.min(12, Math.round(Math.log2(360 / Math.max(.05, e - w)) + 1)))));
+  }
   if (q.checkIn && q.checkOut) { p.set('checkin', q.checkIn); p.set('checkout', q.checkOut); }
   if (q.adults) p.set('adults', String(q.adults));
   if (q.minBedrooms) p.set('min_bedrooms', String(q.minBedrooms));
@@ -254,7 +261,9 @@ async function handleSearch(req, env, url) {
     amenities: String(sp.get('amenities') || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 20),
     cursor: /^[A-Za-z0-9+/=]{8,400}$/.test(sp.get('cursor') || '') ? sp.get('cursor') : '',
   };
-  if (q.place.length < 2) return json(req, { error: 'no_place' }, 400);
+  const box = ['ne_lat', 'ne_lng', 'sw_lat', 'sw_lng'].map(k => +sp.get(k));
+  if (box.every(isFinite) && sp.get('ne_lat') && box[0] > box[2] && box[1] > box[3] && Math.abs(box[0]) <= 85 && Math.abs(box[2]) <= 85 && box[0] - box[2] <= 30 && box[1] - box[3] <= 60) q.box = box;
+  if (!q.box && q.place.length < 2) return json(req, { error: 'no_place' }, 400);
   const nights = q.checkIn && q.checkOut ? Math.round((Date.parse(q.checkOut) - Date.parse(q.checkIn)) / 864e5) : 0;
   if (nights < 0 || nights > 60) return json(req, { error: 'bad_dates' }, 400);
   q.nights = nights || 1;

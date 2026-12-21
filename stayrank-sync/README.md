@@ -73,6 +73,8 @@ Gas price, miles per gallon, people per car and rental price per day are set on 
 
 **Travel limits** (People tab): the organizer, as the main driver, sets the trip's longest drive, the most each person will pay to fly, and the longest trip by air. Anyone can set their own limits instead. StayRank picks driving or flying to stay within everyone's limits. Stays past someone's limit show "Too far for …". The Stays tab can filter to "Within travel limits" and sort by shortest trip, Compare counts people past their limits, and Find stays can hide results past anyone's limits.
 
+The limits also drive the search. In Find stays, **Within our travel limits** searches Airbnb across a map area instead of one town. The area is centered on the organizer's home, the middle of everyone's homes, or any one home, and reaches as far as the longest drive. The trip's limits can be edited right there (each person's own are on People). Results past anyone's limits are hidden, with a note saying whose limits they're past. The Worker takes the area as `ne_lat`, `ne_lng`, `sw_lat` and `sw_lng` on `/v1/search`.
+
 The Worker looks up places with `GET /v1/geo?q=…` (OpenStreetMap's Nominatim) and driving routes with `POST /v1/route` (the public OSRM route server); both are cached and use no Workers KV. The airport list (`stayrank/vendor/airports.json`) comes from OurAirports, which is public domain: airports of medium or large size with scheduled flights.
 
 ## How it works

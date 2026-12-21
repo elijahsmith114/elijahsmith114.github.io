@@ -160,6 +160,13 @@ td.num,th.num{text-align:right;white-space:nowrap}
 .modal{background:var(--panel);border-radius:18px;max-width:760px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3);padding:22px;position:relative}
 .modal.wide{max-width:980px}
 /* getting there */
+.limgrid{display:grid;grid-template-columns:minmax(90px,1.4fr) repeat(3,minmax(0,1fr));gap:6px 8px;align-items:center}
+.limgrid .wall{grid-column:1/-1}
+.limh{font-size:12px;font-weight:700;color:var(--muted);line-height:1.2}
+.limn{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.lim{display:flex;align-items:center;gap:4px;min-width:0}
+.lim input{min-width:0;padding:7px 6px}
+.lim span{font-size:12px;color:var(--muted)}
 .tlist{display:flex;flex-direction:column;gap:10px;margin-top:6px}
 .tgrp{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .tleg{display:flex;gap:10px;align-items:flex-start;margin-top:6px;opacity:.62}
@@ -942,6 +949,7 @@ function vStays(t) {
     if (UI.filter === 'budget' && t.meta.budget && perPerson(t, s) > num(t.meta.budget)) return false;
     if (UI.filter === 'short' && !['short', 'booked'].includes(s.status)) return false;
     if (UI.filter === 'active' && s.status === 'out') return false;
+    if (UI.filter === 'near' && pastLimits(t, s)) return false;
     if (UI.q && !(s.title + ' ' + (s.city || '') + ' ' + amenityList(s).join(' ') + ' ' + (s.notes || '')).toLowerCase().includes(UI.q.toLowerCase())) return false;
     return true;
   });
@@ -951,22 +959,29 @@ function vStays(t) {
     rating: (a, b) => (num(b.rating) || 0) - (num(a.rating) || 0),
     space: (a, b) => stayCapacity(b) - stayCapacity(a),
     newest: (a, b) => (b.created || 0) - (a.created || 0),
+    trip: (a, b) => ((travelSum(t, stayPt(a)) || {}).avg ?? 1e9) - ((travelSum(t, stayPt(b)) || {}).avg ?? 1e9),
   };
   shown.sort(sorters[UI.sort] || sorters.rank);
   return `<div class="row between mb"><div><h1>Stays</h1><div class="muted">${plural(ss.length, 'option')} · ${plural(headcount(t), 'person', 'people')} sleeping over${nightCount(t) ? ' · ' + plural(nightCount(t), 'night') : ''}</div></div>
     <div class="row" style="gap:6px"><button class="btn line" data-act="findstays">🔎 Find stays</button><button class="btn" data-act="addstay">+ Add a stay</button></div></div>
   <div class="row mb">
     <input type="search" placeholder="Search title, town, amenity, notes…" value="${esc(UI.q)}" data-act="q" style="max-width:300px">
-    <div class="seg">${[['all', 'All'], ['active', 'Still in'], ['fits', 'Fits everyone'], ['budget', 'In budget'], ['short', 'Shortlist']].map(([k, l]) => `<button class="${UI.filter === k ? 'on' : ''}" data-act="filter" data-v="${k}">${l}</button>`).join('')}</div>
-    <select data-act="sort" style="width:auto">${[['rank', 'Sort: group ranking'], ['price', 'Sort: price per person'], ['rating', 'Sort: rating'], ['space', 'Sort: sleeps most'], ['newest', 'Sort: newest']].map(([k, l]) => `<option value="${k}" ${UI.sort === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+    <div class="seg">${[['all', 'All'], ['active', 'Still in'], ['fits', 'Fits everyone'], ['budget', 'In budget'], ...(hasLimits(t) ? [['near', 'Within travel limits']] : []), ['short', 'Shortlist']].map(([k, l]) => `<button class="${UI.filter === k ? 'on' : ''}" data-act="filter" data-v="${k}">${l}</button>`).join('')}</div>
+    <select data-act="sort" style="width:auto">${[['rank', 'Sort: group ranking'], ['price', 'Sort: price per person'], ['rating', 'Sort: rating'], ['space', 'Sort: sleeps most'], ...(origins(t).length ? [['trip', 'Sort: shortest trip']] : []), ['newest', 'Sort: newest']].map(([k, l]) => `<option value="${k}" ${UI.sort === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
   </div>
   ${shown.length ? `<div class="grid g3">${shown.map(s => stayCard(t, s, pos[s.id])).join('')}</div>` : '<div class="card empty">No stays match these filters.</div>'}`;
 }
+function tooFarPill(tx) {
+  if (!tx) return '';
+  const who = [...new Set(tx.over.map(v => v.p.name).concat(tx.noWay.map(p => p.name)))];
+  return who.length ? `<span class="pill warn" title="${esc(tx.over.map(v => v.p.name + ': ' + v.why).join('\n'))}">Too far for ${esc(who.length > 2 ? plural(who.length, 'person', 'people') : who.join(' & '))}</span>` : '';
+}
+const pastLimits = (t, s) => { const tx = travelSum(t, stayPt(s)); return tx ? tx.over.length + tx.noWay.length : 0; };
 function stayCard(t, s, p) {
   const v = voteStats(t, s.id), tot = stayTotal(t, s), pp = perPerson(t, s), cur = t.meta.currency;
   const over = t.meta.budget && pp > num(t.meta.budget);
   const must = (t.meta.must || []).map(a => [a, hasAmenity(s, a)]);
-  const dup = findDuplicate(t, s);
+  const dup = findDuplicate(t, s), tx = travelSum(t, stayPt(s));
   const comments = list(t, 'comments').filter(c => c.stayId === s.id).length;
   return `<div class="card pad0 stay ${s.status === 'out' ? 'out' : ''}">
     <div class="ph" data-act="detail" data-v="${s.id}" style="cursor:pointer">${initials(s.title)}${photo(s)}
@@ -976,8 +991,8 @@ function stayCard(t, s, p) {
       <h3 data-act="detail" data-v="${s.id}">${esc(s.title)}</h3>
       <div class="small muted">${esc([s.city, s.state].filter(Boolean).join(', ') || s.address || '')}${s.distance ? ' · ' + esc(s.distance) : ''}</div>
       <div class="row between"><div><span class="price">${money(pp, cur)}</span><span class="muted small"> /person</span></div><div class="small muted right">${money(tot, cur)} total${num(s.nightly) ? `<br>${money(num(s.nightly), cur)}/night` : ''}</div></div>
-      <div class="facts"><span>🛏 ${num(s.bedrooms) ?? '?'} br · ${num(s.beds) ?? '?'} beds</span><span>🛁 ${num(s.baths) ?? '?'}</span>${num(s.rating) ? `<span>★ ${num(s.rating).toFixed(2)}${s.reviews ? ` (${s.reviews})` : ''}</span>` : ''}${s.superhost ? '<span>🏅 Superhost</span>' : ''}${(tx => tx && tx.avg != null ? `<span title="Average trip for the group · ${mny(tx.pp, cur)} travel per person">${tripIcon(tx)} ${fmtMin(tx.avg)} avg</span>` : '')(travelSum(t, stayPt(s)))}</div>
-      <div class="row" style="gap:6px">${fitPill(t, s)}${over ? '<span class="pill warn">Over budget</span>' : ''}${dup ? `<span class="pill warn" title="Same link or name as ${esc(dup.title)}">Possible duplicate</span>` : ''}</div>
+      <div class="facts"><span>🛏 ${num(s.bedrooms) ?? '?'} br · ${num(s.beds) ?? '?'} beds</span><span>🛁 ${num(s.baths) ?? '?'}</span>${num(s.rating) ? `<span>★ ${num(s.rating).toFixed(2)}${s.reviews ? ` (${s.reviews})` : ''}</span>` : ''}${s.superhost ? '<span>🏅 Superhost</span>' : ''}${tx && tx.avg != null ? `<span title="Average trip for the group · ${mny(tx.pp, cur)} travel per person">${tripIcon(tx)} ${fmtMin(tx.avg)} avg</span>` : ''}</div>
+      <div class="row" style="gap:6px">${fitPill(t, s)}${tooFarPill(tx)}${over ? '<span class="pill warn">Over budget</span>' : ''}${dup ? `<span class="pill warn" title="Same link or name as ${esc(dup.title)}">Possible duplicate</span>` : ''}</div>
       ${must.length ? `<div class="row" style="gap:4px">${must.map(([a, ok]) => `<span class="pill ${ok ? 'good' : ''}" style="${ok ? '' : 'text-decoration:line-through;opacity:.7'}">${esc(a)}</span>`).join('')}</div>` : ''}
       <div class="row between small" style="margin-top:auto;padding-top:6px;border-top:1px solid var(--line)">
         <span>${starsRO(v.avg)} ${v.n ? `<span class="muted">(${v.n})</span>` : ''} ${v.deals.length ? `<span class="pill bad" title="${esc(v.deals.map(d => pname(t, d.by) + (d.reason ? ': ' + d.reason : '')).join('\n'))}">🚩 ${v.deals.length}</span>` : ''} ${comments ? `<span class="muted">💬 ${comments}</span>` : ''}</span>
@@ -1318,10 +1333,36 @@ function legFor(t, o, p, nightsN) {
     }
   }
   const pick = o.people.map(x => x.travelBy).find(Boolean) || '';
+  const leg = { drive, fly }, cur = t.meta.currency;
+  const blockedBy = m => o.people.filter(x => overWhy(t, x, m, leg, cur));
   let mode = pick === 'fly' && fly ? 'fly' : pick === 'drive' && drive && !drive.pending ? 'drive' : '';
-  if (!mode) mode = !drive && fly ? 'fly' : drive && !drive.pending && fly && drive.min > 420 && fly.min < drive.min - 60 ? 'fly' : drive ? 'drive' : '';
+  if (!mode) {
+    mode = !drive && fly ? 'fly' : drive && !drive.pending && fly && drive.min > 420 && fly.min < drive.min - 60 ? 'fly' : drive ? 'drive' : '';
+    // if the faster way is past someone's limit and the other way isn't, go the other way
+    const other = mode === 'drive' ? 'fly' : 'drive';
+    if (mode && !(drive && drive.pending) && blockedBy(mode).length && (other === 'fly' ? fly : drive) && blockedBy(other).length < blockedBy(mode).length) mode = other;
+  }
   const use = mode === 'fly' ? fly : mode === 'drive' ? drive : null;
-  return { o, n, drive, fly, mode, auto: !pick, min: use && !use.pending ? use.min : null, pp: use && !use.pending ? use.pp : null, cost: use && !use.pending ? use.cost : null, pending: !!(drive && drive.pending) };
+  const over = mode && !(drive && drive.pending) ? o.people.map(x => ({ p: x, why: overWhy(t, x, mode, leg, cur) })).filter(x => x.why) : [];
+  return { o, n, drive, fly, mode, auto: !pick, over, min: use && !use.pending ? use.min : null, pp: use && !use.pending ? use.pp : null, cost: use && !use.pending ? use.cost : null, pending: !!(drive && drive.pending) };
+}
+/* travel limits: the organizer (main driver) sets the trip's limits; anyone can set their own instead */
+const LIM_KEYS = { drive: 'maxDrive', fly: 'maxFly', trip: 'maxTrip' };
+const organizer = t => people(t).find(p => p.role === 'organizer') || null;
+function limitsOf(t, p) {
+  const S = tv(t), own = (p && p.lim) || {};
+  const pick = k => num(own[k]) > 0 ? num(own[k]) : S[LIM_KEYS[k]] ?? null;
+  return { drive: pick('drive'), fly: pick('fly'), trip: pick('trip') };
+}
+const hasLimits = t => !!(tv(t).maxDrive || tv(t).maxFly || tv(t).maxTrip || people(t).some(p => p.lim && Object.values(p.lim).some(v => num(v) > 0)));
+// why this way of travelling is past a person's limit ('' when it's fine)
+function overWhy(t, p, mode, leg, cur) {
+  const L = limitsOf(t, p);
+  if (mode === 'drive') { const d = leg.drive; if (!d || d.pending || d.min == null) return d && d.pending ? '' : 'no road route'; return L.drive && d.min > L.drive * 60 ? `${fmtMin(d.min)} drive is past ${fmtMin(L.drive * 60)}` : ''; }
+  const f = leg.fly; if (!f) return 'no flight option';
+  if (L.fly && f.pp > L.fly) return `about ${mny(f.pp, cur)} to fly is past ${mny(L.fly, cur)}`;
+  if (L.trip && f.min > L.trip * 60) return `${fmtMin(f.min)} trip by air is past ${fmtMin(L.trip * 60)}`;
+  return '';
 }
 // everyone getting to one place: average and longest trip, and the group's travel cost
 function travelSum(t, p) {
@@ -1332,7 +1373,8 @@ function travelSum(t, p) {
   return { legs, pending: legs.some(l => l.pending), n, missing: people(t).filter(x => !personPt(x)).length,
     avg: n ? sum(ok.map(l => l.min * l.n)) / n : null, max: ok.length ? Math.max(...ok.map(l => l.min)) : null,
     cost: ok.length ? sum(ok.map(l => l.cost)) : null, pp: n ? sum(ok.map(l => l.cost)) / n : null,
-    fly: ok.filter(l => l.mode === 'fly').length, drive: ok.filter(l => l.mode === 'drive').length };
+    fly: ok.filter(l => l.mode === 'fly').length, drive: ok.filter(l => l.mode === 'drive').length,
+    over: legs.flatMap(l => l.over), noWay: legs.filter(l => !l.mode).flatMap(l => l.o.people) };
 }
 const tripIcon = x => x && x.fly && x.fly >= x.drive ? '✈️' : '🚗';
 function flightsLink(t, A, B) { const q = `Flights from ${A.code} to ${B.code}${t.meta.checkIn ? ` on ${t.meta.checkIn} through ${t.meta.checkOut}` : ''}`; return 'https://www.google.com/travel/flights?q=' + encodeURIComponent(q); }
@@ -1349,9 +1391,10 @@ function travelBlock(t, s) {
   <div class="tlist">${x.legs.map(l => `<div class="tgrp"><div class="small"><b>From ${esc(l.o.label)}</b> <span class="muted">· ${esc(l.o.people.map(q => q.name).join(', '))}</span></div>
     ${l.drive ? row(l, '🚗', l.mode === 'drive', l.drive.pending ? '<span class="small muted">Working out the drive…</span>' : `<div class="small"><b>${fmtMi(l.drive.mi)} · ${fmtMin(l.drive.min)}</b>${l.drive.est ? ' <span class="muted">(estimate)</span>' : ''} <a class="muted" href="${drivingLink(l.o, p)}" target="_blank" rel="noopener">route ↗</a></div><div class="tiny muted">${mny(l.drive.pp, cur)} per person for gas, there and back (${plural(l.drive.cars, 'car')}, ${mny(l.drive.cost, cur)})</div>`, 'drive') : `<div class="tiny muted" style="padding:4px 0">No road route.</div>`}
     ${l.fly ? row(l, '✈️', l.mode === 'fly', `<div class="small"><b>${esc(l.fly.A.code)} → ${esc(l.fly.B.code)} · ${fmtMin(l.fly.min)}</b> door to door <a class="muted" href="${flightsLink(t, l.fly.A, l.fly.B)}" target="_blank" rel="noopener">flights ↗</a></div><div class="tiny muted">About ${mny(l.fly.pp, cur)} per person: flight about ${mny(l.fly.fare, cur)} round trip, plus ${plural(l.fly.cars, 'rental car')} and gas shared (${mny(l.fly.rental + l.fly.gas, cur)}). ${fmtMi(l.fly.fm)} flight.</div>`, 'fly') : ''}
+    ${l.over.length ? `<div class="note bad tiny mt" style="padding:6px 10px">Past travel limits: ${l.over.map(v => `<b>${esc(v.p.name)}</b> (${esc(v.why)})`).join(', ')}</div>` : ''}
   </div>`).join('')}</div>
   ${x.avg != null ? `<table class="small mt"><tr><td class="muted">Average trip</td><td class="num">${fmtMin(x.avg)}</td></tr><tr><td class="muted">Longest trip</td><td class="num">${fmtMin(x.max)}</td></tr><tr><td class="muted">Travel for the group</td><td class="num">${mny(x.cost, cur)}</td></tr><tr><td class="muted">Travel per person</td><td class="num">${mny(x.pp, cur)}</td></tr>${pp != null ? `<tr><td class="b">Stay + travel per person</td><td class="num b">${mny(pp + x.pp, cur)}</td></tr>` : ''}</table>` : ''}
-  <div class="tiny muted mt">${x.missing ? `${x.missing === 1 ? '1 person hasn’t' : x.missing + ' people haven’t'} said where they’re coming from. ` : ''}StayRank picks the faster way unless you tap 🚗 or ✈️ to choose. Costs use gas at ${money(S.gas, cur, 2)}, ${S.mpg} mpg, ${S.perCar} per car and rentals at ${money(S.rental, cur)}/day (change on People). Fares are typical prices for the distance; check real ones with “flights”. Places © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors · drive times by OSRM · airports from OurAirports.</div>`;
+  <div class="tiny muted mt">${x.missing ? `${x.missing === 1 ? '1 person hasn’t' : x.missing + ' people haven’t'} said where they’re coming from. ` : ''}StayRank picks the faster way that stays within everyone’s travel limits, unless you tap 🚗 or ✈️ to choose. Costs use gas at ${money(S.gas, cur, 2)}, ${S.mpg} mpg, ${S.perCar} per car and rentals at ${money(S.rental, cur)}/day (change on People). Fares are typical prices for the distance; check real ones with “flights”. Places © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors · drive times by OSRM · airports from OurAirports.</div>`;
 }
 // travel settings and "coming from" help on the People tab
 function travelCard(t) {
@@ -1360,7 +1403,27 @@ function travelCard(t) {
   const os = origins(t);
   return `<div class="card mt"><h3>Getting there</h3><p class="small muted">Add the town each person is coming from (in the list below). StayRank then shows every stay’s miles, drive and flight times, and travel cost.</p>
     ${os.length ? `<div class="small">${os.map(o => `<div>📍 <b>${esc(o.label)}</b> <span class="muted">· ${esc(o.people.map(p => p.name).join(', '))}</span></div>`).join('')}</div>` : ''}
-    <div class="fgrid mt" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))">${f('gas', `Gas per gallon (${esc(cur)})`, '0.01')}${f('mpg', 'Miles per gallon', '1')}${f('perCar', 'People per car', '1')}${f('rental', 'Rental car per day', '1')}</div></div>`;
+    <div class="fgrid mt" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))">${f('gas', `Gas per gallon (${esc(cur)})`, '0.01')}${f('mpg', 'Miles per gallon', '1')}${f('perCar', 'People per car', '1')}${f('rental', 'Rental car per day', '1')}</div>
+    ${limitsSection(t)}</div>`;
+}
+function limitsSection(t) {
+  const S = tv(t), m = t.meta.travel || {}, cur = t.meta.currency, org = organizer(t);
+  const sym = (() => { try { return (0).toLocaleString(undefined, { style: 'currency', currency: cur || 'USD', maximumFractionDigits: 0 }).replace(/[\d\s.,]/g, '') || '$'; } catch { return '$'; } })();
+  const box = (attrs, v, ph, unit) => `<label class="lim">${unit === '$' ? `<span>${esc(sym)}</span>` : ''}<input type="number" inputmode="decimal" min="0" step="any" ${attrs} value="${esc(v ?? '')}" placeholder="${esc(ph)}">${unit === '$' ? '' : `<span>${unit}</span>`}</label>`;
+  const trip = k => box(`data-act="tvset" data-v="${LIM_KEYS[k]}" aria-label="Trip ${k} limit"`, m[LIM_KEYS[k]], 'none', k === 'fly' ? '$' : 'h');
+  const mine = (p, k) => box(`data-act="plim" data-f="${k}" data-v="${p.id}" aria-label="${esc(p.name)} ${k} limit"`, (p.lim || {})[k], S[LIM_KEYS[k]] ?? '—', k === 'fly' ? '$' : 'h');
+  const ppl = people(t).filter(p => p !== org);
+  return `<h3 class="mt2">Travel limits</h3>
+    <p class="small muted">How far is too far? Stays past someone’s limit are flagged, and StayRank picks driving or flying to stay within them. Leave a box empty for no limit.</p>
+    <div class="limgrid">
+      <div class="limh"></div><div class="limh">🚗 Longest drive</div><div class="limh">✈️ Most to fly, each</div><div class="limh">✈️ Longest trip by air</div>
+      <div class="limn"><b>${org ? esc(org.name) : 'Everyone'}</b><div class="tiny muted">${org ? 'Main driver' : 'Whole trip'}</div></div>
+      ${trip('drive')}${trip('fly')}${trip('trip')}
+      <div class="wall tiny muted">${org ? `${esc(org.name)} is the organizer, so these are the trip’s limits for everyone who doesn’t set their own.` : 'These apply to everyone. Make someone the organizer (Role, below) and they become the main driver’s limits.'}</div>
+      ${ppl.length ? `<div class="limn wall tiny muted" style="padding-top:8px">Each person (empty uses ${org ? esc(org.name) + '’s' : 'the trip’s'} limits)</div>` : ''}
+      ${ppl.map(p => `<div class="limn">${esc(p.name)}${p.from && p.from.label ? `<div class="tiny muted">${esc(p.from.label)}</div>` : ''}</div>${mine(p, 'drive')}${mine(p, 'fly')}${mine(p, 'trip')}`).join('')}
+    </div>
+    ${org && !org.from ? `<div class="tiny muted mt">Add where ${esc(org.name)} is coming from so StayRank can check stays against the main driver’s drive.</div>` : ''}`;
 }
 
 /* ---------- Find stays: Airbnb results for the trip's place, dates and filters ---------- */
@@ -1386,9 +1449,22 @@ function findDates(t) {
   list(t, 'dateopts').sort((a, b) => a.checkIn.localeCompare(b.checkIn)).forEach(o => add(o.checkIn, o.checkOut, 'Proposed'));
   return out;
 }
+// "within our travel limits": centered on the organizer's home or the middle of everyone's, as far as the drive limit reaches
+function reachCenters(t) {
+  const os = origins(t), org = organizer(t), out = [];
+  if (org && personPt(org)) out.push({ k: 'org', label: `${org.name}’s home (${org.from.label || org.from.q})`, short: org.from.label || org.from.q, pt: personPt(org) });
+  if (os.length > 1) { const n = sum(os.map(o => o.people.length)); out.push({ k: 'mid', label: 'Middle of everyone’s homes', short: 'the middle of everyone’s homes', pt: [sum(os.map(o => o.pt[0] * o.people.length)) / n, sum(os.map(o => o.pt[1] * o.people.length)) / n] }); }
+  os.forEach(o => { if (!out.some(c => c.k === 'org' && ptKey(c.pt) === o.key)) out.push({ k: o.key, label: o.label, short: o.label, pt: o.pt }); });
+  return out;
+}
+const reachCenter = (t, f) => { const cs = reachCenters(t); return cs.find(c => c.k === f.center) || cs[0] || null; };
+const reachMiles = h => h * 60 / 1.25; // straight-line miles a drive of h hours usually covers
+function reachBox(c, h) { const r = reachMiles(h), dl = r / 69, dg = r / (69 * Math.max(.2, Math.cos(c.pt[0] * Math.PI / 180))); return { ne_lat: (c.pt[0] + dl).toFixed(4), ne_lng: (c.pt[1] + dg).toFixed(4), sw_lat: (c.pt[0] - dl).toFixed(4), sw_lng: (c.pt[1] - dg).toFixed(4) }; }
 const guestsOf = (t, f) => num(f.adults) || headcount(t) || 2;
 function findQuery(t, f, d) {
-  const q = new URLSearchParams({ place: f.place.trim(), adults: guestsOf(t, f) });
+  const q = new URLSearchParams({ adults: guestsOf(t, f) });
+  const c = f.where === 'reach' && reachCenter(t, f), h = tv(t).maxDrive;
+  if (c && h) Object.entries(reachBox(c, h)).forEach(([k, v]) => q.set(k, v)); else q.set('place', f.place.trim());
   if (d) { q.set('check_in', d.ci); q.set('check_out', d.co); }
   if (num(f.budget)) q.set('price_max', Math.round(num(f.budget) * splitCount(t)));
   if (num(f.minBr)) q.set('min_bedrooms', num(f.minBr));
@@ -1417,7 +1493,10 @@ async function runSearch(t, f, d, more) {
 }
 async function doFind(more) {
   const t = T(), f = findPrefs(t), d = UI.modal.data;
-  if (f.place.trim().length < 2) { d.err = 'Type a town, region or address to search.'; renderModal(); return; }
+  if (f.where === 'reach') {
+    if (!reachCenter(t, f)) { d.err = 'Add where people are coming from (People tab) so StayRank knows where to search from.'; renderModal(); return; }
+    if (!tv(t).maxDrive) { d.err = 'Set the longest drive so StayRank knows how far to look.'; renderModal(); return; }
+  } else if (f.place.trim().length < 2) { d.err = 'Type a town, region or address to search.'; renderModal(); return; }
   d.err = ''; d.busy = more ? 'more' : 'search'; d.compare = null; renderModal();
   const dates = findDates(t), sel = dates.find(x => x.k === f.dates) || dates[0] || null;
   const res = await runSearch(t, f, sel, more);
@@ -1484,19 +1563,21 @@ async function pumpEnrich() {
   }
 }
 function otherSites(t, f, dt) {
-  const place = encodeURIComponent(f.place.trim()), g = guestsOf(t, f), ci = dt ? dt.ci : '', co = dt ? dt.co : '';
+  const where = f.where === 'reach' && reachCenter(t, f) ? reachCenter(t, f).short : f.place.trim();
+  const place = encodeURIComponent(where), g = guestsOf(t, f), ci = dt ? dt.ci : '', co = dt ? dt.co : '';
   const br = num(f.minBr) || '';
   return [
     ['VRBO', `https://www.vrbo.com/search?destination=${place}${ci ? `&startDate=${ci}&endDate=${co}` : ''}&adults=${g}${br ? `&minBedrooms=${br}` : ''}`],
     ['Booking.com', `https://www.booking.com/searchresults.html?ss=${place}${ci ? `&checkin=${ci}&checkout=${co}` : ''}&group_adults=${g}&no_rooms=${Math.max(1, br || 1)}&nflt=privacy_type%3D3`],
     ['Expedia', `https://www.expedia.com/Hotel-Search?destination=${place}${ci ? `&startDate=${ci}&endDate=${co}` : ''}&adults=${g}&lodging=VACATION_RENTAL`],
-    ['Google', `https://www.google.com/travel/search?q=${encodeURIComponent('vacation rentals in ' + f.place.trim())}${ci ? `&checkin=${ci}&checkout=${co}` : ''}`],
+    ['Google', `https://www.google.com/travel/search?q=${encodeURIComponent('vacation rentals near ' + where)}${ci ? `&checkin=${ci}&checkout=${co}` : ''}`],
   ];
 }
 function foundCard(t, x, dt, res, cmp) {
   const cur = t.meta.currency, have = addedStay(t, x), n = splitCount(t);
   const pp = x.total != null ? x.total / n : null, over = num(findPrefs(t).budget) && dt && pp > num(findPrefs(t).budget);
   const tx = x.lat != null ? travelSum(t, [x.lat, x.lng]) : null;
+  const far = tooFarPill(tx);
   const pic = x.photo ? `<img src="${esc(x.photo.replace(/\?.*$/, '') + '?im_w=480')}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
   const facts = [x.bedrooms != null ? plural(x.bedrooms, 'bedroom') : '', x.beds != null ? plural(x.beds, 'bed') : '', x.baths != null ? plural(x.baths, 'bath') : ''].filter(Boolean).join(' · ');
   const others = cmp ? findDates(t).filter(o => o.k !== (dt && dt.k)).map(o => { const y = (cmp[o.k] && cmp[o.k].items || []).find(i => i.id === x.id); return `<span>${fmtDate(o.ci, { month: 'short', day: 'numeric' })}: <b>${y && y.total != null ? money(y.total / n, cur) : '—'}</b></span>`; }).join('') : '';
@@ -1505,27 +1586,49 @@ function foundCard(t, x, dt, res, cmp) {
     <a class="fimg" href="${esc(x.url)}" target="_blank" rel="noopener">${initials(x.name)}${pic}</a>
     <div class="fbody">
       <a class="b" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a>
-      <div class="small muted">${esc([x.kind, x.place].filter(Boolean).join(' in '))}${x.rating ? ` · ★ ${x.rating.toFixed(2)}${x.reviews ? ` (${x.reviews})` : ''}` : x.isNew ? ' · New' : ''}</div>
+      <div class="small muted">${esc([x.kind, x.place].filter(Boolean).join(' in ') || x.about)}${x.rating ? ` · ★ ${x.rating.toFixed(2)}${x.reviews ? ` (${x.reviews})` : ''}` : x.isNew ? ' · New' : ''}</div>
       ${facts || tx ? `<div class="small">${[facts, tx && tx.avg != null ? `${tripIcon(tx)} ${fmtMin(tx.avg)} avg trip · ${mny(tx.pp, cur)} travel /person` : ''].filter(Boolean).join(' · ')}</div>` : ''}
       <div class="row" style="gap:6px;margin-top:2px">${x.total != null ? (dt ? `<span><span class="price" style="font-size:17px">${money(pp, cur)}</span><span class="small muted"> /person · ${money(x.total, cur)} total</span></span>` : `<span><span class="price" style="font-size:17px">${money(x.total, cur)}</span><span class="small muted"> /night</span></span>`) : '<span class="small muted">No price shown</span>'}
-        ${x.was ? `<span class="pill good">was ${money(x.was, cur)}</span>` : ''}${over ? '<span class="pill warn">Over budget</span>' : ''}${x.freeCancel ? '<span class="pill">Free cancellation</span>' : ''}${x.guestFavorite ? '<span class="pill">Guest favorite</span>' : ''}</div>
+        ${x.was ? `<span class="pill good">was ${money(x.was, cur)}</span>` : ''}${over ? '<span class="pill warn">Over budget</span>' : ''}${x.freeCancel ? '<span class="pill">Free cancellation</span>' : ''}${x.guestFavorite ? '<span class="pill">Guest favorite</span>' : ''}${far}</div>
       ${others ? `<div class="fcmp small muted">Other dates, per person: ${others}</div>` : ''}
     </div>
     <div class="fact">${have ? (FINDR.adding[x.id] ? '<span class="small muted">Adding details…</span>' : `<button class="btn sm ghost" data-act="detail" data-v="${have.id}">✓ Added</button>`) : `<button class="btn sm" data-act="findadd" data-v="${esc(x.id)}">Add</button>`}</div>
   </div>`;
 }
+// the travel limits, editable right in Find stays (the organizer's trip-wide values; each person's own are on People)
+function limitInputs(t) {
+  const m = t.meta.travel || {}, org = organizer(t), own = people(t).filter(p => p.lim && Object.values(p.lim).some(v => num(v) > 0));
+  const box = (k, l, unit, ph) => `<div><label class="f" for="fl-${k}">${l}</label><label class="lim">${unit === '$' ? '<span>$</span>' : ''}<input id="fl-${k}" type="number" inputmode="decimal" min="0" step="any" data-act="tvset" data-v="${k}" value="${esc(m[k] ?? '')}" placeholder="${ph}">${unit === '$' ? '' : `<span>${unit}</span>`}</label></div>`;
+  return `<div class="wall"><div class="small b">Travel limits${org ? ` <span class="muted" style="font-weight:400">· ${esc(org.name)}, main driver</span>` : ''}</div></div>
+    ${box('maxDrive', '🚗 Longest drive', 'h', 'none')}${box('maxFly', '✈️ Most to fly, each', '$', 'none')}${box('maxTrip', '✈️ Longest trip by air', 'h', 'none')}
+    <div class="tiny muted" style="align-self:end;padding-bottom:9px">${own.length ? `${esc(own.map(p => p.name).join(', '))} set${own.length === 1 ? 's' : ''} their own (People tab).` : 'Each person can set their own on People.'}</div>`;
+}
+function reachInputs(t, f) {
+  const cs = reachCenters(t), c = reachCenter(t, f), h = tv(t).maxDrive;
+  if (!cs.length) return `<div class="wall note small">Add where people are coming from on the People tab, then StayRank can search everywhere within your drive limit. <button class="btn sm ghost" data-act="tab" data-v="people">Go to People</button></div>`;
+  return `<div class="w2"><label class="f" for="fd-center">Search around</label><select id="fd-center" data-fd="center">${cs.map(x => `<option value="${esc(x.k)}" ${c && c.k === x.k ? 'selected' : ''}>${esc(x.label)}</option>`).join('')}</select>
+    <div class="tiny muted mt">${h ? `Everywhere about ${fmtMin(h * 60)} or less by car from ${esc(c.short)} (roughly ${Math.round(reachMiles(h))} miles out), then each stay is checked against everyone’s limits.` : 'Set the longest drive below to choose how far to look.'}</div></div>`;
+}
 function mFind(d) {
   const t = T(), f = findPrefs(t), cur = t.meta.currency, dates = findDates(t);
   const sel = dates.find(x => x.k === f.dates) || dates[0] || null;
-  const res = d.key && FINDR.cache[d.key], items = res ? res.items : [];
-  if (items.length) { loadAirports(); wantRoutes(t, items.filter(x => x.lat != null).map(x => [x.lat, x.lng])); }
+  const res = d.key && FINDR.cache[d.key], all = res ? res.items : [];
+  const limOn = hasLimits(t) && origins(t).length, hideFar = limOn && f.hideFar !== false;
+  const items = hideFar ? all.filter(x => x.lat == null || !(tx => tx && (tx.over.length || tx.noWay.length))(travelSum(t, [x.lat, x.lng]))) : all;
+  const hidden = all.length - items.length;
+  // who the hidden ones are too far for, so the group knows whose limit to look at
+  const blockers = {};
+  if (hidden) all.forEach(x => { if (x.lat == null || items.includes(x)) return; const tx = travelSum(t, [x.lat, x.lng]); new Set(tx.over.map(v => v.p.name).concat(tx.noWay.map(p => p.name))).forEach(nm => blockers[nm] = (blockers[nm] || 0) + 1); });
+  const topBlock = Object.entries(blockers).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  if (all.length) { loadAirports(); wantRoutes(t, all.filter(x => x.lat != null).map(x => [x.lat, x.lng])); }
   const picked = Object.keys(d.picked || {}).filter(id => d.picked[id] && items.some(x => x.id === id && !addedStay(t, x)));
   const offAirbnb = (t.meta.must || []).filter(a => !AIRBNB_FILTERS.includes(a));
   const n = splitCount(t);
   return `<h2>Find stays</h2>
   <p class="small muted" style="margin-top:-4px">StayRank searches Airbnb for your dates and group, then adds the ones you pick with their photos, rooms and amenities.</p>
   <div class="fgrid mt">
-    <div class="w2"><label class="f" for="fd-place">Where</label><input id="fd-place" type="text" data-fd="place" value="${esc(f.place)}" placeholder="Town, region or address" autocomplete="off" data-enter="find" ${f.place ? '' : 'autofocus'}></div>
+    <div class="wall"><label class="f">Where</label><div class="seg">${[['place', '📍 A place'], ['reach', '🧭 Within our travel limits']].map(([k, l]) => `<button class="${(f.where || 'place') === k ? 'on' : ''}" data-act="findwhere" data-v="${k}">${l}</button>`).join('')}</div></div>
+    ${f.where === 'reach' ? reachInputs(t, f) : `<div class="w2"><label class="f" for="fd-place">Town, region or address</label><input id="fd-place" type="text" data-fd="place" value="${esc(f.place)}" placeholder="e.g. Blue Ridge, GA" autocomplete="off" data-enter="find" ${f.place ? '' : 'autofocus'}></div>`}
     <div class="w2"><label class="f" for="fd-dates">Dates</label>${dates.length ? `<select id="fd-dates" data-fd="dates">${dates.map(x => `<option value="${x.k}" ${sel && sel.k === x.k ? 'selected' : ''}>${fmtRange(x.ci, x.co)} · ${x.label}</option>`).join('')}</select>` : `<div class="small muted" style="padding:9px 0">No dates yet, so prices are per night. <button class="btn sm ghost" data-act="tab" data-v="dates">Pick dates</button></div>`}</div>
     <div><label class="f" for="fd-adults">Guests</label><input id="fd-adults" type="number" inputmode="numeric" min="1" max="16" data-fd="adults" value="${esc(f.adults || '')}" placeholder="${headcount(t) || 2}"></div>
     <div><label class="f" for="fd-type">Type of place</label><select id="fd-type" data-fd="type">${PLACE_TYPES.map(([k, l]) => `<option value="${k}" ${f.type === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
@@ -1533,6 +1636,7 @@ function mFind(d) {
     <div><label class="f" for="fd-minBr">Min bedrooms</label><input id="fd-minBr" type="number" inputmode="numeric" min="0" data-fd="minBr" value="${esc(f.minBr || '')}" placeholder="Any"></div>
     <div><label class="f" for="fd-minBeds">Min beds</label><input id="fd-minBeds" type="number" inputmode="numeric" min="0" data-fd="minBeds" value="${esc(f.minBeds || '')}" placeholder="Any"></div>
   </div>
+  ${hasLimits(t) || f.where === 'reach' ? `<div class="fgrid mt">${limitInputs(t)}</div>` : `<details class="mt"><summary class="small">Travel limits</summary><div class="fgrid mt">${limitInputs(t)}</div></details>`}
   ${num(f.budget) ? `<div class="tiny muted mt">Up to ${money(num(f.budget) * n, cur)} for the whole stay, split ${n} ways.</div>` : ''}
   <label class="f mt">Must have</label>
   <div class="row" style="gap:4px">${AIRBNB_FILTERS.map(a => `<button class="chip ${f.am.includes(a) ? 'g' : ''}" style="padding-right:10px;cursor:pointer;border:0" data-act="findam" data-v="${esc(a)}" aria-pressed="${f.am.includes(a)}">${esc(a)}</button>`).join('')}</div>
@@ -1541,8 +1645,10 @@ function mFind(d) {
     ${res && !res.err && dates.length > 1 ? `<button class="btn line" data-act="findcmp" ${d.busy ? 'disabled' : ''}>${d.busy === 'compare' ? 'Checking each date…' : `Compare ${dates.length} date options`}</button>` : ''}</div>
   ${d.err ? `<div class="note bad mt small">${esc(d.err)}</div>` : ''}
   ${res && res.err ? `<div class="note bad mt small">${esc(res.err)}</div>` : ''}
-  ${res && !res.err ? `<div class="row between mt2"><h3 style="margin:0">${items.length ? plural(items.length, 'stay') + ' on Airbnb' : 'No matches'}</h3>${res.url ? `<a class="small" href="${esc(res.url)}" target="_blank" rel="noopener">Open on Airbnb ↗</a>` : ''}</div>
-    ${items.length ? '' : '<p class="small muted">Nothing on Airbnb fits every filter. Try fewer must-haves, a higher budget or a wider area.</p>'}
+  ${res && !res.err ? `<div class="row between mt2"><h3 style="margin:0">${hidden ? `${items.length} of ${plural(all.length, 'stay')} within travel limits` : items.length ? plural(items.length, 'stay') + ' on Airbnb' : 'No matches'}</h3>${res.url ? `<a class="small" href="${esc(res.url)}" target="_blank" rel="noopener">Open on Airbnb ↗</a>` : ''}</div>
+    ${limOn ? `<label class="chk small mt"><input type="checkbox" data-act="findfar" ${hideFar ? 'checked' : ''}> Hide stays past anyone’s travel limits${hidden ? ` <span class="muted">(${hidden} hidden)</span>` : ''}</label>
+      ${topBlock.length ? `<div class="tiny muted">Hidden because they’re too far for ${topBlock.map(([nm, n]) => `${esc(nm)} (${n})`).join(', ')}. Change limits above, or each person’s on People.</div>` : ''}` : ''}
+    ${items.length ? '' : all.length ? '<p class="small muted">Every result is past someone’s travel limits. Search closer to home, or raise the limits on the People tab.</p>' : '<p class="small muted">Nothing on Airbnb fits every filter. Try fewer must-haves, a higher budget or a wider area.</p>'}
     ${d.compare ? `<div class="note info small mt">${findDates(t).map(o => { const r = d.compare[o.k]; const ps = (r && r.items || []).map(x => x.total).filter(v => v != null).sort((a, b) => a - b); return `<div><b>${fmtRange(o.ci, o.co)}</b>: ${ps.length ? `${plural(ps.length, 'stay')}, from ${money(ps[0] / n, cur)} per person (middle ${money(ps[Math.floor(ps.length / 2)] / n, cur)})` : 'nothing found'}</div>`; }).join('')}</div>` : ''}
     <div class="flist mt">${items.map(x => foundCard(t, x, sel, res, d.compare)).join('')}</div>
     ${res.next ? `<div class="mt" style="text-align:center"><button class="btn line" data-act="findmore" ${d.busy ? 'disabled' : ''}>${d.busy === 'more' ? 'Loading…' : 'Show more'}</button></div>` : ''}
@@ -1550,7 +1656,7 @@ function mFind(d) {
   ${picked.length ? `<div class="fbar"><span>${plural(picked.length, 'stay')} selected</span><button class="btn" data-act="findaddsel">Add ${picked.length}</button></div>` : ''}
   <details class="mt2" ${d.openOther ? 'open' : ''}><summary>Search VRBO, Booking.com and more</summary>
     <p class="small muted">These sites don’t let StayRank search for you, so these open their search with your place, dates and group filled in. Copy the links you like, then paste them below.</p>
-    <div class="row" style="gap:6px">${f.place.trim() ? otherSites(t, f, sel).map(([n, u]) => `<a class="btn line sm" href="${esc(u)}" target="_blank" rel="noopener">${n} ↗</a>`).join('') : '<span class="small muted">Type where you’re going first.</span>'}</div>
+    <div class="row" style="gap:6px">${f.place.trim() || f.where === 'reach' ? otherSites(t, f, sel).map(([n, u]) => `<a class="btn line sm" href="${esc(u)}" target="_blank" rel="noopener">${n} ↗</a>`).join('') : '<span class="small muted">Type where you’re going first.</span>'}</div>
   </details>
   <details class="mt" ${d.openBulk ? 'open' : ''}><summary>Paste several links at once</summary>
     <textarea id="bulkbox" rows="4" class="mt" placeholder="One link per line, from Airbnb, VRBO, Booking.com…">${esc(d.bulk || '')}</textarea>
@@ -1669,6 +1775,7 @@ function vCompare(t) {
       ['Average trip', s => tx[s.id].avg ?? null, 'min', v => fmtMin(v)],
       ['Longest trip', s => tx[s.id].max ?? null, 'min', v => fmtMin(v)],
       ['Travel per person', s => tx[s.id].pp ?? null, 'min', v => mny(v, cur)],
+      ...(hasLimits(t) ? [['Past travel limits', s => tx[s.id].legs ? tx[s.id].over.length + tx[s.id].noWay.length : null, 'min', v => v == null ? '—' : v ? '⚠ ' + plural(v, 'person', 'people') : '✓ none']] : []),
       ['Stay + travel per person', s => tx[s.id].pp != null && perPerson(t, s) != null ? perPerson(t, s) + tx[s.id].pp : null, 'min', v => mny(v, cur)]);
   }
   const amen = [...new Set((t.meta.must || []).concat(sel.flatMap(amenityList).map(a => AMENITIES.find(x => x.toLowerCase() === a.toLowerCase()) || a)))].filter(a => AMENITIES.includes(a) || (t.meta.must || []).includes(a)).slice(0, 24);
@@ -2510,6 +2617,8 @@ const ACT = {
   findadd: el => { const t = T(), d = UI.modal.data, res = FINDR.cache[d.key], x = res && res.items.find(i => i.id === el.dataset.v); if (!x) return; const s = addFound(t, x, findDates(t).find(o => o.k === d.sel) || null); if (d.picked) delete d.picked[x.id]; render(); if (s) toast(`Added ${s.title}`); },
   findaddsel: () => { const t = T(), d = UI.modal.data, res = FINDR.cache[d.key], dt = findDates(t).find(o => o.k === d.sel) || null; const xs = res ? res.items.filter(x => d.picked && d.picked[x.id]) : []; const n = xs.filter(x => addFound(t, x, dt)).length; d.picked = {}; render(); toast(`Added ${plural(n, 'stay')}. Details are filling in.`); },
   bulkadd: () => bulkAdd(),
+  findwhere: el => { const t = T(), f = findPrefs(t); f.where = el.dataset.v; if (f.where === 'reach') f.hideFar = true; persist(); UI.modal.data.err = ''; renderModal(); },
+  findfar: el => { findPrefs(T()).hideFar = el.checked; persist(); renderModal(); },
   editstay: el => openModal('stay', { s: JSON.parse(JSON.stringify(T().stays[el.dataset.v])), mode: 'manual' }),
   sfmode: el => { readStayForm(); UI.modal.data.mode = el.dataset.v; renderModal(); },
   parsepaste: () => { const txt = $('#pastebox').value; if (!txt.trim()) { toast('Paste a link or the listing text first'); return; } UI.modal.data.raw = txt; const url = (txt.match(/https?:\/\/[^\s"'<>]+/) || [])[0]; const linkOnly = url && txt.replace(url, '').trim().length < 40; if (linkOnly) lookupListing(url.replace(/[).,]+$/, '')); else applyParsed(parseListing(txt)); },
@@ -2586,6 +2695,7 @@ const ACT = {
     same.slice(1).forEach(x => q && geocodeSoon('person', t, x.id, q));
     render(); if (same.length > 1 && q) toast(`Also set for ${same.slice(1).map(x => x.name).join(', ')}`);
   },
+  plim: el => { const t = T(), p = t.people[el.dataset.v]; if (!p) return; const v = num(el.value); patch('people', p.id, { lim: Object.assign({}, p.lim, { [el.dataset.f]: v > 0 ? v : null }) }); render(); },
   tvset: el => { const t = T(), v = num(el.value); patch('meta', null, { travel: Object.assign({}, t.meta.travel, { [el.dataset.v]: v > 0 ? v : null }) }); render(); },
   tvmode: el => { const t = T(), o = origins(t).find(x => x.key === el.dataset.v); if (!o) return; const cur = o.people.map(x => x.travelBy).find(Boolean); const m = el.dataset.m; o.people.forEach(x => patch('people', x.id, { travelBy: m }, t)); render(); },
   pfield: el => { const t = T(), f = el.dataset.f; let v = el.value; if ((f === 'arrive' && v === t.meta.checkIn) || (f === 'depart' && v === t.meta.checkOut)) v = ''; patch('people', el.dataset.v, { [f]: v }); },

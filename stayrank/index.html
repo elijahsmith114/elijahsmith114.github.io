@@ -167,6 +167,8 @@ td.num,th.num{text-align:right;white-space:nowrap}
 .lim{display:flex;align-items:center;gap:4px;min-width:0}
 .lim input{min-width:0;padding:7px 6px}
 .lim span{font-size:12px;color:var(--muted)}
+.lim input::placeholder{color:var(--muted);opacity:.45;font-style:italic}
+.lim input:not(:placeholder-shown){font-weight:700}
 .tlist{display:flex;flex-direction:column;gap:10px;margin-top:6px}
 .tgrp{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .tleg{display:flex;gap:10px;align-items:flex-start;margin-top:6px;opacity:.62}
@@ -1318,17 +1320,17 @@ function legFor(t, o, p, nightsN) {
   else if (r[0] != null) drive = { mi: r[0], min: r[1] };
   if (drive && drive.mi != null) { drive.cars = cars; drive.cost = drive.mi * 2 / S.mpg * S.gas * cars; drive.pp = drive.cost / n; }
   let fly = null;
-  if (TR.airports && straight >= 250) {
+  if (TR.airports && straight >= 140) {
     const A = nearestAirport(o.pt), B = nearestAirport(p);
     if (A && B && A.code !== B.code) {
       const fm = hav([A.lat, A.lng], [B.lat, B.lng]);
-      if (fm >= 200) {
+      if (fm >= 120) {
         const toA = A.d * 1.25, fromB = B.d * 1.25;
         const air = 35 + fm / 470 * 60 + (A.hub || B.hub ? 0 : 75); // without a hub at either end there's usually a connection
         const min = toA / 45 * 60 + 90 + air + 40 + fromB / 45 * 60;
         const fare = Math.round(Math.max(120, 90 + 0.13 * fm) / 10) * 10; // typical round-trip economy fare for the distance
         const rental = cars * S.rental * nn, gas = (fromB * 2 + nn * 25) / S.mpg * S.gas * cars;
-        fly = { A, B, fm, min, fare, rental, gas, cars, cost: fare * n + rental + gas, pp: fare + (rental + gas) / n };
+        fly = { A, B, fm, min, air, fare, rental, gas, cars, cost: fare * n + rental + gas, pp: fare + (rental + gas) / n };
       }
     }
   }
@@ -1336,6 +1338,9 @@ function legFor(t, o, p, nightsN) {
   const leg = { drive, fly }, cur = t.meta.currency;
   const blockedBy = m => o.people.filter(x => overWhy(t, x, m, leg, cur));
   let mode = pick === 'fly' && fly ? 'fly' : pick === 'drive' && drive && !drive.pending ? 'drive' : '';
+  // the organizer is the main driver: their home drives unless someone there chose to fly
+  const mainDriver = o.people.some(x => x.role === 'organizer');
+  if (!mode && mainDriver && drive) mode = 'drive';
   if (!mode) {
     mode = !drive && fly ? 'fly' : drive && !drive.pending && fly && drive.min > 420 && fly.min < drive.min - 60 ? 'fly' : drive ? 'drive' : '';
     // if the faster way is past someone's limit and the other way isn't, go the other way
@@ -1360,8 +1365,8 @@ function overWhy(t, p, mode, leg, cur) {
   const L = limitsOf(t, p);
   if (mode === 'drive') { const d = leg.drive; if (!d || d.pending || d.min == null) return d && d.pending ? '' : 'no road route'; return L.drive && d.min > L.drive * 60 ? `${fmtMin(d.min)} drive is past ${fmtMin(L.drive * 60)}` : ''; }
   const f = leg.fly; if (!f) return 'no flight option';
-  if (L.fly && f.pp > L.fly) return `about ${mny(f.pp, cur)} to fly is past ${mny(L.fly, cur)}`;
-  if (L.trip && f.min > L.trip * 60) return `${fmtMin(f.min)} trip by air is past ${fmtMin(L.trip * 60)}`;
+  if (L.fly && f.fare > L.fly) return `about ${mny(f.fare, cur)} flight is past ${mny(L.fly, cur)}`;
+  if (L.trip && f.air > L.trip * 60) return `${fmtMin(f.air)} flight is past ${fmtMin(L.trip * 60)}`;
   return '';
 }
 // everyone getting to one place: average and longest trip, and the group's travel cost
@@ -1373,10 +1378,10 @@ function travelSum(t, p) {
   return { legs, pending: legs.some(l => l.pending), n, missing: people(t).filter(x => !personPt(x)).length,
     avg: n ? sum(ok.map(l => l.min * l.n)) / n : null, max: ok.length ? Math.max(...ok.map(l => l.min)) : null,
     cost: ok.length ? sum(ok.map(l => l.cost)) : null, pp: n ? sum(ok.map(l => l.cost)) / n : null,
-    fly: ok.filter(l => l.mode === 'fly').length, drive: ok.filter(l => l.mode === 'drive').length,
+    fly: sum(ok.filter(l => l.mode === 'fly').map(l => l.n)), drive: sum(ok.filter(l => l.mode === 'drive').map(l => l.n)),
     over: legs.flatMap(l => l.over), noWay: legs.filter(l => !l.mode).flatMap(l => l.o.people) };
 }
-const tripIcon = x => x && x.fly && x.fly >= x.drive ? '✈️' : '🚗';
+const tripIcon = x => x && x.fly && x.fly > x.drive ? '✈️' : '🚗';
 function flightsLink(t, A, B) { const q = `Flights from ${A.code} to ${B.code}${t.meta.checkIn ? ` on ${t.meta.checkIn} through ${t.meta.checkOut}` : ''}`; return 'https://www.google.com/travel/flights?q=' + encodeURIComponent(q); }
 function drivingLink(o, p) { return `https://www.google.com/maps/dir/?api=1&origin=${o.pt.join(',')}&destination=${p.join(',')}&travelmode=driving`; }
 // the "Getting there" section of a stay
@@ -1390,7 +1395,7 @@ function travelBlock(t, s) {
   return `<h3 class="mt2">Getting there</h3>
   <div class="tlist">${x.legs.map(l => `<div class="tgrp"><div class="small"><b>From ${esc(l.o.label)}</b> <span class="muted">· ${esc(l.o.people.map(q => q.name).join(', '))}</span></div>
     ${l.drive ? row(l, '🚗', l.mode === 'drive', l.drive.pending ? '<span class="small muted">Working out the drive…</span>' : `<div class="small"><b>${fmtMi(l.drive.mi)} · ${fmtMin(l.drive.min)}</b>${l.drive.est ? ' <span class="muted">(estimate)</span>' : ''} <a class="muted" href="${drivingLink(l.o, p)}" target="_blank" rel="noopener">route ↗</a></div><div class="tiny muted">${mny(l.drive.pp, cur)} per person for gas, there and back (${plural(l.drive.cars, 'car')}, ${mny(l.drive.cost, cur)})</div>`, 'drive') : `<div class="tiny muted" style="padding:4px 0">No road route.</div>`}
-    ${l.fly ? row(l, '✈️', l.mode === 'fly', `<div class="small"><b>${esc(l.fly.A.code)} → ${esc(l.fly.B.code)} · ${fmtMin(l.fly.min)}</b> door to door <a class="muted" href="${flightsLink(t, l.fly.A, l.fly.B)}" target="_blank" rel="noopener">flights ↗</a></div><div class="tiny muted">About ${mny(l.fly.pp, cur)} per person: flight about ${mny(l.fly.fare, cur)} round trip, plus ${plural(l.fly.cars, 'rental car')} and gas shared (${mny(l.fly.rental + l.fly.gas, cur)}). ${fmtMi(l.fly.fm)} flight.</div>`, 'fly') : ''}
+    ${l.fly ? row(l, '✈️', l.mode === 'fly', `<div class="small"><b>${esc(l.fly.A.code)} → ${esc(l.fly.B.code)} · ${fmtMin(l.fly.air)} flight</b> · ${fmtMin(l.fly.min)} door to door <a class="muted" href="${flightsLink(t, l.fly.A, l.fly.B)}" target="_blank" rel="noopener">flights ↗</a></div><div class="tiny muted">About ${mny(l.fly.pp, cur)} per person: flight about ${mny(l.fly.fare, cur)} round trip, plus ${plural(l.fly.cars, 'rental car')} and gas shared (${mny(l.fly.rental + l.fly.gas, cur)}). ${fmtMi(l.fly.fm)} flight.</div>`, 'fly') : ''}
     ${l.over.length ? `<div class="note bad tiny mt" style="padding:6px 10px">Past travel limits: ${l.over.map(v => `<b>${esc(v.p.name)}</b> (${esc(v.why)})`).join(', ')}</div>` : ''}
   </div>`).join('')}</div>
   ${x.avg != null ? `<table class="small mt"><tr><td class="muted">Average trip</td><td class="num">${fmtMin(x.avg)}</td></tr><tr><td class="muted">Longest trip</td><td class="num">${fmtMin(x.max)}</td></tr><tr><td class="muted">Travel for the group</td><td class="num">${mny(x.cost, cur)}</td></tr><tr><td class="muted">Travel per person</td><td class="num">${mny(x.pp, cur)}</td></tr>${pp != null ? `<tr><td class="b">Stay + travel per person</td><td class="num b">${mny(pp + x.pp, cur)}</td></tr>` : ''}</table>` : ''}
@@ -1414,9 +1419,9 @@ function limitsSection(t) {
   const mine = (p, k) => box(`data-act="plim" data-f="${k}" data-v="${p.id}" aria-label="${esc(p.name)} ${k} limit"`, (p.lim || {})[k], S[LIM_KEYS[k]] ?? '—', k === 'fly' ? '$' : 'h');
   const ppl = people(t).filter(p => p !== org);
   return `<h3 class="mt2">Travel limits</h3>
-    <p class="small muted">How far is too far? Stays past someone’s limit are flagged, and StayRank picks driving or flying to stay within them. Leave a box empty for no limit.</p>
+    <p class="small muted">How far is too far? Longest drive is time behind the wheel; flight limits are the round-trip ticket price and time in the air. Stays past someone’s limit are flagged, and StayRank picks driving or flying to stay within them. Leave a box empty for no limit. Faded numbers are the organizer’s limits, used until a person types their own.</p>
     <div class="limgrid">
-      <div class="limh"></div><div class="limh">🚗 Longest drive</div><div class="limh">✈️ Most to fly, each</div><div class="limh">✈️ Longest trip by air</div>
+      <div class="limh"></div><div class="limh">🚗 Longest drive</div><div class="limh">✈️ Most for a flight</div><div class="limh">✈️ Longest flight</div>
       <div class="limn"><b>${org ? esc(org.name) : 'Everyone'}</b><div class="tiny muted">${org ? 'Main driver' : 'Whole trip'}</div></div>
       ${trip('drive')}${trip('fly')}${trip('trip')}
       <div class="wall tiny muted">${org ? `${esc(org.name)} is the organizer, so these are the trip’s limits for everyone who doesn’t set their own.` : 'These apply to everyone. Make someone the organizer (Role, below) and they become the main driver’s limits.'}</div>
@@ -1458,7 +1463,7 @@ function reachCenters(t) {
   return out;
 }
 const reachCenter = (t, f) => { const cs = reachCenters(t); return cs.find(c => c.k === f.center) || cs[0] || null; };
-const reachMiles = h => h * 60 / 1.25; // straight-line miles a drive of h hours usually covers
+const reachMiles = h => h * 60 / 1.45; // straight-line miles a drive of h hours usually covers (roads wind, and the search area is a square)
 function reachBox(c, h) { const r = reachMiles(h), dl = r / 69, dg = r / (69 * Math.max(.2, Math.cos(c.pt[0] * Math.PI / 180))); return { ne_lat: (c.pt[0] + dl).toFixed(4), ne_lng: (c.pt[1] + dg).toFixed(4), sw_lat: (c.pt[0] - dl).toFixed(4), sw_lng: (c.pt[1] - dg).toFixed(4) }; }
 const guestsOf = (t, f) => num(f.adults) || headcount(t) || 2;
 function findQuery(t, f, d) {
@@ -1600,7 +1605,7 @@ function limitInputs(t) {
   const m = t.meta.travel || {}, org = organizer(t), own = people(t).filter(p => p.lim && Object.values(p.lim).some(v => num(v) > 0));
   const box = (k, l, unit, ph) => `<div><label class="f" for="fl-${k}">${l}</label><label class="lim">${unit === '$' ? '<span>$</span>' : ''}<input id="fl-${k}" type="number" inputmode="decimal" min="0" step="any" data-act="tvset" data-v="${k}" value="${esc(m[k] ?? '')}" placeholder="${ph}">${unit === '$' ? '' : `<span>${unit}</span>`}</label></div>`;
   return `<div class="wall"><div class="small b">Travel limits${org ? ` <span class="muted" style="font-weight:400">· ${esc(org.name)}, main driver</span>` : ''}</div></div>
-    ${box('maxDrive', '🚗 Longest drive', 'h', 'none')}${box('maxFly', '✈️ Most to fly, each', '$', 'none')}${box('maxTrip', '✈️ Longest trip by air', 'h', 'none')}
+    ${box('maxDrive', '🚗 Longest drive', 'h', 'none')}${box('maxFly', '✈️ Most for a flight', '$', 'none')}${box('maxTrip', '✈️ Longest flight', 'h', 'none')}
     <div class="tiny muted" style="align-self:end;padding-bottom:9px">${own.length ? `${esc(own.map(p => p.name).join(', '))} set${own.length === 1 ? 's' : ''} their own (People tab).` : 'Each person can set their own on People.'}</div>`;
 }
 function reachInputs(t, f) {
@@ -1618,8 +1623,19 @@ function mFind(d) {
   const hidden = all.length - items.length;
   // who the hidden ones are too far for, so the group knows whose limit to look at
   const blockers = {};
-  if (hidden) all.forEach(x => { if (x.lat == null || items.includes(x)) return; const tx = travelSum(t, [x.lat, x.lng]); new Set(tx.over.map(v => v.p.name).concat(tx.noWay.map(p => p.name))).forEach(nm => blockers[nm] = (blockers[nm] || 0) + 1); });
-  const topBlock = Object.entries(blockers).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  // group by home: everyone from the same place is usually past the same limit
+  const byHome = {};
+  if (hidden) all.forEach(x => {
+    if (x.lat == null || items.includes(x)) return;
+    travelSum(t, [x.lat, x.lng]).legs.forEach(l => {
+      if (!l.over.length && l.mode) return;
+      const h = byHome[l.o.key] = byHome[l.o.key] || { label: l.o.label, names: new Set(), n: 0, why: '' };
+      h.n++; (l.over.length ? l.over.map(v => v.p) : l.o.people).forEach(q => h.names.add(q.name));
+      h.why = h.why || (l.over[0] ? l.over[0].why : 'no way to get there');
+    });
+  });
+  const topBlock = Object.values(byHome).sort((a, b) => b.n - a.n).slice(0, 4);
+  const who = h => { const ns = [...h.names]; return esc(ns.slice(0, 3).join(', ')) + (ns.length > 3 ? ` +${ns.length - 3}` : ''); };
   if (all.length) { loadAirports(); wantRoutes(t, all.filter(x => x.lat != null).map(x => [x.lat, x.lng])); }
   const picked = Object.keys(d.picked || {}).filter(id => d.picked[id] && items.some(x => x.id === id && !addedStay(t, x)));
   const offAirbnb = (t.meta.must || []).filter(a => !AIRBNB_FILTERS.includes(a));
@@ -1647,7 +1663,7 @@ function mFind(d) {
   ${res && res.err ? `<div class="note bad mt small">${esc(res.err)}</div>` : ''}
   ${res && !res.err ? `<div class="row between mt2"><h3 style="margin:0">${hidden ? `${items.length} of ${plural(all.length, 'stay')} within travel limits` : items.length ? plural(items.length, 'stay') + ' on Airbnb' : 'No matches'}</h3>${res.url ? `<a class="small" href="${esc(res.url)}" target="_blank" rel="noopener">Open on Airbnb ↗</a>` : ''}</div>
     ${limOn ? `<label class="chk small mt"><input type="checkbox" data-act="findfar" ${hideFar ? 'checked' : ''}> Hide stays past anyone’s travel limits${hidden ? ` <span class="muted">(${hidden} hidden)</span>` : ''}</label>
-      ${topBlock.length ? `<div class="tiny muted">Hidden because they’re too far for ${topBlock.map(([nm, n]) => `${esc(nm)} (${n})`).join(', ')}. Change limits above, or each person’s on People.</div>` : ''}` : ''}
+      ${topBlock.length ? `<div class="tiny muted">Hidden because they’re past these limits:<ul style="margin:4px 0 0;padding-left:18px">${topBlock.map(h => `<li><b>From ${esc(h.label)}</b> (${who(h)}): ${plural(h.n, 'stay')}, e.g. ${esc(h.why)}</li>`).join('')}</ul>Change the limits above, or each person’s on People.</div>` : ''}` : ''}
     ${items.length ? '' : all.length ? '<p class="small muted">Every result is past someone’s travel limits. Search closer to home, or raise the limits on the People tab.</p>' : '<p class="small muted">Nothing on Airbnb fits every filter. Try fewer must-haves, a higher budget or a wider area.</p>'}
     ${d.compare ? `<div class="note info small mt">${findDates(t).map(o => { const r = d.compare[o.k]; const ps = (r && r.items || []).map(x => x.total).filter(v => v != null).sort((a, b) => a - b); return `<div><b>${fmtRange(o.ci, o.co)}</b>: ${ps.length ? `${plural(ps.length, 'stay')}, from ${money(ps[0] / n, cur)} per person (middle ${money(ps[Math.floor(ps.length / 2)] / n, cur)})` : 'nothing found'}</div>`; }).join('')}</div>` : ''}
     <div class="flist mt">${items.map(x => foundCard(t, x, sel, res, d.compare)).join('')}</div>

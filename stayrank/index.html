@@ -176,6 +176,21 @@ td.num,th.num{text-align:right;white-space:nowrap}
 .tpick{flex:none;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-size:16px;line-height:1}
 .tleg.on .tpick{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 2px var(--accent-soft)}
 /* find stays */
+.mapslot{border-radius:14px;overflow:hidden;background:var(--panel2);position:relative;z-index:0}
+.mapbox{width:100%;height:100%}
+.maploading{display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-size:14px}
+.pin span{display:inline-block;transform:translate(-50%,-50%);background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:2px 8px;font:700 12px/1.4 system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.28);cursor:pointer}
+.pin.have span{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.pin.out span{opacity:.55;text-decoration:line-through}
+.pin.home span{background:var(--gold);color:#1d1608;border-color:var(--gold);font-size:13px;padding:1px 6px}
+.leaflet-popup-content{margin:10px 12px}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--panel);color:var(--text)}
+.mpop .tiny,.mpop .small{color:var(--muted)}
+.mpop .small b{color:var(--text)}
+@media (prefers-color-scheme:dark){.mapbox .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}}
+.rbar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.rbar select{width:auto;max-width:100%;padding:6px 8px;font-size:13.5px}
+.fres.flash{box-shadow:0 0 0 3px var(--accent)}
 .flist{display:flex;flex-direction:column;gap:10px}
 .fres{display:grid;grid-template-columns:auto 116px 1fr auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--panel)}
 .fres.have{background:var(--panel2)}
@@ -803,7 +818,7 @@ function render() {
   renderTop();
   const views = { overview: vOverview, dates: vDates, stays: vStays, compare: vCompare, vote: vVote, rank: vRank, results: vResults, rooms: vRooms, costs: vCosts, people: vPeople, share: vShare };
   $('#main').innerHTML = t ? (views[UI.tab] || vOverview)(t) : vHome();
-  renderModal();
+  renderModal(); mountMaps();
   document.title = t ? `${t.meta.name} · StayRank` : 'StayRank — Group lodging decisions, simplified';
 }
 let pendingRender = false;
@@ -831,6 +846,7 @@ function renderModal() {
   const body = v(m.data);
   $('#modal').innerHTML = `<div class="modal-bg" data-act="bgclose"><div class="modal ${m.wide ? 'wide' : ''}" role="dialog" aria-modal="true"><button class="icon-btn x" data-act="close" aria-label="Close">✕</button>${body}</div></div>`;
   const bg = $('#modal .modal-bg'); if (bg) bg.scrollTop = scroll;
+  mountMaps();
 }
 const bar = (p, cls) => `<div class="bar ${cls || ''}"><i style="width:${clamp(p || 0, 0, 100).toFixed(1)}%"></i></div>`;
 const starsRO = v => v == null ? '<span class="muted small">no votes</span>' : `<span class="stars ro" title="${v.toFixed(2)} of 5">${'★'.repeat(Math.round(v))}${'<span style="color:var(--line)">★</span>'.repeat(5 - Math.round(v))}</span>`;
@@ -965,12 +981,13 @@ function vStays(t) {
   };
   shown.sort(sorters[UI.sort] || sorters.rank);
   return `<div class="row between mb"><div><h1>Stays</h1><div class="muted">${plural(ss.length, 'option')} · ${plural(headcount(t), 'person', 'people')} sleeping over${nightCount(t) ? ' · ' + plural(nightCount(t), 'night') : ''}</div></div>
-    <div class="row" style="gap:6px"><button class="btn line" data-act="findstays">🔎 Find stays</button><button class="btn" data-act="addstay">+ Add a stay</button></div></div>
+    <div class="row" style="gap:6px"><button class="btn line" data-act="staymap">${UI.stayMap ? 'Hide map' : '🗺 Map'}</button><button class="btn line" data-act="findstays">🔎 Find stays</button><button class="btn" data-act="addstay">+ Add a stay</button></div></div>
   <div class="row mb">
     <input type="search" placeholder="Search title, town, amenity, notes…" value="${esc(UI.q)}" data-act="q" style="max-width:300px">
     <div class="seg">${[['all', 'All'], ['active', 'Still in'], ['fits', 'Fits everyone'], ['budget', 'In budget'], ...(hasLimits(t) ? [['near', 'Within travel limits']] : []), ['short', 'Shortlist']].map(([k, l]) => `<button class="${UI.filter === k ? 'on' : ''}" data-act="filter" data-v="${k}">${l}</button>`).join('')}</div>
     <select data-act="sort" style="width:auto">${[['rank', 'Sort: group ranking'], ['price', 'Sort: price per person'], ['rating', 'Sort: rating'], ['space', 'Sort: sleeps most'], ...(origins(t).length ? [['trip', 'Sort: shortest trip']] : []), ['newest', 'Sort: newest']].map(([k, l]) => `<option value="${k}" ${UI.sort === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
   </div>
+  ${UI.stayMap ? staysMap(t, shown, pos) : ''}
   ${shown.length ? `<div class="grid g3">${shown.map(s => stayCard(t, s, pos[s.id])).join('')}</div>` : '<div class="card empty">No stays match these filters.</div>'}`;
 }
 function tooFarPill(tx) {
@@ -1431,6 +1448,64 @@ function limitsSection(t) {
     ${org && !org.from ? `<div class="tiny muted mt">Add where ${esc(org.name)} is coming from so StayRank can check stays against the main driver’s drive.</div>` : ''}`;
 }
 
+/* ---------- maps (Leaflet with OpenStreetMap tiles, loaded only when a map is shown) ---------- */
+const MAPS = {}, MAPDATA = {};
+let LEAFLET = null;
+function loadLeaflet() {
+  if (LEAFLET) return LEAFLET;
+  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'vendor/leaflet/leaflet.css'; document.head.appendChild(css);
+  return LEAFLET = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'vendor/leaflet/leaflet.js'; sc.onload = ok; sc.onerror = () => { LEAFLET = null; no(); }; document.head.appendChild(sc); });
+}
+// a placeholder in the page; the live map is moved into it after each render so it isn't rebuilt
+function mapSlot(name, data, h) { MAPDATA[name] = data; return `<div class="mapslot" data-map="${name}" style="height:${h}px"></div>`; }
+function mountMaps() {
+  document.querySelectorAll('[data-map]').forEach(slot => {
+    const name = slot.dataset.map, data = MAPDATA[name]; if (!data) return;
+    if (!window.L) { slot.innerHTML = '<div class="maploading">Loading map…</div>'; loadLeaflet().then(mountMaps).catch(() => { slot.innerHTML = '<div class="maploading">The map couldn’t load.</div>'; }); return; }
+    let m = MAPS[name];
+    if (!m) { const div = document.createElement('div'); div.className = 'mapbox'; m = MAPS[name] = { div }; }
+    if (m.div.parentNode !== slot) { slot.innerHTML = ''; slot.appendChild(m.div); }
+    if (!m.map) {
+      m.map = L.map(m.div, { scrollWheelZoom: false, tap: true });
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors' }).addTo(m.map);
+      m.layer = L.layerGroup().addTo(m.map);
+    }
+    m.map.invalidateSize();
+    const sig = JSON.stringify([data.circle, data.homes.map(h => [h.label, h.pt]), data.pins.map(p => [p.id, p.label, p.cls, p.pt])]);
+    if (sig !== m.sig) {
+      m.sig = sig; m.layer.clearLayers();
+      const icon = (cls, html) => L.divIcon({ className: 'pin ' + cls, html: `<span>${html}</span>`, iconSize: null });
+      if (data.circle) L.circle(data.circle.pt, { radius: data.circle.miles * 1609.34, color: matchMedia('(prefers-color-scheme: dark)').matches ? '#3fb8a8' : '#0f6e64', weight: 1.5, dashArray: '6 6', fillOpacity: .05 }).addTo(m.layer);
+      data.homes.forEach(h => L.marker(h.pt, { icon: icon('home' + (h.main ? ' main' : ''), h.main ? '🏠★' : '🏠'), zIndexOffset: -1000, keyboard: false }).bindPopup(`<b>${esc(h.label)}</b><br>${esc(h.who)}`).addTo(m.layer));
+      data.pins.forEach(p => L.marker(p.pt, { icon: icon(p.cls, esc(p.label)), title: p.title, riseOnHover: true }).bindPopup(p.popup, { maxWidth: 260 }).addTo(m.layer));
+    }
+    if (data.fitKey !== m.fitKey && (data.pins.length || data.homes.length)) {
+      m.fitKey = data.fitKey;
+      const pts = data.pins.map(p => p.pt).concat(data.fitHomes ? data.homes.map(h => h.pt) : []);
+      if (!pts.length) pts.push(...data.homes.map(h => h.pt));
+      if (pts.length === 1) m.map.setView(pts[0], 10); else m.map.fitBounds(pts, { padding: [24, 24], maxZoom: 12 });
+    }
+  });
+}
+const homePins = t => origins(t).map(o => ({ pt: o.pt, label: o.label, who: o.people.map(p => p.name).join(', '), main: o.people.some(p => p.role === 'organizer') }));
+function findMap(t, f, items, dt) {
+  const n = splitCount(t), cur = t.meta.currency, c = f.where === 'reach' && reachCenter(t, f), h = tv(t).maxDrive;
+  const pins = items.filter(x => x.lat != null).map(x => {
+    const have = addedStay(t, x), pp = x.total != null && dt ? x.total / n : x.total, tx = travelSum(t, [x.lat, x.lng]);
+    return { id: x.id, pt: [x.lat, x.lng], cls: have ? 'have' : '', label: (have ? '✓ ' : '') + (pp != null ? mny(pp, cur) : '•'), title: x.name,
+      popup: `<div class="mpop"><b>${esc(x.name)}</b><div class="tiny">${esc([x.kind, x.place].filter(Boolean).join(' in ') || x.about || '')}</div><div class="small">${pp != null ? `<b>${mny(pp, cur)}</b>${dt ? ' /person' : ' /night'}` : ''}${x.rating ? ` · ★ ${x.rating.toFixed(2)}` : ''}${x.bedrooms != null ? ` · ${plural(x.bedrooms, 'bedroom')}` : ''}</div>${tx && tx.avg != null ? `<div class="tiny">${tripIcon(tx)} ${fmtMin(tx.avg)} avg trip</div>` : ''}<div class="row" style="gap:6px;margin-top:6px">${have ? `<button class="btn sm ghost" data-act="detail" data-v="${have.id}">✓ Added</button>` : `<button class="btn sm" data-act="findadd" data-v="${esc(x.id)}">Add</button>`}<button class="btn sm ghost" data-act="findscroll" data-v="${esc(x.id)}">In list</button></div></div>` };
+  });
+  return `<div class="mt">${mapSlot('find', { pins, homes: homePins(t), circle: c && h ? { pt: c.pt, miles: reachMiles(h) } : null, fitKey: (UI.modal.data.key || '') + '|' + (f.rsort || '') + (f.feat || []).join(), fitHomes: false }, 300)}</div>`;
+}
+function staysMap(t, ss, pos) {
+  const cur = t.meta.currency;
+  const pins = ss.filter(s => stayPt(s)).map(s => { const pp = perPerson(t, s), tx = travelSum(t, stayPt(s)), r = pos[s.id];
+    return { id: s.id, pt: stayPt(s), cls: s.status === 'out' ? 'out' : t.meta.decidedId === s.id ? 'have' : '', label: (r ? '#' + r.i + ' ' : '') + (pp != null ? mny(pp, cur) : ''), title: s.title,
+      popup: `<div class="mpop"><b>${esc(s.title)}</b><div class="tiny">${esc([s.city, s.state].filter(Boolean).join(', '))}</div><div class="small">${pp != null ? `<b>${mny(pp, cur)}</b> /person` : ''}${num(s.rating) ? ` · ★ ${num(s.rating).toFixed(2)}` : ''}</div>${tx && tx.avg != null ? `<div class="tiny">${tripIcon(tx)} ${fmtMin(tx.avg)} avg trip</div>` : ''}<button class="btn sm mt" data-act="detail" data-v="${s.id}">Details</button></div>` }; });
+  const missing = ss.length - pins.length;
+  return `<div class="card pad0 mb" style="overflow:hidden">${mapSlot('stays', { pins, homes: homePins(t), circle: null, fitKey: pins.map(p => p.id).join(), fitHomes: false }, 340)}</div>${missing ? `<div class="tiny muted mb">${plural(missing, 'stay')} not on the map yet (no town or address).</div>` : ''}`;
+}
+
 /* ---------- Find stays: Airbnb results for the trip's place, dates and filters ---------- */
 // amenities Airbnb can filter on (the Worker maps them to Airbnb's filter ids); the rest are checked once a stay is added
 const AIRBNB_FILTERS = ['Hot tub', 'Pool', 'Wifi', 'Kitchen', 'Free parking', 'Washer', 'Dryer', 'Air conditioning', 'Fireplace', 'Grill', 'BBQ', 'Gym', 'EV charger', 'Self check-in', 'Crib', 'Workspace', 'Pets allowed'];
@@ -1481,20 +1556,45 @@ function findQuery(t, f, d) {
 }
 const roomId = u => (String(u || '').match(/airbnb\.[a-z.]+\/rooms\/(?:plus\/)?(\d+)/i) || [])[1] || '';
 function addedStay(t, x) { return stays(t).find(s => roomId(s.url) === x.id); }
-async function runSearch(t, f, d, more) {
-  const q = findQuery(t, f, d), key = q.toString();
-  const cur = FINDR.cache[key];
-  if (more && cur && cur.next) q.set('cursor', cur.next);
-  else if (cur && !cur.err && !more) return cur;
-  let j = null, status = 0;
-  try { const r = await fetch(syncUrl() + '/v1/search?' + q, { cache: 'no-store' }); status = r.status; j = await r.json().catch(() => null); } catch { status = -1; }
-  if (!j || !j.ok) {
-    const err = status === -1 ? 'Couldn’t reach the StayRank lookup service. Check your connection and try again.' : j && j.error === 'no_place' ? 'Type a town, region or address to search.' : 'Airbnb didn’t answer this time. Try again in a minute, or use the links below.';
-    if (more && cur) { cur.moreErr = err; return cur; }
-    return FINDR.cache[key] = { key, items: [], err, url: j && j.url };
+// Airbnb sends about 20 results for an area, picked from its busiest spots, so a big area is searched as 9 squares
+function searchTiles(t, f) {
+  const c = f.where === 'reach' && reachCenter(t, f), h = tv(t).maxDrive;
+  if (!c || !h) return [null];
+  const bx = reachBox(c, h), n = +bx.ne_lat, e = +bx.ne_lng, so = +bx.sw_lat, w = +bx.sw_lng, out = [];
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
+    const s0 = so + i * (n - so) / 3, w0 = w + j * (e - w) / 3;
+    out.push({ ring: Math.abs(i - 1) + Math.abs(j - 1), b: { ne_lat: (s0 + (n - so) / 3).toFixed(4), ne_lng: (w0 + (e - w) / 3).toFixed(4), sw_lat: s0.toFixed(4), sw_lng: w0.toFixed(4) } });
   }
-  const items = more && cur ? cur.items.concat(j.items.filter(x => !cur.items.some(y => y.id === x.id))) : j.items;
-  return FINDR.cache[key] = { key, items, next: j.next, nights: j.nights, url: j.url, at: now() };
+  return out.sort((a, b) => a.ring - b.ring).map(x => x.b); // nearest first
+}
+async function runSearch(t, f, d, more, onPart) {
+  const q = findQuery(t, f, d), key = q.toString();
+  let cur = FINDR.cache[key];
+  if (!more && cur && !cur.err && !cur.partial) return cur;
+  if (!more || !cur) cur = FINDR.cache[key] = { key, items: [], tiles: searchTiles(t, f).map(b => ({ b, next: '', first: true })), at: now() };
+  const jobs = cur.tiles.filter(x => more ? x.next : x.first);
+  let fails = 0, lastErr = '', i = 0;
+  cur.partial = true; cur.moreErr = '';
+  const one = async () => {
+    while (i < jobs.length) {
+      const tl = jobs[i++], qq = new URLSearchParams(q);
+      if (tl.b) Object.entries(tl.b).forEach(([k, v]) => qq.set(k, v));
+      if (more) qq.set('cursor', tl.next);
+      let j = null, status = 0;
+      try { const r = await fetch(syncUrl() + '/v1/search?' + qq, { cache: 'no-store' }); status = r.status; j = await r.json().catch(() => null); } catch { status = -1; }
+      tl.first = false;
+      if (!j || !j.ok) { fails++; tl.next = ''; lastErr = status === -1 ? 'Couldn’t reach the StayRank lookup service. Check your connection and try again.' : j && j.error === 'no_place' ? 'Type a town, region or address to search.' : 'Airbnb didn’t answer this time. Try again in a minute, or use the links below.'; continue; }
+      const ids = new Set(cur.items.map(x => x.id));
+      j.items.forEach(x => { if (!ids.has(x.id)) { x.order = cur.items.length; cur.items.push(x); ids.add(x.id); } });
+      tl.next = j.next || ''; cur.url = cur.url || j.url; cur.nights = j.nights;
+      if (onPart) onPart();
+    }
+  };
+  await Promise.all([one(), one(), one()]);
+  cur.partial = false; cur.next = cur.tiles.some(x => x.next);
+  if (!cur.items.length && fails) { if (more) cur.moreErr = lastErr; else cur.err = lastErr; }
+  else if (more && fails === jobs.length) cur.moreErr = lastErr;
+  return cur;
 }
 async function doFind(more) {
   const t = T(), f = findPrefs(t), d = UI.modal.data;
@@ -1502,9 +1602,12 @@ async function doFind(more) {
     if (!reachCenter(t, f)) { d.err = 'Add where people are coming from (People tab) so StayRank knows where to search from.'; renderModal(); return; }
     if (!tv(t).maxDrive) { d.err = 'Set the longest drive so StayRank knows how far to look.'; renderModal(); return; }
   } else if (f.place.trim().length < 2) { d.err = 'Type a town, region or address to search.'; renderModal(); return; }
-  d.err = ''; d.busy = more ? 'more' : 'search'; d.compare = null; renderModal();
+  d.err = ''; d.busy = more ? 'more' : 'search'; d.compare = null;
   const dates = findDates(t), sel = dates.find(x => x.k === f.dates) || dates[0] || null;
-  const res = await runSearch(t, f, sel, more);
+  if (!more) { d.key = findQuery(t, f, sel).toString(); d.sel = sel && sel.k; }
+  renderModal();
+  let last = 0; // show results as each part of the area comes back
+  const res = await runSearch(t, f, sel, more, () => { if (UI.modal && UI.modal.data === d && Date.now() - last > 400) { last = Date.now(); renderModal(); } });
   if (!UI.modal || UI.modal.data !== d) return;
   d.busy = ''; d.key = res.key; d.sel = sel && sel.k;
   persist(); renderModal();
@@ -1578,6 +1681,52 @@ function otherSites(t, f, dt) {
     ['Google', `https://www.google.com/travel/search?q=${encodeURIComponent('vacation rentals near ' + where)}${ci ? `&checkin=${ci}&checkout=${co}` : ''}`],
   ];
 }
+// features Airbnb has no filter for, matched in each listing's name and description
+const FEATURES = [
+  ['Lakefront', /lake ?front|on the lake|lakeside|lake access|lake house|on lake\b|private dock|boat dock|boat slip/i],
+  ['Riverfront', /river ?front|on the river|riverside|river access|creek ?front|creekside|on the creek|streamside/i],
+  ['Beachfront', /beach ?front|ocean ?front|on the beach|steps to (the )?beach|beach access|oceanview|ocean view/i],
+  ['Waterfront', /water ?front|lake ?front|river ?front|creek ?front|beach ?front|ocean ?front|on the (lake|river|water|creek)|dock/i],
+  ['Mountain views', /mountain views?|mtn\.? views?|mountain vista|long[- ]range|ridge ?top|panoramic|sweeping views|blue ridge views|smoky mountain views|views!?$/i],
+  ['Lake or water views', /(lake|water|river|ocean|bay) views?/i],
+  ['Basement', /basement|lower level|walk-?out|downstairs (den|game|living)/i],
+  ['Pool table', /pool table|billiards?/i],
+  ['Game room', /game ?room|arcade|games|ping ?pong|foosball|bowling|mini-?golf|shuffleboard/i],
+  ['Theater room', /theater|theatre|movie room|cinema|media room/i],
+  ['Fire pit', /fire ?pit/i],
+  ['Hot tub', /hot ?tub|jacuzzi|\bspa\b/i],
+  ['Pool', /\bpool\b(?! table)/i],
+  ['Dock or kayaks', /\bdock\b|kayaks?|paddle ?boards?|canoe|boat/i],
+  ['Sauna', /sauna|cold plunge/i],
+  ['Secluded', /secluded|seclusion|private \d+[- ]acre|\d+ acres|wooded|tucked away|off the grid/i],
+  ['Near town', /walk(ing distance)? to|downtown|minutes? (to|from) (town|downtown|dt)|close to (town|dt|downtown)|in town|near town/i],
+  ['Large group', /sleeps (1[2-9]|[2-9]\d)|large group|for groups|groups!?/i],
+];
+const featText = x => `${x.name || ''} ${x.about || ''} ${x.kind || ''}`;
+const featsOf = x => FEATURES.filter(([, re]) => re.test(featText(x))).map(([k]) => k);
+// sort and filter the suggestions without searching again
+const RSORT = [['best', 'Best match'], ['price', 'Lowest price per person'], ['trip', 'Shortest trip for the group'], ['near', 'Closest to home'], ['rating', 'Highest rated'], ['beds', 'Most bedrooms']];
+function viewItems(t, f, list) {
+  const want = f.feat || [], c = (f.where === 'reach' && reachCenter(t, f)) || reachCenters(t)[0];
+  let out = list.filter(x => {
+    if (want.length) { const has = featsOf(x); if (f.featAll ? !want.every(k => has.includes(k)) : !want.some(k => has.includes(k))) return false; }
+    if (num(f.minRating) && !(x.rating >= num(f.minRating))) return false;
+    if (f.onlyFree && !x.freeCancel) return false;
+    if (f.onlyFav && !x.guestFavorite) return false;
+    if (num(f.maxPP) && x.total != null && x.total / splitCount(t) > num(f.maxPP)) return false;
+    return true;
+  });
+  const trip = x => { const tx = x.lat != null ? travelSum(t, [x.lat, x.lng]) : null; return tx && tx.avg != null ? tx.avg : 1e9; };
+  const by = {
+    best: (a, b) => (want.length ? featsOf(b).filter(k => want.includes(k)).length - featsOf(a).filter(k => want.includes(k)).length : 0) || (a.order ?? 0) - (b.order ?? 0),
+    price: (a, b) => (a.total ?? 1e9) - (b.total ?? 1e9),
+    trip: (a, b) => trip(a) - trip(b),
+    near: (a, b) => c && a.lat != null && b.lat != null ? hav(c.pt, [a.lat, a.lng]) - hav(c.pt, [b.lat, b.lng]) : 0,
+    rating: (a, b) => (b.rating || 0) - (a.rating || 0) || (b.reviews || 0) - (a.reviews || 0),
+    beds: (a, b) => (b.bedrooms || 0) - (a.bedrooms || 0) || (b.beds || 0) - (a.beds || 0),
+  };
+  return out.sort(by[f.rsort] || by.best);
+}
 function foundCard(t, x, dt, res, cmp) {
   const cur = t.meta.currency, have = addedStay(t, x), n = splitCount(t);
   const pp = x.total != null ? x.total / n : null, over = num(findPrefs(t).budget) && dt && pp > num(findPrefs(t).budget);
@@ -1586,7 +1735,7 @@ function foundCard(t, x, dt, res, cmp) {
   const pic = x.photo ? `<img src="${esc(x.photo.replace(/\?.*$/, '') + '?im_w=480')}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
   const facts = [x.bedrooms != null ? plural(x.bedrooms, 'bedroom') : '', x.beds != null ? plural(x.beds, 'bed') : '', x.baths != null ? plural(x.baths, 'bath') : ''].filter(Boolean).join(' · ');
   const others = cmp ? findDates(t).filter(o => o.k !== (dt && dt.k)).map(o => { const y = (cmp[o.k] && cmp[o.k].items || []).find(i => i.id === x.id); return `<span>${fmtDate(o.ci, { month: 'short', day: 'numeric' })}: <b>${y && y.total != null ? money(y.total / n, cur) : '—'}</b></span>`; }).join('') : '';
-  return `<div class="fres ${have ? 'have' : ''}">
+  return `<div class="fres ${have ? 'have' : ''}" id="fr-${esc(x.id)}">
     ${have ? '<span class="fpick"></span>' : `<label class="fpick" title="Select"><input type="checkbox" data-fsel="${esc(x.id)}" ${UI.modal.data.picked && UI.modal.data.picked[x.id] ? 'checked' : ''}></label>`}
     <a class="fimg" href="${esc(x.url)}" target="_blank" rel="noopener">${initials(x.name)}${pic}</a>
     <div class="fbody">
@@ -1595,6 +1744,7 @@ function foundCard(t, x, dt, res, cmp) {
       ${facts || tx ? `<div class="small">${[facts, tx && tx.avg != null ? `${tripIcon(tx)} ${fmtMin(tx.avg)} avg trip · ${mny(tx.pp, cur)} travel /person` : ''].filter(Boolean).join(' · ')}</div>` : ''}
       <div class="row" style="gap:6px;margin-top:2px">${x.total != null ? (dt ? `<span><span class="price" style="font-size:17px">${money(pp, cur)}</span><span class="small muted"> /person · ${money(x.total, cur)} total</span></span>` : `<span><span class="price" style="font-size:17px">${money(x.total, cur)}</span><span class="small muted"> /night</span></span>`) : '<span class="small muted">No price shown</span>'}
         ${x.was ? `<span class="pill good">was ${money(x.was, cur)}</span>` : ''}${over ? '<span class="pill warn">Over budget</span>' : ''}${x.freeCancel ? '<span class="pill">Free cancellation</span>' : ''}${x.guestFavorite ? '<span class="pill">Guest favorite</span>' : ''}${far}</div>
+      ${(fs => fs.length ? `<div class="row" style="gap:4px">${fs.map(k => `<span class="pill ${(findPrefs(t).feat || []).includes(k) ? 'good' : ''}">${esc(k)}</span>`).join('')}</div>` : '')(featsOf(x))}
       ${others ? `<div class="fcmp small muted">Other dates, per person: ${others}</div>` : ''}
     </div>
     <div class="fact">${have ? (FINDR.adding[x.id] ? '<span class="small muted">Adding details…</span>' : `<button class="btn sm ghost" data-act="detail" data-v="${have.id}">✓ Added</button>`) : `<button class="btn sm" data-act="findadd" data-v="${esc(x.id)}">Add</button>`}</div>
@@ -1619,8 +1769,9 @@ function mFind(d) {
   const sel = dates.find(x => x.k === f.dates) || dates[0] || null;
   const res = d.key && FINDR.cache[d.key], all = res ? res.items : [];
   const limOn = hasLimits(t) && origins(t).length, hideFar = limOn && f.hideFar !== false;
-  const items = hideFar ? all.filter(x => x.lat == null || !(tx => tx && (tx.over.length || tx.noWay.length))(travelSum(t, [x.lat, x.lng]))) : all;
-  const hidden = all.length - items.length;
+  const near = hideFar ? all.filter(x => x.lat == null || !(tx => tx && (tx.over.length || tx.noWay.length))(travelSum(t, [x.lat, x.lng]))) : all;
+  const hidden = all.length - near.length;
+  const items = viewItems(t, f, near), filtered = near.length - items.length;
   // who the hidden ones are too far for, so the group knows whose limit to look at
   const blockers = {};
   // group by home: everyone from the same place is usually past the same limit
@@ -1657,14 +1808,27 @@ function mFind(d) {
   <label class="f mt">Must have</label>
   <div class="row" style="gap:4px">${AIRBNB_FILTERS.map(a => `<button class="chip ${f.am.includes(a) ? 'g' : ''}" style="padding-right:10px;cursor:pointer;border:0" data-act="findam" data-v="${esc(a)}" aria-pressed="${f.am.includes(a)}">${esc(a)}</button>`).join('')}</div>
   ${offAirbnb.length ? `<div class="tiny muted mt">${esc(offAirbnb.join(', '))}: not an Airbnb filter, so StayRank checks ${offAirbnb.length > 1 ? 'them' : 'it'} after you add a stay.</div>` : ''}
+  <label class="f mt">Look for</label>
+  <div class="row" style="gap:4px">${FEATURES.map(([k]) => `<button class="chip ${(f.feat || []).includes(k) ? 'g' : ''}" style="padding-right:10px;cursor:pointer;border:0" data-act="findfeat" data-v="${esc(k)}" aria-pressed="${(f.feat || []).includes(k)}">${esc(k)}</button>`).join('')}</div>
+  ${(f.feat || []).length > 1 ? `<label class="chk small mt"><input type="checkbox" data-act="findfeatall" ${f.featAll ? 'checked' : ''}> Must have all of these (otherwise any, best matches first)</label>` : ''}
+  <div class="tiny muted mt">Matched in each listing’s name and description; Airbnb has no filter for these. Changing them updates the results right away.</div>
   <div class="row mt"><button class="btn" data-act="find" ${d.busy ? 'disabled' : ''}>${d.busy === 'search' ? 'Searching Airbnb…' : '🔎 Search Airbnb'}</button>
     ${res && !res.err && dates.length > 1 ? `<button class="btn line" data-act="findcmp" ${d.busy ? 'disabled' : ''}>${d.busy === 'compare' ? 'Checking each date…' : `Compare ${dates.length} date options`}</button>` : ''}</div>
   ${d.err ? `<div class="note bad mt small">${esc(d.err)}</div>` : ''}
   ${res && res.err ? `<div class="note bad mt small">${esc(res.err)}</div>` : ''}
-  ${res && !res.err ? `<div class="row between mt2"><h3 style="margin:0">${hidden ? `${items.length} of ${plural(all.length, 'stay')} within travel limits` : items.length ? plural(items.length, 'stay') + ' on Airbnb' : 'No matches'}</h3>${res.url ? `<a class="small" href="${esc(res.url)}" target="_blank" rel="noopener">Open on Airbnb ↗</a>` : ''}</div>
+  ${res && !res.err ? `<div class="row between mt2"><h3 style="margin:0">${hidden || filtered ? `${items.length} of ${plural(all.length, 'stay')}${hidden ? ' within travel limits' : ''}` : items.length ? plural(items.length, 'stay') + ' on Airbnb' : res.partial ? 'Searching…' : 'No matches'}</h3>${res.url ? `<a class="small" href="${esc(res.url)}" target="_blank" rel="noopener">Open on Airbnb ↗</a>` : ''}</div>
     ${limOn ? `<label class="chk small mt"><input type="checkbox" data-act="findfar" ${hideFar ? 'checked' : ''}> Hide stays past anyone’s travel limits${hidden ? ` <span class="muted">(${hidden} hidden)</span>` : ''}</label>
       ${topBlock.length ? `<div class="tiny muted">Hidden because they’re past these limits:<ul style="margin:4px 0 0;padding-left:18px">${topBlock.map(h => `<li><b>From ${esc(h.label)}</b> (${who(h)}): ${plural(h.n, 'stay')}, e.g. ${esc(h.why)}</li>`).join('')}</ul>Change the limits above, or each person’s on People.</div>` : ''}` : ''}
-    ${items.length ? '' : all.length ? '<p class="small muted">Every result is past someone’s travel limits. Search closer to home, or raise the limits on the People tab.</p>' : '<p class="small muted">Nothing on Airbnb fits every filter. Try fewer must-haves, a higher budget or a wider area.</p>'}
+    ${near.length ? `<div class="rbar mt"><select data-act="findsort" aria-label="Sort">${RSORT.map(([k, l]) => `<option value="${k}" ${(f.rsort || 'best') === k ? 'selected' : ''}>Sort: ${l}</option>`).join('')}</select>
+      <select data-act="findrating" aria-label="Rating"><option value="">Any rating</option>${[4.5, 4.7, 4.9].map(v => `<option value="${v}" ${num(f.minRating) === v ? 'selected' : ''}>★ ${v}+</option>`).join('')}</select>
+      <select data-act="findpp" aria-label="Price per person"><option value="">Any price</option>${[50, 75, 100, 150, 200, 300].map(v => `<option value="${v}" ${num(f.maxPP) === v ? 'selected' : ''}>Up to ${money(v, cur)} /person</option>`).join('')}</select>
+      <label class="chk small"><input type="checkbox" data-act="findonly" data-v="onlyFree" ${f.onlyFree ? 'checked' : ''}> Free cancellation</label>
+      <label class="chk small"><input type="checkbox" data-act="findonly" data-v="onlyFav" ${f.onlyFav ? 'checked' : ''}> Guest favorites</label>
+      <button class="btn sm ghost" data-act="findmap">${f.hideMap ? '🗺 Show map' : 'Hide map'}</button></div>
+      ${filtered ? `<div class="tiny muted">${filtered} more hidden by the filters above. <button class="btn sm ghost" data-act="findclear">Clear filters</button></div>` : ''}
+      ${f.hideMap ? '' : findMap(t, f, items, sel)}` : ''}
+    ${res.partial ? `<div class="small muted mt">Searching more of the area… ${plural(all.length, 'stay')} so far.</div>` : ''}
+    ${items.length || res.partial ? '' : near.length ? '<p class="small muted">No stays match the filters above.</p>' : all.length ? '<p class="small muted">Every result is past someone’s travel limits. Search closer to home, or raise the limits on the People tab.</p>' : '<p class="small muted">Nothing on Airbnb fits every filter. Try fewer must-haves, a higher budget or a wider area.</p>'}
     ${d.compare ? `<div class="note info small mt">${findDates(t).map(o => { const r = d.compare[o.k]; const ps = (r && r.items || []).map(x => x.total).filter(v => v != null).sort((a, b) => a - b); return `<div><b>${fmtRange(o.ci, o.co)}</b>: ${ps.length ? `${plural(ps.length, 'stay')}, from ${money(ps[0] / n, cur)} per person (middle ${money(ps[Math.floor(ps.length / 2)] / n, cur)})` : 'nothing found'}</div>`; }).join('')}</div>` : ''}
     <div class="flist mt">${items.map(x => foundCard(t, x, sel, res, d.compare)).join('')}</div>
     ${res.next ? `<div class="mt" style="text-align:center"><button class="btn line" data-act="findmore" ${d.busy ? 'disabled' : ''}>${d.busy === 'more' ? 'Loading…' : 'Show more'}</button></div>` : ''}
@@ -2625,6 +2789,7 @@ const ACT = {
   deldateopt: el => { remove('dateopts', el.dataset.v, 'Date option'); render(); },
   /* stays */
   addstay: () => { UI.modal = null; openModal('stay', { s: {}, mode: 'paste' }); },
+  staymap: () => { UI.stayMap = !UI.stayMap; render(); },
   findstays: () => { UI.modal = null; openModal('find', {}); UI.modal.wide = true; renderModal(); },
   find: () => doFind(false),
   findmore: () => doFind(true),
@@ -2634,6 +2799,15 @@ const ACT = {
   findaddsel: () => { const t = T(), d = UI.modal.data, res = FINDR.cache[d.key], dt = findDates(t).find(o => o.k === d.sel) || null; const xs = res ? res.items.filter(x => d.picked && d.picked[x.id]) : []; const n = xs.filter(x => addFound(t, x, dt)).length; d.picked = {}; render(); toast(`Added ${plural(n, 'stay')}. Details are filling in.`); },
   bulkadd: () => bulkAdd(),
   findwhere: el => { const t = T(), f = findPrefs(t); f.where = el.dataset.v; if (f.where === 'reach') f.hideFar = true; persist(); UI.modal.data.err = ''; renderModal(); },
+  findfeat: el => { const f = findPrefs(T()), k = el.dataset.v; f.feat = (f.feat || []).includes(k) ? f.feat.filter(x => x !== k) : (f.feat || []).concat(k); if (f.feat.length && (f.rsort || 'best') === 'best') f.rsort = 'best'; persist(); renderModal(); },
+  findfeatall: el => { findPrefs(T()).featAll = el.checked; persist(); renderModal(); },
+  findsort: el => { findPrefs(T()).rsort = el.value; persist(); renderModal(); },
+  findrating: el => { findPrefs(T()).minRating = el.value; persist(); renderModal(); },
+  findpp: el => { findPrefs(T()).maxPP = el.value; persist(); renderModal(); },
+  findonly: el => { findPrefs(T())[el.dataset.v] = el.checked; persist(); renderModal(); },
+  findclear: () => { const f = findPrefs(T()); Object.assign(f, { feat: [], minRating: '', maxPP: '', onlyFree: false, onlyFav: false }); persist(); renderModal(); },
+  findmap: () => { const f = findPrefs(T()); f.hideMap = !f.hideMap; persist(); renderModal(); },
+  findscroll: el => { const n = document.getElementById('fr-' + el.dataset.v); if (n) { n.scrollIntoView({ behavior: 'smooth', block: 'center' }); n.classList.add('flash'); setTimeout(() => n.classList.remove('flash'), 1600); } },
   findfar: el => { findPrefs(T()).hideFar = el.checked; persist(); renderModal(); },
   editstay: el => openModal('stay', { s: JSON.parse(JSON.stringify(T().stays[el.dataset.v])), mode: 'manual' }),
   sfmode: el => { readStayForm(); UI.modal.data.mode = el.dataset.v; renderModal(); },

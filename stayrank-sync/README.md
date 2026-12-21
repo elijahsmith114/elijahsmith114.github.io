@@ -75,6 +75,14 @@ Gas price, miles per gallon, people per car and rental price per day are set on 
 
 The limits also drive the search. In Find stays, **Within our travel limits** searches Airbnb across a map area instead of one town. The area is centered on the organizer's home, the middle of everyone's homes, or any one home, and reaches as far as the longest drive. The trip's limits can be edited right there (each person's own are on People). Results past anyone's limits are hidden, with a note saying whose limits they're past. The Worker takes the area as `ne_lat`, `ne_lng`, `sw_lat` and `sw_lng` on `/v1/search`.
 
+Airbnb only returns about 20 popular stays for a large area, so the app splits the area into a 3 by 3 grid and searches each square, nearest first, three at a time. Results show up as they arrive and are merged, so stays close to home are found as well as ones near the edge.
+
+### Look for, sort, filter and map
+
+- **Look for** chips (lakefront, riverfront, beachfront, waterfront, mountain views, water views, basement, pool table, game room, theater room, fire pit, hot tub, pool, dock or kayaks, sauna, secluded, near town, large group) match words in each listing's title and description. Matching stays rank first, with the matches shown on each card. Tick **Must have all** to show only stays with every chosen feature.
+- **Sort** by best match, price, trip time, closest to home, rating or beds. **Filter** by rating, price per person, free cancellation and guest favorites.
+- **Map** shows the results with price pins, everyone's homes and the drive-limit circle. Tap a pin to add the stay. The Stays tab has its own map (the 🗺 Map button) with each stay's rank and price. Maps use Leaflet (bundled in `vendor/leaflet`, BSD-2-Clause) and OpenStreetMap tiles.
+
 The Worker looks up places with `GET /v1/geo?q=…` (OpenStreetMap's Nominatim) and driving routes with `POST /v1/route` (the public OSRM route server); both are cached and use no Workers KV. The airport list (`stayrank/vendor/airports.json`) comes from OurAirports, which is public domain: airports of medium or large size with scheduled flights.
 
 ## How it works

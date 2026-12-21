@@ -230,7 +230,7 @@ function searchResults(html) {
     const pl = (r.structuredDisplayPrice || {}).primaryLine || {};
     const priceText = pl.price || pl.discountedPrice || '';
     const nightsM = String(pl.qualifier || pl.accessibilityLabel || '').match(/(\d+)\s*nights?/i);
-    const rat = String(r.avgRatingLocalized || '').match(/([\d.]+)\s*\(([\d,]+)\)/);
+    const rat = String(r.avgRatingLocalized || '').match(/^\s*([\d.]+)\s*(?:\(([\d,]+)\))?/) || String(r.avgRatingA11yLabel || '').match(/([\d.]+) out of 5()/);
     const kind = String(r.title || '');
     const loc = d.location && d.location.coordinate;
     const msgs = (r.paymentMessages || []).map(x => x && x.text).filter(Boolean);
@@ -240,7 +240,7 @@ function searchResults(html) {
       kind: (kind.match(/^(.+?)\s+in\s+/i) || [, ''])[1], place: (kind.match(/\s+in\s+(.+)$/i) || [, ''])[1], about: String(r.subtitle || ''),
       photo: ((r.contextualPictures || [])[0] || {}).picture || '',
       total: toNum(priceText), priceText, was: pl.originalPrice ? toNum(pl.originalPrice) : null, nights: nightsM ? +nightsM[1] : null,
-      rating: rat ? +rat[1] : null, reviews: rat ? +rat[2].replace(/,/g, '') : 0, isNew: /^new$/i.test(String(r.avgRatingLocalized || '')),
+      rating: rat ? +rat[1] : null, reviews: rat && rat[2] ? +rat[2].replace(/,/g, '') : 0, isNew: /^new$/i.test(String(r.avgRatingLocalized || '')),
       bedrooms: pick(/bedroom/i) ?? (lines.some(x => /studio/i.test(x)) ? 0 : null), beds: pick(/\bbeds?\b/i), baths: pick(/bath/i),
       freeCancel: msgs.some(x => /free cancellation/i.test(x)), superhost: (r.badges || []).some(b => /superhost/i.test(JSON.stringify(b))), guestFavorite: (r.badges || []).some(b => /guest favou?rite/i.test(JSON.stringify(b))),
       lat: loc ? loc.latitude : null, lng: loc ? loc.longitude : null,

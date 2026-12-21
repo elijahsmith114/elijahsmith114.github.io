@@ -554,6 +554,19 @@ async function handleInvite(req, env, url) {
 async function pollKey(id) { return crypto.subtle.importKey('raw', await sha('stayrank-poll-key:' + id), 'AES-GCM', false, ['encrypt', 'decrypt']); }
 const pollSlot = async id => 'poll:' + await shaHex('stayrank-poll:' + id);
 const ANSWERS = ['yes', 'maybe', 'no', ''];
+// a suggested stay: real dates, check-out after check-in, 1 to 30 nights, from today up to 3 years out
+const ISO_DAY = /^\d{4}-\d\d-\d\d$/;
+function checkStay(a, b) {
+  const day = s => { if (!ISO_DAY.test(s || '')) return null; const d = new Date(s + 'T00:00:00Z'); return isNaN(d) || d.toISOString().slice(0, 10) !== s ? null : d; };
+  const A = day(a), B = day(b);
+  if (!A || !B) return 'bad_dates';
+  const n = Math.round((B - A) / 864e5), today = new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00Z') - 864e5;
+  if (n < 1) return 'end_before_start';
+  if (n > 30) return 'too_long';
+  if (A < today) return 'past';
+  if (A - today > 3 * 366 * 864e5) return 'too_far';
+  return '';
+}
 const pollName = s => String(s || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
 function pollView(d, rev) {
   const live = o => Object.values(o || {}).filter(x => x && !x.del);
@@ -562,7 +575,7 @@ function pollView(d, rev) {
   const ids = new Set(people.map(p => p.id)), answers = {};
   live(d.votes).forEach(v => { if (!ids.has(v.id) || !v.dates) return; const a = {}; opts.forEach(o => { if (['yes', 'maybe', 'no'].includes(v.dates[o.id])) a[o.id] = v.dates[o.id]; }); if (Object.keys(a).length) answers[v.id] = a; });
   return { ok: true, rev, trip: String(meta.name || 'Our trip').slice(0, 80), dest: String(meta.dest || '').slice(0, 80), chosen: meta.checkIn ? { checkIn: meta.checkIn, checkOut: meta.checkOut } : null,
-    dates: opts.map(o => ({ id: o.id, checkIn: o.checkIn, checkOut: o.checkOut })), people: people.map(p => ({ id: p.id, name: String(p.name || '').slice(0, 40) })), answers };
+    dates: opts.map(o => ({ id: o.id, checkIn: o.checkIn, checkOut: o.checkOut, sug: !!o.sug, picked: !!o.picked, by: ids.has(o.by) ? o.by : '' })), people: people.map(p => ({ id: p.id, name: String(p.name || '').slice(0, 40), org: p.role === 'organizer' })), answers };
 }
 async function handlePoll(req, env, url) {
   if (req.method === 'POST' && !url.searchParams.get('p')) {
@@ -601,6 +614,8 @@ async function handlePoll(req, env, url) {
   const b = (await bodyOf(req)) || {};
   const name = pollName(b.name), ans = b.answers && typeof b.answers === 'object' ? b.answers : {};
   if (!b.person && name.length < 1) return json(req, { error: 'no_name' }, 400);
+  const sg = b.suggest && typeof b.suggest === 'object' ? { checkIn: String(b.suggest.checkIn || ''), checkOut: String(b.suggest.checkOut || '') } : null;
+  if (sg) { const bad = checkStay(sg.checkIn, sg.checkOut); if (bad) return json(req, { error: bad }, 400); }
   {
     // the app merges by each record's time, so a save it makes at the same moment is merged, not lost
     const cur = await env.STAYRANK.get(key, 'json');
@@ -620,7 +635,23 @@ async function handlePoll(req, env, url) {
     }
     const v = d.votes[pid] && !d.votes[pid].del ? d.votes[pid] : { id: pid, stars: {}, deal: {}, rank: [] };
     const dates = Object.assign({}, v.dates);
-    let changed = 0;
+    let changed = 0, note = '';
+    const live = Object.values(d.dateopts).filter(o => o && !o.del), org = d.people[pid] && d.people[pid].role === 'organizer';
+    const mineSug = live.filter(o => (o.sug || o.picked) && o.by === pid);
+    const isChosen = o => d.meta && d.meta.checkIn === o.checkIn && d.meta.checkOut === o.checkOut;
+    if (sg) {
+      const same = live.find(o => o.checkIn === sg.checkIn && o.checkOut === sg.checkOut);
+      if (same) { dates[same.id] = 'yes'; changed++; note = 'dup'; } // already in the poll: count it as a yes instead
+      else {
+        if (live.length >= 40) return json(req, { error: 'too_many_dates' }, 400);
+        // everyone but the organizer gets one suggestion; a new one replaces the old (unless it was already picked)
+        if (!org) for (const o of mineSug) { if (isChosen(o)) return json(req, { error: 'picked' }, 400); d.dateopts[o.id] = { id: o.id, del: 1, u: t }; delete dates[o.id]; }
+        const oid = 'dp' + readable(9).toLowerCase();
+        d.dateopts[oid] = { id: oid, checkIn: sg.checkIn, checkOut: sg.checkOut, by: pid, created: t, sug: !org, via: 'poll', u: t };
+        dates[oid] = 'yes'; changed++; note = 'added';
+      }
+    }
+    if (b.unsuggest && !org) for (const o of mineSug) { if (isChosen(o)) return json(req, { error: 'picked' }, 400); d.dateopts[o.id] = { id: o.id, del: 1, u: t }; delete dates[o.id]; changed++; note = 'removed'; }
     for (const [oid, a] of Object.entries(ans)) {
       if (!d.dateopts[oid] || d.dateopts[oid].del || !ANSWERS.includes(a)) continue;
       if ((dates[oid] || '') !== a) { dates[oid] = a; changed++; }
@@ -628,7 +659,7 @@ async function handlePoll(req, env, url) {
     d.votes[pid] = Object.assign({}, v, { id: pid, dates, u: t });
     const next = { rev: cur.rev + 1, at: t, data: d };
     await env.STAYRANK.put(key, JSON.stringify(next), { expirationTtl: YEAR });
-    return json(req, Object.assign(pollView(d, next.rev), { me: pid, changed }));
+    return json(req, Object.assign(pollView(d, next.rev), { me: pid, changed, note }));
   }
 }
 

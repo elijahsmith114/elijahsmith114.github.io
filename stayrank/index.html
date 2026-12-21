@@ -2579,13 +2579,15 @@ function vDates(t) {
     ${t.meta.checkIn ? `<span class="pill good" style="font-size:13px">Booked for ${fmtRange(t.meta.checkIn, t.meta.checkOut)}</span>` : ''}</div>
   ${(() => { const c = clashesFor(t, t.meta.checkIn, t.meta.checkOut); return c && c.conf.length ? `<div class="note warn mb">${clashBox(c)}<div class="tiny muted mt">Only you see this. Remember to move or cancel these in Kinfold.</div></div>` : ''; })()}
   ${opts.length ? `<div class="card mb"><h2>Date options for the group</h2><p class="small muted">Everyone with the trip link can say which dates work for them.</p>${pollBox(t, opts)}
-    ${opts.map(o => { const ans = {}; list(t, 'votes').forEach(v => { const a = (v.dates || {})[o.id]; if (a && t.people[v.id] && !t.people[v.id].del) (ans[a] = ans[a] || []).push(pname(t, v.id)); }); const mine = me && t.votes[me] && !t.votes[me].del ? (t.votes[me].dates || {})[o.id] : '';
+    ${(() => { const row = o => { const ans = {}; list(t, 'votes').forEach(v => { const a = (v.dates || {})[o.id]; if (a && t.people[v.id] && !t.people[v.id].del) (ans[a] = ans[a] || []).push(pname(t, v.id)); }); const mine = me && t.votes[me] && !t.votes[me].del ? (t.votes[me].dates || {})[o.id] : '';
       const picked = t.meta.checkIn === o.checkIn && t.meta.checkOut === o.checkOut;
       return `<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="flex:1;min-width:200px"><div class="b">${rangeLbl(o.checkIn, o.checkOut)} ${picked ? '<span class="pill good">Chosen</span>' : ''}</div>
-        <div class="tiny muted">${plural(Math.round((parseDate(o.checkOut) - parseDate(o.checkIn)) / 864e5), 'night')}${o.by ? ' · proposed by ' + esc(pname(t, o.by)) : ''}</div>${clashBox(clashesFor(t, o.checkIn, o.checkOut), true)}
+        <div class="tiny muted">${plural(Math.round((parseDate(o.checkOut) - parseDate(o.checkIn)) / 864e5), 'night')}${o.by ? (o.sug || o.picked ? ' · suggested by ' : ' · proposed by ') + esc(pname(t, o.by)) : ''}${o.via === 'poll' ? ' · from the poll' : ''}</div>${clashBox(clashesFor(t, o.checkIn, o.checkOut), true)}
         <div class="small mt">${['yes', 'maybe', 'no'].map(k => ans[k] ? `<span class="pill ${k === 'yes' ? 'good' : k === 'no' ? 'bad' : 'warn'}" title="${esc(ans[k].join(', '))}">${k === 'yes' ? '✓' : k === 'no' ? '✗' : '?'} ${ans[k].length}</span>` : '').join(' ')} <span class="tiny muted">${['yes', 'maybe'].flatMap(k => (ans[k] || []).map(n => esc(n) + (k === 'maybe' ? ' (maybe)' : ''))).join(', ')}</span></div></div>
         <div class="seg">${[['yes', 'Works'], ['maybe', 'Maybe'], ['no', 'Can’t']].map(([k, l]) => `<button class="${mine === k ? 'on' : ''}" data-act="dateans" data-id="${o.id}" data-v="${k}" ${me ? '' : 'disabled title="Choose who you are first (top right)"'}>${l}</button>`).join('')}</div>
-        <div class="row" style="gap:4px">${picked ? '' : `<button class="btn sm" data-act="usedates" data-s="${o.checkIn}" data-e="${o.checkOut}">Choose</button>`}<button class="icon-btn" data-act="deldateopt" data-v="${o.id}" title="Remove">✕</button></div></div>`; }).join('')}</div>` : ''}
+        <div class="row" style="gap:4px">${picked ? '' : `<button class="btn sm" data-act="usedates" data-s="${o.checkIn}" data-e="${o.checkOut}">Choose</button>`}<button class="icon-btn" data-act="deldateopt" data-v="${o.id}" title="Remove">✕</button></div></div>`; };
+      const main = opts.filter(o => !o.sug), sug = opts.filter(o => o.sug);
+      return main.map(row).join('') + (sug.length ? `<h3 class="mt2" style="margin-bottom:0">Suggested by the group</h3><p class="tiny muted" style="margin:2px 0 0">Dates people added themselves (one each). Everyone can vote on them; choosing one makes it the trip’s dates.</p>${sug.map(row).join('')}` : ''); })()}</div>` : ''}
   <div class="grid" style="grid-template-columns:minmax(260px,330px) 1fr;align-items:start" id="dategrid">
     <div class="card"><h3>Calendars</h3>
       ${KIN.data ? `<div class="small"><span class="pill good">Connected</span> <span class="muted">${esc(KIN.src)} · ${ago(KIN.at)}</span> <button class="icon-btn tiny" data-act="kinrefresh">refresh</button></div>
@@ -2626,11 +2628,11 @@ function vDates(t) {
 }
 // a poll link for group chats: only the date options, answered by name, saved into this trip
 const pollLink = id => location.origin + location.pathname.replace(/[^/]*$/, '') + 'poll.html?p=' + id;
-function pollText(t, opts) { return `Which dates work for ${t.meta.name || 'our trip'}? Tap Works, Maybe or Can’t for each:\n` + opts.map(o => `• ${fmtDate(o.checkIn, { weekday: 'short', month: 'short', day: 'numeric' })} → ${fmtDate(o.checkOut, { weekday: 'short', month: 'short', day: 'numeric' })}`).join('\n'); }
+function pollText(t, opts) { opts = opts.filter(o => !o.sug); return `Which dates work for ${t.meta.name || 'our trip'}? Tap Works, Maybe or Can’t for each, or suggest your own:\n` + opts.map(o => `• ${fmtDate(o.checkIn, { weekday: 'short', month: 'short', day: 'numeric' })} → ${fmtDate(o.checkOut, { weekday: 'short', month: 'short', day: 'numeric' })}`).join('\n'); }
 function pollBox(t, opts) {
   const id = t.meta.poll, via = people(t).filter(p => p.via === 'poll');
   return `<div class="note info small mb"><b>📊 Poll for GroupMe, WhatsApp or texts</b>
-    <div class="tiny" style="margin:2px 0 8px">Send a link to the group chat. Each person picks their name (or types it) and taps Works, Maybe or Can’t, with no app or sign-in. Their answers show up here under their name, and new names are added to People.</div>
+    <div class="tiny" style="margin:2px 0 8px">Send a link to the group chat. Each person picks their name (or types it) and taps Works, Maybe or Can’t, with no app or sign-in. Anyone but you can also suggest one set of dates of their own. Answers and suggestions show up here under their name, and new names are added to People.</div>
     ${id ? `<div class="row" style="gap:6px"><button class="btn sm" data-act="pollshare">📤 Share poll</button><button class="btn sm line" data-act="pollcopy">Copy link</button><button class="btn sm ghost" data-act="pollnew" title="The old link stops working">New link</button></div>`
       : `<button class="btn sm" data-act="pollmake" ${UI.pollBusy ? 'disabled' : ''}>${UI.pollBusy ? 'Making the link…' : '📊 Make a poll link'}</button>`}
     ${via.length ? `<div class="tiny muted mt">Joined from the poll: ${esc(via.map(p => p.name).join(', '))}</div>` : ''}</div>`;
@@ -2845,8 +2847,14 @@ const ACT = {
   dqwork: el => { const q = dq(T()), d = +el.dataset.v; q.work = q.work.includes(d) ? q.work.filter(x => x !== d) : q.work.concat(d); persist(); render(); },
   dqchk: el => { dq(T())[el.dataset.k] = el.checked; persist(); render(); },
   dmore: el => { UI.dmore = +el.dataset.v; render(); },
-  propose: el => { const t = T(), me = meId(t), id = uid(); put('dateopts', { id, checkIn: el.dataset.s, checkOut: el.dataset.e, by: me, created: now() }); if (me) { const v = myVote(t, me); v.dates = Object.assign({}, v.dates, { [id]: 'yes' }); put('votes', v); } render(); const c = clashesFor(t, el.dataset.s, el.dataset.e); toast((t.code ? 'Proposed — the group can now say if it works' : 'Proposed. Share the trip so the group can answer') + (c && c.conf.length ? ` · ⚠ overrides ${plural(c.conf.length, 'plan')} of yours` : '')); },
-  usedates: el => { patch('meta', null, { checkIn: el.dataset.s, checkOut: el.dataset.e }); render(); const c = clashesFor(T(), el.dataset.s, el.dataset.e); toast(`Trip set for ${fmtRange(el.dataset.s, el.dataset.e)}` + (c && c.conf.length ? ` · ⚠ overrides ${plural(c.conf.length, 'plan')}, listed at the top of Dates` : '')); },
+  propose: el => { const t = T(), me = meId(t), id = uid(), org = !me || (t.people[me] && t.people[me].role === 'organizer');
+    // anyone but the organizer suggests one set of dates; a new one replaces their last
+    const old = org ? null : list(t, 'dateopts').find(o => (o.sug || o.picked) && o.by === me);
+    if (old && old.picked) { toast('Your suggested dates were already picked for the trip'); return; }
+    if (old && !confirm(`You can suggest one set of dates. Replace ${fmtRange(old.checkIn, old.checkOut)}? Votes on it are cleared.`)) return;
+    if (old) remove('dateopts', old.id, 'Date option');
+    put('dateopts', Object.assign({ id, checkIn: el.dataset.s, checkOut: el.dataset.e, by: me, created: now() }, org ? {} : { sug: true })); if (me) { const v = myVote(t, me); v.dates = Object.assign({}, v.dates, { [id]: 'yes' }); put('votes', v); } render(); const c = clashesFor(t, el.dataset.s, el.dataset.e); toast((t.code ? 'Proposed — the group can now say if it works' : 'Proposed. Share the trip so the group can answer') + (c && c.conf.length ? ` · ⚠ overrides ${plural(c.conf.length, 'plan')} of yours` : '')); },
+  usedates: el => { patch('meta', null, { checkIn: el.dataset.s, checkOut: el.dataset.e }); list(T(), 'dateopts').filter(o => o.sug && o.checkIn === el.dataset.s && o.checkOut === el.dataset.e).forEach(o => patch('dateopts', o.id, { sug: false, picked: true })); render(); const c = clashesFor(T(), el.dataset.s, el.dataset.e); toast(`Trip set for ${fmtRange(el.dataset.s, el.dataset.e)}` + (c && c.conf.length ? ` · ⚠ overrides ${plural(c.conf.length, 'plan')}, listed at the top of Dates` : '')); },
   pollmake: async () => { const t = T(); UI.pollBusy = true; render(); try { await makePoll(t); UI.pollBusy = false; render(); toast('Poll link ready. Tap Share poll to send it'); } catch { UI.pollBusy = false; render(); toast('Couldn’t reach the StayRank sync service. Try again.'); } },
   pollshare: () => sharePoll(T()),
   pollcopy: () => copy(pollLink(T().meta.poll), 'Poll link copied'),

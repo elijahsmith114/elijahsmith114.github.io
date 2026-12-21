@@ -89,6 +89,12 @@ Airbnb only returns about 20 popular stays for a large area, so the app splits t
 
 The Worker looks up places with `GET /v1/geo?q=…` (OpenStreetMap's Nominatim) and driving routes with `POST /v1/route` (the public OSRM route server); both are cached and use no Workers KV. The airport list (`stayrank/vendor/airports.json`) comes from OurAirports, which is public domain: airports of medium or large size with scheduled flights.
 
+## Date polls (GroupMe, WhatsApp, texts)
+
+On the Dates tab, **📊 Make a poll link** creates a link to send in a group chat. It opens `poll.html`, a small page that shows only the trip's name and its proposed dates. Each person picks their name, or types it if they're not on the list, and taps Works, Maybe or Can't. Nobody needs the app or an account. Answers are saved into the trip under that person's name, and new names are added to People. The app picks them up within about 20 seconds.
+
+The link holds a poll id, not the trip's private code. The Worker keeps the trip code encrypted under that id (`/v1/poll`), the same way as group codes, so the link can only read the date options, names and answers, and only write date answers. **New link** turns the old link off. Anyone with the link can answer under any name, so share it only with the group.
+
 ## How it works
 
 - `GET /v1/trip` and `PUT /v1/trip` with `Authorization: Bearer <trip code>`.

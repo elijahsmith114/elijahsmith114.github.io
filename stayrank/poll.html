@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Which dates work for you? · StayRank</title>
+<meta name="description" content="Tap the dates that work for you. Your answers go straight into the group's StayRank trip.">
+<meta property="og:title" content="Which dates work for you?">
+<meta property="og:description" content="Tap Works, Maybe or Can't for each date. No app or sign-in needed.">
+<meta property="og:image" content="https://elijahsmith114.github.io/stayrank/icon-512.png">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0f3d3e">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{--bg:#f5f3ee;--panel:#fff;--panel2:#f0ede6;--text:#1d2422;--muted:#66706c;--line:#e3dfd5;--accent:#0f6e64;--accent-ink:#fff;
+  --good:#2b8a3e;--good-soft:#e1f3e4;--warn:#c05a0c;--warn-soft:#fde9d9;--danger:#c0392b;--danger-soft:#fbe3e0}
+@media (prefers-color-scheme:dark){:root{--bg:#121615;--panel:#1b201f;--panel2:#242a29;--text:#e8ecea;--muted:#9aa4a0;--line:#2f3735;--accent:#3fb8a8;--accent-ink:#06201d;
+  --good:#5cc47a;--good-soft:#1c3323;--warn:#f0954a;--warn-soft:#3a2617;--danger:#ef6f61;--danger-soft:#3a1f1c}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+main{max-width:560px;margin:0 auto;padding:20px 16px calc(40px + env(safe-area-inset-bottom))}
+.brand{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px}
+.brand img{width:26px;height:26px;border-radius:7px}
+h1{font-size:26px;line-height:1.2;margin:12px 0 4px}
+.muted{color:var(--muted)}.small{font-size:14px}.tiny{font-size:12.5px}.b{font-weight:700}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+label.f{display:block;font-weight:700;font-size:14px;color:var(--muted);margin-bottom:6px}
+select,input[type=text]{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+.opt{padding:14px 0;border-bottom:1px solid var(--line)}.opt:last-child{border-bottom:0;padding-bottom:0}.opt:first-child{padding-top:0}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.seg button{padding:12px 6px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-weight:700;cursor:pointer}
+.seg button.on.yes{background:var(--good);border-color:var(--good);color:#fff}
+.seg button.on.maybe{background:var(--warn);border-color:var(--warn);color:#fff}
+.seg button.on.no{background:var(--danger);border-color:var(--danger);color:#fff}
+.seg button:disabled{opacity:.5}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:13px;font-weight:700;margin-right:4px}
+.pill.yes{background:var(--good-soft);color:var(--good)}.pill.maybe{background:var(--warn-soft);color:var(--warn)}.pill.no{background:var(--danger-soft);color:var(--danger)}
+.who{margin-top:6px}
+.note{border-radius:10px;padding:10px 12px;margin-top:14px;background:var(--good-soft);color:var(--good);font-weight:600}
+.note.bad{background:var(--danger-soft);color:var(--danger)}
+.status{min-height:22px;margin-top:10px;text-align:center}
+.btn{padding:11px 16px;border-radius:10px;border:0;background:var(--accent);color:var(--accent-ink);font-weight:700;cursor:pointer}
+.link{background:none;border:0;color:var(--accent);padding:0;cursor:pointer;text-decoration:underline}
+</style>
+</head>
+<body>
+<main id="app"><div class="brand"><img src="icon-180.png" alt=""> StayRank</div><p class="muted">Loading the poll…</p></main>
+<script>
+'use strict';
+const API = ((() => { try { return JSON.parse(localStorage.getItem('stayrank.v1')).settings.syncUrl; } catch { return ''; } })() || 'https://stayrank-sync.elijah-h-smith114.workers.dev').replace(/\/+$/, '');
+const ID = ((location.search.match(/[?&]p=([A-Za-z0-9]+)/) || location.hash.match(/[#&]p=([A-Za-z0-9]+)/) || [])[1] || '');
+const ME_KEY = 'stayrank.poll.' + ID;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const D = s => { const [y, m, d] = s.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); };
+const fmt = s => D(s).toLocaleDateString(undefined, { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' });
+const nights = (a, b) => Math.round((D(b) - D(a)) / 864e5);
+const LBL = { yes: 'Works', maybe: 'Maybe', no: 'Can’t' }, ICON = { yes: '✓', maybe: '?', no: '✗' };
+let P = null, me = localStorage.getItem(ME_KEY) || '', newName = '', adding = false, status = '', err = '', saving = 0;
+
+async function load(quiet) {
+  if (!ID) { err = 'This poll link is missing its code. Ask for the link again.'; return draw(); }
+  try {
+    const r = await fetch(API + '/v1/poll?p=' + ID, { cache: 'no-store' }), j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) { if (!quiet) err = j.error === 'unknown_poll' ? 'This poll link no longer works. Ask the organizer for a new one.' : 'Couldn’t load the poll. Try again in a minute.'; return draw(); }
+    P = j; err = '';
+    if (me && !P.people.some(p => p.id === me)) me = '';
+  } catch { if (!quiet) err = 'Couldn’t reach StayRank. Check your connection and try again.'; }
+  if (!saving) draw();
+}
+async function answer(oid, a) {
+  const name = newName.trim();
+  if (!me && !name) { status = 'First choose your name above.'; return draw(); }
+  const mine = (P.answers[me] || {})[oid] || '';
+  const v = mine === a ? '' : a; // tap again to clear
+  if (me) { P.answers[me] = Object.assign({}, P.answers[me], { [oid]: v }); if (!v) delete P.answers[me][oid]; }
+  saving++; status = 'Saving…'; draw();
+  try {
+    const r = await fetch(API + '/v1/poll?p=' + ID, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(me ? { person: me, answers: { [oid]: v } } : { name, answers: { [oid]: v } }) });
+    const j = await r.json().catch(() => ({}));
+    saving--;
+    if (!r.ok || !j.ok) { status = ''; err = 'That didn’t save. Try again.'; return draw(); }
+    P = j; me = j.me; localStorage.setItem(ME_KEY, me); adding = false; newName = ''; err = '';
+    status = saving ? 'Saving…' : 'Saved. Your answers are in the group’s StayRank trip.';
+  } catch { saving--; status = ''; err = 'Couldn’t reach StayRank. Check your connection and try again.'; }
+  draw();
+}
+function draw() {
+  const app = document.getElementById('app');
+  const head = `<div class="brand"><img src="icon-180.png" alt=""> StayRank · date poll</div>`;
+  if (!P) { app.innerHTML = head + (err ? `<div class="note bad">${esc(err)}</div>` : '<p class="muted">Loading the poll…</p>'); return; }
+  const name = id => (P.people.find(p => p.id === id) || {}).name || 'Someone';
+  const meName = me ? name(me) : '';
+  const opts = P.dates.map(o => {
+    const by = { yes: [], maybe: [], no: [] };
+    Object.entries(P.answers).forEach(([pid, a]) => a[o.id] && by[a[o.id]].push(name(pid)));
+    const mine = me ? (P.answers[me] || {})[o.id] || '' : '';
+    const chosen = P.chosen && P.chosen.checkIn === o.checkIn && P.chosen.checkOut === o.checkOut;
+    return `<div class="opt"><div class="b">${fmt(o.checkIn)} → ${fmt(o.checkOut)}${chosen ? ' <span class="pill yes">Picked</span>' : ''}</div>
+      <div class="tiny muted">${nights(o.checkIn, o.checkOut)} night${nights(o.checkIn, o.checkOut) === 1 ? '' : 's'}</div>
+      <div class="seg">${['yes', 'maybe', 'no'].map(k => `<button class="${k} ${mine === k ? 'on' : ''}" data-o="${esc(o.id)}" data-a="${k}" aria-pressed="${mine === k}">${LBL[k]}</button>`).join('')}</div>
+      ${['yes', 'maybe', 'no'].some(k => by[k].length) ? `<div class="who small">${['yes', 'maybe', 'no'].filter(k => by[k].length).map(k => `<div><span class="pill ${k}">${ICON[k]} ${by[k].length}</span> ${esc(by[k].join(', '))}</div>`).join('')}</div>` : '<div class="who tiny muted">No answers yet.</div>'}
+    </div>`;
+  }).join('');
+  app.innerHTML = head + `<h1>Which dates work for you?</h1>
+    <div class="muted">${esc(P.trip)}${P.dest ? ' · ' + esc(P.dest) : ''}</div>
+    ${P.chosen ? `<div class="note">The group picked ${fmt(P.chosen.checkIn)} → ${fmt(P.chosen.checkOut)}.</div>` : ''}
+    <div class="card"><label class="f" for="who">Who are you?</label>
+      ${adding || !P.people.length ? `<input type="text" id="newname" placeholder="Your name" value="${esc(newName)}" maxlength="40" autocomplete="name">
+        <div class="tiny muted" style="margin-top:6px">You’ll be added to the trip when you answer.${P.people.length ? ' <button class="link" id="back">Pick from the list</button>' : ''}</div>`
+      : `<select id="who"><option value="">Choose your name…</option>${P.people.map(p => `<option value="${esc(p.id)}" ${p.id === me ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}<option value="+">I’m not on the list</option></select>`}
+      ${meName ? `<div class="tiny muted" style="margin-top:6px">Answering as <b>${esc(meName)}</b>. Tap an answer again to clear it.</div>` : ''}</div>
+    <div class="card">${P.dates.length ? opts : '<p class="muted" style="margin:0">No dates have been proposed yet. Check back soon.</p>'}</div>
+    ${err ? `<div class="note bad">${esc(err)}</div>` : ''}
+    <div class="status small muted">${esc(status)}</div>
+    <p class="tiny muted" style="text-align:center">Anyone with this link can answer. Answers show up in the trip’s Dates tab in StayRank.</p>`;
+  const w = document.getElementById('who');
+  if (w) w.onchange = () => { if (w.value === '+') { adding = true; me = ''; draw(); document.getElementById('newname').focus(); } else { me = w.value; localStorage.setItem(ME_KEY, me); status = ''; draw(); } };
+  const n = document.getElementById('newname');
+  if (n) n.oninput = () => { newName = n.value; };
+  const back = document.getElementById('back');
+  if (back) back.onclick = () => { adding = false; newName = ''; draw(); };
+  app.querySelectorAll('.seg button').forEach(b => b.onclick = () => answer(b.dataset.o, b.dataset.a));
+}
+load();
+setInterval(() => { if (document.visibilityState === 'visible' && !saving && !(document.activeElement && document.activeElement.id === 'newname')) load(true); }, 20000);
+</script>
+</body>
+</html>

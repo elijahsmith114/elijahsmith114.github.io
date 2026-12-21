@@ -549,11 +549,94 @@ async function handleInvite(req, env, url) {
   return json(req, { error: 'method' }, 405);
 }
 
+/* date polls: a link for group chats (GroupMe, WhatsApp, texts) that shows only the date options and lets
+   each person answer for themselves, without the trip's private code. The poll id unlocks the code here. */
+async function pollKey(id) { return crypto.subtle.importKey('raw', await sha('stayrank-poll-key:' + id), 'AES-GCM', false, ['encrypt', 'decrypt']); }
+const pollSlot = async id => 'poll:' + await shaHex('stayrank-poll:' + id);
+const ANSWERS = ['yes', 'maybe', 'no', ''];
+const pollName = s => String(s || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
+function pollView(d, rev) {
+  const live = o => Object.values(o || {}).filter(x => x && !x.del);
+  const meta = d.meta || {}, opts = live(d.dateopts).filter(o => /^\d{4}-\d\d-\d\d$/.test(o.checkIn) && /^\d{4}-\d\d-\d\d$/.test(o.checkOut)).sort((a, b) => a.checkIn.localeCompare(b.checkIn));
+  const people = live(d.people).sort((a, b) => (a.role === 'organizer' ? -1 : 0) - (b.role === 'organizer' ? -1 : 0) || (a.order || 0) - (b.order || 0) || String(a.name).localeCompare(String(b.name)));
+  const ids = new Set(people.map(p => p.id)), answers = {};
+  live(d.votes).forEach(v => { if (!ids.has(v.id) || !v.dates) return; const a = {}; opts.forEach(o => { if (['yes', 'maybe', 'no'].includes(v.dates[o.id])) a[o.id] = v.dates[o.id]; }); if (Object.keys(a).length) answers[v.id] = a; });
+  return { ok: true, rev, trip: String(meta.name || 'Our trip').slice(0, 80), dest: String(meta.dest || '').slice(0, 80), chosen: meta.checkIn ? { checkIn: meta.checkIn, checkOut: meta.checkOut } : null,
+    dates: opts.map(o => ({ id: o.id, checkIn: o.checkIn, checkOut: o.checkOut })), people: people.map(p => ({ id: p.id, name: String(p.name || '').slice(0, 40) })), answers };
+}
+async function handlePoll(req, env, url) {
+  if (req.method === 'POST' && !url.searchParams.get('p')) {
+    // only someone with the trip's private code can make its poll link
+    const code = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '').trim();
+    if (!TRIP_CODE.test(code)) return json(req, { error: 'bad_code' }, 401);
+    const b = (await bodyOf(req)) || {}, tripHash = await keyFor(code);
+    const store = async id => {
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await pollKey(id), enc.encode(code));
+      await env.STAYRANK.put(await pollSlot(id), JSON.stringify({ trip: tripHash, iv: b64u(iv), ct: b64u(ct) }), { expirationTtl: YEAR });
+    };
+    const want = String(b.poll || '').replace(/[^A-Za-z0-9]/g, '');
+    if (want.length === 12 && !b.renew) {
+      const cur = await env.STAYRANK.get(await pollSlot(want), 'json');
+      if (cur && cur.trip === tripHash) { await store(want); return json(req, { poll: want }); }
+    }
+    if (b.renew && want.length === 12) { const cur = await env.STAYRANK.get(await pollSlot(want), 'json'); if (cur && cur.trip === tripHash) await env.STAYRANK.delete(await pollSlot(want)); }
+    const id = readable(12);
+    await store(id);
+    return json(req, { poll: id });
+  }
+  const id = String(url.searchParams.get('p') || '').replace(/[^A-Za-z0-9]/g, '');
+  if (id.length !== 12) return json(req, { error: 'bad_poll' }, 400);
+  const rec = await env.STAYRANK.get(await pollSlot(id), 'json');
+  if (!rec) return json(req, { error: 'unknown_poll' }, 404);
+  let code;
+  try { code = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64u(rec.iv) }, await pollKey(id), unb64u(rec.ct))); } catch { return json(req, { error: 'unknown_poll' }, 404); }
+  const key = await keyFor(code);
+  if (req.method === 'GET') {
+    const cur = await env.STAYRANK.get(key, 'json');
+    if (!cur || !cur.data) return json(req, { error: 'no_trip' }, 404);
+    return json(req, pollView(cur.data, cur.rev));
+  }
+  if (req.method !== 'POST') return json(req, { error: 'method' }, 405);
+  const b = (await bodyOf(req)) || {};
+  const name = pollName(b.name), ans = b.answers && typeof b.answers === 'object' ? b.answers : {};
+  if (!b.person && name.length < 1) return json(req, { error: 'no_name' }, 400);
+  {
+    // the app merges by each record's time, so a save it makes at the same moment is merged, not lost
+    const cur = await env.STAYRANK.get(key, 'json');
+    if (!cur || !cur.data) return json(req, { error: 'no_trip' }, 404);
+    const d = cur.data, t = Date.now();
+    d.people = d.people || {}; d.votes = d.votes || {}; d.dateopts = d.dateopts || {};
+    let pid = typeof b.person === 'string' && d.people[b.person] && !d.people[b.person].del ? b.person : '';
+    if (!pid) {
+      const same = Object.values(d.people).find(p => p && !p.del && String(p.name || '').trim().toLowerCase() === name.toLowerCase());
+      if (same) pid = same.id;
+      else {
+        if (Object.values(d.people).filter(p => p && !p.del).length >= 60) return json(req, { error: 'too_many_people' }, 400);
+        pid = 'pl' + readable(9).toLowerCase();
+        const order = Math.max(0, ...Object.values(d.people).map(p => (p && p.order) || 0)) + 1;
+        d.people[pid] = { id: pid, name, role: 'member', order, via: 'poll', u: t };
+      }
+    }
+    const v = d.votes[pid] && !d.votes[pid].del ? d.votes[pid] : { id: pid, stars: {}, deal: {}, rank: [] };
+    const dates = Object.assign({}, v.dates);
+    let changed = 0;
+    for (const [oid, a] of Object.entries(ans)) {
+      if (!d.dateopts[oid] || d.dateopts[oid].del || !ANSWERS.includes(a)) continue;
+      if ((dates[oid] || '') !== a) { dates[oid] = a; changed++; }
+    }
+    d.votes[pid] = Object.assign({}, v, { id: pid, dates, u: t });
+    const next = { rev: cur.rev + 1, at: t, data: d };
+    await env.STAYRANK.put(key, JSON.stringify(next), { expirationTtl: YEAR });
+    return json(req, Object.assign(pollView(d, next.rev), { me: pid, changed }));
+  }
+}
+
 export default {
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
     const url = new URL(req.url);
-    if (url.pathname === '/') return json(req, { ok: true, app: 'stayrank-sync', import: true, search: true, travel: true, accounts: true, invites: true, firecrawl: !!env.FIRECRAWL_API_KEY });
+    if (url.pathname === '/') return json(req, { ok: true, app: 'stayrank-sync', import: true, search: true, travel: true, accounts: true, invites: true, polls: true, firecrawl: !!env.FIRECRAWL_API_KEY });
     if (url.pathname === '/v1/import' && req.method === 'GET') return handleImport(req, env, url);
     if (url.pathname === '/v1/search' && req.method === 'GET') return handleSearch(req, env, url);
     if (url.pathname === '/v1/geo' && req.method === 'GET') return handleGeo(req, url);
@@ -562,6 +645,7 @@ export default {
     if (url.pathname.startsWith('/v1/auth/')) return handleAuth(req, env, url.pathname);
     if (url.pathname === '/v1/me' || url.pathname.startsWith('/v1/me/')) return handleMe(req, env, url.pathname);
     if (url.pathname === '/v1/invite') return handleInvite(req, env, url);
+    if (url.pathname === '/v1/poll') return handlePoll(req, env, url);
     if (url.pathname !== '/v1/trip') return json(req, { error: 'not_found' }, 404);
 
     const code = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '').trim();

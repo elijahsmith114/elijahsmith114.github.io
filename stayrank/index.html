@@ -2636,7 +2636,15 @@ function dateWho(t, o, ans) {
   const keys = ['yes', 'maybe', 'no', 'none'].filter(k => all[k] && all[k].length);
   if (!keys.length) return '';
   return `<div class="small mt row" style="gap:6px">${keys.map(k => `<button class="pill ${DATE_ANS[k][0]} pillbtn ${open === k ? 'open' : ''}" data-act="datewho" data-id="${esc(o.id)}" data-v="${k}" aria-expanded="${open === k}" title="${DATE_ANS[k][2]}: ${esc(all[k].join(', '))}">${DATE_ANS[k][1]} ${all[k].length}${k === 'none' ? ' not yet' : ''}</button>`).join('')}</div>
-    ${open && all[open] ? `<div class="whobox small"><b>${DATE_ANS[open][2]}</b> · ${esc(all[open].join(', '))}</div>` : keys.length ? '<div class="tiny muted" style="margin-top:2px">Tap a count to see who.</div>' : ''}`;
+    ${open && all[open] ? `<div class="whobox small"><b>${DATE_ANS[open][2]}</b> · ${esc(all[open].join(', '))}</div>` : ''}
+    <div class="tiny muted" style="margin-top:2px">${open ? '' : 'Tap a count to see who.'}${amOrganizer(t) ? ` <button class="icon-btn tiny" data-act="dateedit" data-v="${esc(o.id)}">${UI.dateEdit === o.id ? 'Done' : '✎ Answer for others'}</button>` : ''}</div>
+    ${UI.dateEdit === o.id && amOrganizer(t) ? dateEditor(t, o) : ''}`;
+}
+const amOrganizer = t => { const me = meId(t); return !!(me && t.people[me] && t.people[me].role === 'organizer'); };
+// the organizer can set anyone's answer, e.g. for people who told them in person or in a text
+function dateEditor(t, o) {
+  return `<div class="whobox small"><div class="tiny muted" style="margin-bottom:6px">Set each person’s answer. Tap again to clear it.</div>${people(t).map(p => { const a = ((t.votes[p.id] && !t.votes[p.id].del && t.votes[p.id].dates) || {})[o.id] || '';
+    return `<div class="row nw" style="justify-content:space-between;gap:8px;padding:4px 0"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis">${esc(p.name)}</span><div class="seg" style="flex:none">${[['yes', 'Works'], ['maybe', 'Maybe'], ['no', 'Can’t']].map(([k, l]) => `<button class="${a === k ? 'on' : ''}" data-act="dateansfor" data-id="${esc(o.id)}" data-p="${esc(p.id)}" data-v="${k}">${l}</button>`).join('')}</div></div>`; }).join('')}</div>`;
 }
 // a poll link for group chats: only the date options, answered by name, saved into this trip
 const pollLink = id => location.origin + location.pathname.replace(/[^/]*$/, '') + 'poll.html?p=' + id;
@@ -2871,6 +2879,8 @@ const ACT = {
   pollshare: () => sharePoll(T()),
   pollcopy: () => copy(pollLink(T().meta.poll), 'Poll link copied'),
   pollnew: async () => { if (!confirm('Make a new poll link? The old link stops working, and answers already given stay.')) return; const t = T(); try { await makePoll(t, true); render(); toast('New poll link ready'); } catch { toast('Couldn’t reach the StayRank sync service. Try again.'); } },
+  dateedit: el => { UI.dateEdit = UI.dateEdit === el.dataset.v ? null : el.dataset.v; render(); },
+  dateansfor: el => { const t = T(); if (!amOrganizer(t) || !t.people[el.dataset.p]) return; const v = myVote(t, el.dataset.p); v.dates = Object.assign({}, v.dates); v.dates[el.dataset.id] = v.dates[el.dataset.id] === el.dataset.v ? '' : el.dataset.v; put('votes', v); render(); },
   datewho: el => { const k = el.dataset.v, id = el.dataset.id; UI.dateWho = UI.dateWho && UI.dateWho.id === id && UI.dateWho.k === k ? null : { id, k }; render(); },
   dateans: el => { const t = T(), me = meId(t); if (!me) return; const v = myVote(t, me); v.dates = Object.assign({}, v.dates); v.dates[el.dataset.id] = v.dates[el.dataset.id] === el.dataset.v ? '' : el.dataset.v; put('votes', v); render(); },
   deldateopt: el => { remove('dateopts', el.dataset.v, 'Date option'); render(); },

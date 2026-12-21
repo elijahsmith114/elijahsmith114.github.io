@@ -43,6 +43,7 @@ select,input[type=text]{width:100%;padding:12px;border:1px solid var(--line);bor
 .status{min-height:22px;margin-top:10px;text-align:center}
 .btn{padding:11px 16px;border-radius:10px;border:0;background:var(--accent);color:var(--accent-ink);font-weight:700;cursor:pointer}
 .link{background:none;border:0;color:var(--accent);padding:0;cursor:pointer;text-decoration:underline}
+.pbar{height:8px;border-radius:99px;background:var(--panel2);overflow:hidden;margin-top:6px}.pbar i{display:block;height:100%;background:var(--accent);border-radius:99px}
 .dgrid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}
 .dgrid>div{min-width:0}
 .dwrap{position:relative}.dph{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
@@ -149,6 +150,7 @@ function draw() {
         <div class="tiny muted" style="margin-top:6px">You’ll be added to the trip when you answer.${P.people.length ? ' <button class="link" id="back">Pick from the list</button>' : ''}</div>`
       : `<select id="who"><option value="">Choose your name…</option>${P.people.map(p => `<option value="${esc(p.id)}" ${p.id === me ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}<option value="+">I’m not on the list</option></select>`}
       ${meName ? `<div class="tiny muted" style="margin-top:6px">Answering as <b>${esc(meName)}</b>. Tap an answer again to clear it.</div>` : ''}</div>
+    ${P.people.length ? (n => `<div class="card"><div class="small"><b>${n} of ${P.people.length} ${P.people.length === 1 ? 'person' : 'people'} answered</b></div><div class="pbar"><i style="width:${Math.round(n / P.people.length * 100)}%"></i></div></div>`)(P.people.filter(p => P.answers[p.id]).length) : ''}
     <div class="card"><div class="b" style="margin-bottom:10px">Proposed dates</div>${main.length ? main.map(row).join('') : '<p class="muted" style="margin:0">No dates have been proposed yet. Suggest some below.</p>'}</div>
     ${sug.length ? `<div class="card"><div class="b">Suggested by the group</div><div class="tiny muted" style="margin-bottom:10px">Dates people added themselves. Vote on these too.</div>${sug.map(row).join('')}</div>` : ''}
     ${sugCard}

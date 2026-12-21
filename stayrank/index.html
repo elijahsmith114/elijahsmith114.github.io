@@ -85,6 +85,7 @@ label.f{display:block;font-size:12.5px;font-weight:650;color:var(--muted);margin
 .chk{display:flex;gap:8px;align-items:center;cursor:pointer;padding:3px 0}
 .pill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:650;background:var(--panel2);color:var(--muted);white-space:nowrap}
 .pillbtn{border:1px solid transparent;cursor:pointer;font:inherit;font-size:12px;font-weight:650}.pillbtn.open{border-color:currentColor}
+.pbar{height:8px;border-radius:99px;background:var(--panel2);overflow:hidden;margin-top:4px}.pbar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
 .whobox{margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--panel2)}
 .pill.acc{background:var(--accent-soft);color:var(--accent)}
 .pill.good{background:var(--good-soft);color:var(--good)}
@@ -2655,8 +2656,27 @@ function pollBox(t, opts) {
     <div class="tiny" style="margin:2px 0 8px">Send a link to the group chat. Each person picks their name (or types it) and taps Works, Maybe or Can’t, with no app or sign-in. Anyone but you can also suggest one set of dates of their own. Answers and suggestions show up here under their name, and new names are added to People.</div>
     ${id ? `<div class="row" style="gap:6px"><button class="btn sm" data-act="pollshare">📤 Share poll</button><button class="btn sm line" data-act="pollcopy">Copy link</button><button class="btn sm ghost" data-act="pollnew" title="The old link stops working">New link</button></div>`
       : `<button class="btn sm" data-act="pollmake" ${UI.pollBusy ? 'disabled' : ''}>${UI.pollBusy ? 'Making the link…' : '📊 Make a poll link'}</button>`}
+    ${pollProgress(t, opts)}
     ${via.length ? `<div class="tiny muted mt">Joined from the poll: ${esc(via.map(p => p.name).join(', '))}</div>` : ''}</div>`;
 }
+// how many people on the trip have answered at least one date option, and how long since the poll went out
+function pollProgress(t, opts) {
+  const ids = new Set(opts.map(o => o.id)), ps = people(t);
+  const done = ps.filter(p => { const v = t.votes[p.id]; return v && !v.del && Object.entries(v.dates || {}).some(([k, a]) => a && ids.has(k)); });
+  const wait = ps.filter(p => !done.includes(p)), pct = ps.length ? Math.round(done.length / ps.length * 100) : 0;
+  return `<div class="mt"><div class="row between tiny"><b>${done.length} of ${plural(ps.length, 'person', 'people')} answered</b>${t.meta.pollAt ? `<span class="muted" title="${esc(new Date(t.meta.pollAt).toLocaleString())}">⏱ Shared <span data-since="${t.meta.pollAt}">${sinceText(t.meta.pollAt)}</span></span>` : ''}</div>
+    <div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="${ps.length}" aria-valuenow="${done.length}"><i style="width:${pct}%"></i></div>
+    ${wait.length && done.length ? `<div class="tiny muted" style="margin-top:4px">Still waiting on ${esc(wait.slice(0, 6).map(p => p.name).join(', '))}${wait.length > 6 ? ` and ${wait.length - 6} more` : ''}</div>` : ''}</div>`;
+}
+// hours for the first day, then days
+function sinceText(at) {
+  const h = (Date.now() - at) / 36e5;
+  if (h < 1) return 'less than an hour ago';
+  if (h < 24) return `${Math.floor(h)} hour${Math.floor(h) === 1 ? '' : 's'} ago`;
+  const d = Math.floor(h / 24); return `${d} day${d === 1 ? '' : 's'} ago`;
+}
+setInterval(() => document.querySelectorAll('[data-since]').forEach(el => { el.textContent = sinceText(+el.dataset.since); }), 60000);
+const markPollShared = t => { if (!t.meta.pollAt) { patch('meta', null, { pollAt: now() }, t); render(); } };
 async function makePoll(t, renew) {
   if (!t.code) await startSharing(t, true);
   if (!t.code || (sync[t.id] && sync[t.id].state === 'err')) throw new Error('sync');
@@ -2669,8 +2689,8 @@ async function makePoll(t, renew) {
 }
 async function sharePoll(t) {
   const opts = list(t, 'dateopts').sort((a, b) => a.checkIn.localeCompare(b.checkIn)), url = pollLink(t.meta.poll), text = pollText(t, opts);
-  if (navigator.share) { try { await navigator.share({ title: 'Which dates work for you?', text, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-  copy(text + '\n' + url, 'Poll copied. Paste it in the group chat');
+  if (navigator.share) { try { await navigator.share({ title: 'Which dates work for you?', text, url }); markPollShared(t); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  copy(text + '\n' + url, 'Poll copied. Paste it in the group chat'); markPollShared(t);
 }
 function dateCalendar(t, res) {
   const q = dq(t); const months = []; let d = q.from.slice(0, 8) + '01';
@@ -2877,8 +2897,8 @@ const ACT = {
   usedates: el => { patch('meta', null, { checkIn: el.dataset.s, checkOut: el.dataset.e }); list(T(), 'dateopts').filter(o => o.sug && o.checkIn === el.dataset.s && o.checkOut === el.dataset.e).forEach(o => patch('dateopts', o.id, { sug: false, picked: true })); render(); const c = clashesFor(T(), el.dataset.s, el.dataset.e); toast(`Trip set for ${fmtRange(el.dataset.s, el.dataset.e)}` + (c && c.conf.length ? ` · ⚠ overrides ${plural(c.conf.length, 'plan')}, listed at the top of Dates` : '')); },
   pollmake: async () => { const t = T(); UI.pollBusy = true; render(); try { await makePoll(t); UI.pollBusy = false; render(); toast('Poll link ready. Tap Share poll to send it'); } catch { UI.pollBusy = false; render(); toast('Couldn’t reach the StayRank sync service. Try again.'); } },
   pollshare: () => sharePoll(T()),
-  pollcopy: () => copy(pollLink(T().meta.poll), 'Poll link copied'),
-  pollnew: async () => { if (!confirm('Make a new poll link? The old link stops working, and answers already given stay.')) return; const t = T(); try { await makePoll(t, true); render(); toast('New poll link ready'); } catch { toast('Couldn’t reach the StayRank sync service. Try again.'); } },
+  pollcopy: () => { copy(pollLink(T().meta.poll), 'Poll link copied'); markPollShared(T()); },
+  pollnew: async () => { if (!confirm('Make a new poll link? The old link stops working, and answers already given stay.')) return; const t = T(); try { await makePoll(t, true); patch('meta', null, { pollAt: null }, t); render(); toast('New poll link ready'); } catch { toast('Couldn’t reach the StayRank sync service. Try again.'); } },
   dateedit: el => { UI.dateEdit = UI.dateEdit === el.dataset.v ? null : el.dataset.v; render(); },
   dateansfor: el => { const t = T(); if (!amOrganizer(t) || !t.people[el.dataset.p]) return; const v = myVote(t, el.dataset.p); v.dates = Object.assign({}, v.dates); v.dates[el.dataset.id] = v.dates[el.dataset.id] === el.dataset.v ? '' : el.dataset.v; put('votes', v); render(); },
   datewho: el => { const k = el.dataset.v, id = el.dataset.id; UI.dateWho = UI.dateWho && UI.dateWho.id === id && UI.dateWho.k === k ? null : { id, k }; render(); },

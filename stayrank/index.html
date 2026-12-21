@@ -84,6 +84,8 @@ label.f{display:block;font-size:12.5px;font-weight:650;color:var(--muted);margin
 .fgrid .wall{grid-column:1/-1}
 .chk{display:flex;gap:8px;align-items:center;cursor:pointer;padding:3px 0}
 .pill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:650;background:var(--panel2);color:var(--muted);white-space:nowrap}
+.pillbtn{border:1px solid transparent;cursor:pointer;font:inherit;font-size:12px;font-weight:650}.pillbtn.open{border-color:currentColor}
+.whobox{margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--panel2)}
 .pill.acc{background:var(--accent-soft);color:var(--accent)}
 .pill.good{background:var(--good-soft);color:var(--good)}
 .pill.warn{background:var(--warn-soft);color:var(--warn)}
@@ -2583,7 +2585,7 @@ function vDates(t) {
       const picked = t.meta.checkIn === o.checkIn && t.meta.checkOut === o.checkOut;
       return `<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="flex:1;min-width:200px"><div class="b">${rangeLbl(o.checkIn, o.checkOut)} ${picked ? '<span class="pill good">Chosen</span>' : ''}</div>
         <div class="tiny muted">${plural(Math.round((parseDate(o.checkOut) - parseDate(o.checkIn)) / 864e5), 'night')}${o.by ? (o.sug || o.picked ? ' · suggested by ' : ' · proposed by ') + esc(pname(t, o.by)) : ''}${o.via === 'poll' ? ' · from the poll' : ''}</div>${clashBox(clashesFor(t, o.checkIn, o.checkOut), true)}
-        <div class="small mt">${['yes', 'maybe', 'no'].map(k => ans[k] ? `<span class="pill ${k === 'yes' ? 'good' : k === 'no' ? 'bad' : 'warn'}" title="${esc(ans[k].join(', '))}">${k === 'yes' ? '✓' : k === 'no' ? '✗' : '?'} ${ans[k].length}</span>` : '').join(' ')} <span class="tiny muted">${['yes', 'maybe'].flatMap(k => (ans[k] || []).map(n => esc(n) + (k === 'maybe' ? ' (maybe)' : ''))).join(', ')}</span></div></div>
+        ${dateWho(t, o, ans)}</div>
         <div class="seg">${[['yes', 'Works'], ['maybe', 'Maybe'], ['no', 'Can’t']].map(([k, l]) => `<button class="${mine === k ? 'on' : ''}" data-act="dateans" data-id="${o.id}" data-v="${k}" ${me ? '' : 'disabled title="Choose who you are first (top right)"'}>${l}</button>`).join('')}</div>
         <div class="row" style="gap:4px">${picked ? '' : `<button class="btn sm" data-act="usedates" data-s="${o.checkIn}" data-e="${o.checkOut}">Choose</button>`}<button class="icon-btn" data-act="deldateopt" data-v="${o.id}" title="Remove">✕</button></div></div>`; };
       const main = opts.filter(o => !o.sug), sug = opts.filter(o => o.sug);
@@ -2625,6 +2627,16 @@ function vDates(t) {
         ${!g.free.length && !g.plans.length ? `<p class="small muted mt">No ${plural(g.n, 'night')} trips fit. Try more weekdays off, a longer search window, or fewer calendars.</p>` : ''}</div>`).join('')}`}
     </div></div>
   <style>@media(max-width:800px){#dategrid{grid-template-columns:1fr!important}}.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.cal i{font-style:normal;font-size:11px;text-align:center;padding:4px 0;border-radius:5px;background:var(--panel2)}.cal i.h{background:none;color:var(--muted);font-weight:700}.cal i.busy{background:var(--danger-soft);color:var(--danger)}.cal i.soft{background:var(--gold-soft)}.cal i.free{background:var(--good-soft);color:var(--good)}.cal i.wk{font-weight:700}.cal i.hol{outline:1px solid var(--accent)}.cal i.trip{background:var(--accent);color:var(--accent-ink)}.cal i.trip.clash{box-shadow:inset 0 0 0 2px var(--warn)}.cal i.x{visibility:hidden}</style>`;
+}
+// the answer counts on a date option; tap one to see who gave that answer (and who hasn't answered)
+const DATE_ANS = { yes: ['good', '✓', 'Works'], maybe: ['warn', '?', 'Maybe'], no: ['bad', '✗', 'Can’t'], none: ['', '…', 'Haven’t answered'] };
+function dateWho(t, o, ans) {
+  const said = new Set(Object.values(ans).flat()), none = people(t).map(p => p.name).filter(n => !said.has(n));
+  const all = Object.assign({}, ans, none.length ? { none } : {}), open = UI.dateWho && UI.dateWho.id === o.id ? UI.dateWho.k : '';
+  const keys = ['yes', 'maybe', 'no', 'none'].filter(k => all[k] && all[k].length);
+  if (!keys.length) return '';
+  return `<div class="small mt row" style="gap:6px">${keys.map(k => `<button class="pill ${DATE_ANS[k][0]} pillbtn ${open === k ? 'open' : ''}" data-act="datewho" data-id="${esc(o.id)}" data-v="${k}" aria-expanded="${open === k}" title="${DATE_ANS[k][2]}: ${esc(all[k].join(', '))}">${DATE_ANS[k][1]} ${all[k].length}${k === 'none' ? ' not yet' : ''}</button>`).join('')}</div>
+    ${open && all[open] ? `<div class="whobox small"><b>${DATE_ANS[open][2]}</b> · ${esc(all[open].join(', '))}</div>` : keys.length ? '<div class="tiny muted" style="margin-top:2px">Tap a count to see who.</div>' : ''}`;
 }
 // a poll link for group chats: only the date options, answered by name, saved into this trip
 const pollLink = id => location.origin + location.pathname.replace(/[^/]*$/, '') + 'poll.html?p=' + id;
@@ -2859,6 +2871,7 @@ const ACT = {
   pollshare: () => sharePoll(T()),
   pollcopy: () => copy(pollLink(T().meta.poll), 'Poll link copied'),
   pollnew: async () => { if (!confirm('Make a new poll link? The old link stops working, and answers already given stay.')) return; const t = T(); try { await makePoll(t, true); render(); toast('New poll link ready'); } catch { toast('Couldn’t reach the StayRank sync service. Try again.'); } },
+  datewho: el => { const k = el.dataset.v, id = el.dataset.id; UI.dateWho = UI.dateWho && UI.dateWho.id === id && UI.dateWho.k === k ? null : { id, k }; render(); },
   dateans: el => { const t = T(), me = meId(t); if (!me) return; const v = myVote(t, me); v.dates = Object.assign({}, v.dates); v.dates[el.dataset.id] = v.dates[el.dataset.id] === el.dataset.v ? '' : el.dataset.v; put('votes', v); render(); },
   deldateopt: el => { remove('dateopts', el.dataset.v, 'Date option'); render(); },
   /* stays */

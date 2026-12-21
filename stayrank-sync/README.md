@@ -71,6 +71,8 @@ On the People tab, each person adds the town they're coming from. StayRank then 
 
 Gas price, miles per gallon, people per car and rental price per day are set on the People tab.
 
+**Travel limits** (People tab): the organizer, as the main driver, sets the trip's longest drive, the most each person will pay to fly, and the longest trip by air. Anyone can set their own limits instead. StayRank picks driving or flying to stay within everyone's limits. Stays past someone's limit show "Too far for …". The Stays tab can filter to "Within travel limits" and sort by shortest trip, Compare counts people past their limits, and Find stays can hide results past anyone's limits.
+
 The Worker looks up places with `GET /v1/geo?q=…` (OpenStreetMap's Nominatim) and driving routes with `POST /v1/route` (the public OSRM route server); both are cached and use no Workers KV. The airport list (`stayrank/vendor/airports.json`) comes from OurAirports, which is public domain: airports of medium or large size with scheduled flights.
 
 ## How it works

@@ -279,6 +279,49 @@ async function handleSearch(req, env, url) {
 }
 
 
+/* ---------- travel: where a place is, and how long the drive takes ---------- */
+// OpenStreetMap's Nominatim finds a town or address; the OSRM route server gives driving miles and times.
+// Both are free public services, so answers are cached and requests kept small.
+const GEO_UA = 'StayRank/1.0 (+https://elijahsmith114.github.io/stayrank/)';
+async function cachedJson(url, ttl) {
+  const r = await fetch(url, { headers: { 'User-Agent': GEO_UA, Accept: 'application/json', 'Accept-Language': 'en' }, cf: { cacheTtl: ttl, cacheEverything: true } });
+  if (!r.ok) throw new Error('upstream ' + r.status);
+  return r.json();
+}
+async function handleGeo(req, url) {
+  const q = String(url.searchParams.get('q') || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 160);
+  if (q.length < 2) return json(req, { error: 'no_place' }, 400);
+  try {
+    const j = await cachedJson('https://nominatim.openstreetmap.org/search?' + new URLSearchParams({ q, format: 'jsonv2', limit: '1', addressdetails: '1' }), 30 * 86400);
+    const h = Array.isArray(j) && j[0];
+    if (!h) return json(req, { error: 'not_found' }, 404);
+    const a = h.address || {};
+    const town = a.city || a.town || a.village || a.hamlet || a.municipality || a.county || '';
+    const region = a.state || a.region || a.province || '';
+    const label = [town, region && region !== town ? (a['ISO3166-2-lvl4'] && a.country_code === 'us' ? a['ISO3166-2-lvl4'].split('-')[1] : region) : '', a.country_code && a.country_code !== 'us' ? a.country : ''].filter(Boolean).join(', ') || h.display_name;
+    return json(req, { ok: true, lat: +(+h.lat).toFixed(5), lng: +(+h.lon).toFixed(5), label, country: a.country_code || '' });
+  } catch { return json(req, { error: 'unavailable' }, 502); }
+}
+const isPt = p => Array.isArray(p) && p.length === 2 && p.every(x => typeof x === 'number' && isFinite(x)) && Math.abs(p[0]) <= 90 && Math.abs(p[1]) <= 180;
+async function handleRoute(req) {
+  if (req.method !== 'POST') return json(req, { error: 'method' }, 405);
+  const b = await bodyOf(req);
+  const from = b && Array.isArray(b.from) ? b.from.filter(isPt).slice(0, 25) : [];
+  const to = b && Array.isArray(b.to) ? b.to.filter(isPt).slice(0, 60) : [];
+  if (!from.length || !to.length) return json(req, { error: 'bad_points' }, 400);
+  const pts = from.concat(to).map(([la, ln]) => ln.toFixed(5) + ',' + la.toFixed(5)).join(';');
+  const src = from.map((_, i) => i).join(';'), dst = to.map((_, i) => i + from.length).join(';');
+  try {
+    const j = await cachedJson(`https://router.project-osrm.org/table/v1/driving/${pts}?sources=${src}&destinations=${dst}&annotations=duration,distance`, 7 * 86400);
+    if (j.code !== 'Ok') throw new Error(j.code);
+    const miles = j.distances.map(r => r.map(m => m == null ? null : Math.round(m / 160.934) / 10));
+    // the public server's long-distance times run slow (about 48 mph across interstates), so cap them at typical highway pace
+    const minutes = j.durations.map((r, a) => r.map((sec, b) => sec == null ? null : Math.round(Math.min(sec / 60, miles[a][b] / 62 * 60 + 25))));
+    return json(req, { ok: true, miles, minutes });
+  } catch { return json(req, { error: 'unavailable' }, 502); }
+}
+
+
 /* ---------- helpers for accounts and group codes ---------- */
 const b64u = buf => { let s = ''; new Uint8Array(buf).forEach(c => s += String.fromCharCode(c)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const unb64u = s => Uint8Array.from(atob(String(s).replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((String(s).length + 3) % 4)), c => c.charCodeAt(0));
@@ -501,9 +544,11 @@ export default {
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
     const url = new URL(req.url);
-    if (url.pathname === '/') return json(req, { ok: true, app: 'stayrank-sync', import: true, search: true, accounts: true, invites: true, firecrawl: !!env.FIRECRAWL_API_KEY });
+    if (url.pathname === '/') return json(req, { ok: true, app: 'stayrank-sync', import: true, search: true, travel: true, accounts: true, invites: true, firecrawl: !!env.FIRECRAWL_API_KEY });
     if (url.pathname === '/v1/import' && req.method === 'GET') return handleImport(req, env, url);
     if (url.pathname === '/v1/search' && req.method === 'GET') return handleSearch(req, env, url);
+    if (url.pathname === '/v1/geo' && req.method === 'GET') return handleGeo(req, url);
+    if (url.pathname === '/v1/route') return handleRoute(req);
     if (!env.STAYRANK) return json(req, { error: 'kv_not_bound' }, 500);
     if (url.pathname.startsWith('/v1/auth/')) return handleAuth(req, env, url.pathname);
     if (url.pathname === '/v1/me' || url.pathname.startsWith('/v1/me/')) return handleMe(req, env, url.pathname);

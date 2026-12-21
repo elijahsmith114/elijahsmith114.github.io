@@ -61,6 +61,18 @@ On the Stays tab, **Find stays** searches Airbnb for the trip's place, dates and
 
 Nothing is stored for a search; it uses no Workers KV reads or writes.
 
+## Getting there (miles, drive and flight times, travel cost)
+
+On the People tab, each person adds the town they're coming from. StayRank then shows, for every stay:
+- **Drive:** miles, time and gas cost per person for the round trip, shared by everyone from the same home.
+- **Fly:** nearest airports (hubs preferred), door-to-door time, and about how much it costs: a typical round-trip fare for the distance plus a shared rental car and gas.
+- StayRank picks the faster way for each home (it flies when the drive is over 7 hours and flying saves at least an hour). Tap 🚗 or ✈️ to choose instead.
+- Totals: average and longest trip, travel for the group, and stay + travel per person. These also appear on stay cards, in Compare and in Find stays results.
+
+Gas price, miles per gallon, people per car and rental price per day are set on the People tab.
+
+The Worker looks up places with `GET /v1/geo?q=…` (OpenStreetMap's Nominatim) and driving routes with `POST /v1/route` (the public OSRM route server); both are cached and use no Workers KV. The airport list (`stayrank/vendor/airports.json`) comes from OurAirports, which is public domain: airports of medium or large size with scheduled flights.
+
 ## How it works
 
 - `GET /v1/trip` and `PUT /v1/trip` with `Authorization: Bearer <trip code>`.

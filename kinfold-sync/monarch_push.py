@@ -127,13 +127,17 @@ def apply(data, bud, tx, today):
 
 
 def req(method, body=None, url=URL):
-    r = urllib.request.Request(url, method=method, headers={'Authorization': AUTH, 'Content-Type': 'application/json'},
+    r = urllib.request.Request(url, method=method, headers={'Authorization': AUTH, 'Content-Type': 'application/json', 'User-Agent': 'kinfold-sync/1.0'},
                                data=json.dumps(body).encode() if body is not None else None)
     try:
         with urllib.request.urlopen(r, timeout=60) as f:
             return f.status, json.load(f)
     except urllib.error.HTTPError as e:
-        return e.code, json.loads(e.read() or b'{}')
+        raw = e.read() or b'{}'
+        try:
+            return e.code, json.loads(raw)
+        except ValueError:
+            return e.code, {'error': raw[:80].decode('utf-8', 'replace').strip()}
 
 
 def main():

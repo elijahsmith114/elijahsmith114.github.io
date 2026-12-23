@@ -747,6 +747,12 @@ body.cfmon{overflow:hidden}
 .rstm{margin-top:10px;display:flex;flex-direction:column;gap:6px}.rstr{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
 .rstr label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mu)}.rstr input{min-width:120px}.rstr input[type=number]{min-width:80px;width:90px}
 .omin{margin-top:8px}.oml .rec{align-items:center;gap:10px}.oml .rec .btn{white-space:nowrap}
+
+.olr{border:1px solid var(--bd);border-radius:12px;padding:12px;margin-top:10px}
+.olt{display:flex;align-items:flex-start;gap:10px}.olt img{width:40px;height:40px;border-radius:8px;object-fit:cover;flex:none}
+.olb{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.olb b{font-size:15px;line-height:1.3;overflow-wrap:anywhere}.olb .sm{line-height:1.35}
+.olt .x{flex:none;margin:-4px -4px 0 0}
+.ola{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ola .omr{flex:1 1 140px;min-width:0}.ola .btn{white-space:nowrap;flex:0 0 auto}
 .pytop .pyhd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .pyq{width:100%;margin:10px 0 8px;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;font:inherit;background:transparent;color:inherit}
 .pychips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.pychips .chip{border:1px solid var(--bd);background:transparent;border-radius:999px;padding:5px 10px;font:inherit;font-size:13px;color:inherit;cursor:pointer}
@@ -763,7 +769,7 @@ body.cfmon{overflow:hidden}
 .pyed{flex-basis:100%;padding:8px 0 4px;display:flex;flex-direction:column;gap:6px}
 :root[data-theme=dark] .pychips .chip.on{color:#0b1419}
 .hxs{margin-bottom:12px}.hxs .pyhd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:6px 0 2px}.hxd{margin-top:4px}.omr{max-width:11em}
-.oml .rec{flex-wrap:wrap}
+
 .mnc,.mnx{margin-bottom:12px}.mnh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
 .mnbar{display:flex;align-items:center;gap:10px;padding:10px 14px;margin-bottom:12px;border:1px solid var(--bd);border-radius:12px;background:var(--cs,transparent)}
 .mndot{width:9px;height:9px;border-radius:50%;background:var(--ok,#2a7);flex:none}.mndot.bad{background:var(--bad,#c33)}
@@ -5462,7 +5468,7 @@ function omAddBtn(g){return`<button class="ab" onclick="omGrp(decodeURIComponent
 function omLater(){omDef();const L=S.ordLater.slice().sort((a,b)=>a.ds<b.ds?1:a.ds>b.ds?-1:a.n.localeCompare(b.n));if(!L.length)return'';
  return`<div class="card oml" id="oml"><b>Not added yet (${L.length})</b><div class="sm mu">Items from your orders that you left unticked, or that weren’t sure where to go. Put any of them in a room or the pantry whenever you like.</div>
  <div class="ctl"><button class="ab pr" onclick="omAddAll()">Add all</button><button class="ab" onclick="omDropAll()">Remove all</button></div>
- ${L.map(x=>`<div class="rec">${(x.img||x.iu)?`<img src="${E(x.img||x.iu)}" alt="" width="36" height="36" referrerpolicy="no-referrer" style="border-radius:6px;object-fit:cover" onerror="this.remove()">`:''}<div class="rb"><div class="rt"><b>${E(x.n)}</b> <span class="sm mu">${x.q>1?x.q+' × ':''}${E(x.szl||'')}</span></div><div class="sm mu">${x.why==='nf'?'Household item':'Left unticked'}${x.ds?' · bought '+lbl(x.ds):''}${x.store?' at '+E(x.store):''}</div></div>${typeof hxSel==='function'?`<select class="omr" id="omr-${x.id}" aria-label="Room for ${E(x.n)}">${hxSel(x.n,'')}</select><button class="btn" onclick="hxLater('${x.id}')">Put in room</button>`:''}<button class="btn" onclick="omAdd('${x.id}')">Add to pantry</button><button class="x" aria-label="Remove ${E(x.n)}" onclick="omDrop('${x.id}')">×</button></div>`).join('')}</div>`}
+ ${L.map(x=>`<div class="olr"><div class="olt">${(x.img||x.iu)?`<img src="${E(x.img||x.iu)}" alt="" width="40" height="40" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<div class="olb"><b>${E(x.n)}</b><span class="sm mu">${[x.q>1?x.q+' ×'+(x.szl?' '+E(x.szl):''):E(x.szl||''),x.why==='nf'?'Household item':'Left unticked',x.ds?'bought '+lbl(x.ds)+(x.store?' at '+E(x.store):''):''].filter(Boolean).join(' · ')}</span></div><button class="x" aria-label="Remove ${E(x.n)}" onclick="omDrop('${x.id}')">×</button></div><div class="ola">${typeof hxSel==='function'?`<select class="omr" id="omr-${x.id}" aria-label="Room for ${E(x.n)}">${hxSel(x.n,'')}</select><button class="btn" onclick="hxLater('${x.id}')">Put in room</button>`:''}<button class="btn" onclick="omAdd('${x.id}')">Add to pantry</button></div></div>`).join('')}</div>`}
 /* keep the unticked rows of a reviewed order */
 {const c0=ordCommit;ordCommit=function(){const I=V.oi,n0=S.orders.length,un=I&&I.items?I.items.filter(x=>!x.inc&&!x._room&&String(x.n||'').trim()).map(x=>({...x,szl:x.sz||'',why:x.nf?'nf':'un'})):[];const r=c0.apply(this,arguments);
  if(S.orders.length>n0&&un.length){const o=S.orders[S.orders.length-1];omDef();un.forEach(x=>omKeep([x],o.ds,o.store,o.id,x.why));save();render()}return r}}
@@ -5535,7 +5541,7 @@ function pyRm(id){const p=S.pantry.find(x=>x.id===id);if(!p||!confirm('Remove '+
 
 /* ---------- Order items that aren't food go to the right room; supplies are counted like the pantry ---------- */
 if(!INVC.includes('Supplies'))INVC.splice(INVC.length-1,0,'Supplies');
-const HXR=[['Bathroom',/toilet paper|bath tissue|tissue|shampoo|conditioner|body wash|toothpaste|toothbrush|floss|mouthwash|deodorant|razor|shav|lotion|cotton (ball|swab|round)|q-?tips|bandage|band-aid|makeup|face wash|cleanser|bath\b|shower|toilet|hand soap|soap bar|feminine|tampon|pads\b|contact (lens|solution)|sunscreen|medicine|ibuprofen|acetaminophen|vitamin/],
+const HXR=[['Bathroom',/toilet paper|bath tissue|tissue|shampoo|conditioner|body wash|toothpaste|toothbrush|floss|mouthwash|deodorant|razor|shav|lotion|cotton (ball|swab|round)|q-?tips|bandage|band-aid|makeup|eyeliner|eye ?liner|mascara|eyeshadow|lipstick|lip (gloss|liner|balm)|chapstick|foundation|concealer|blush|bronzer|primer|nail polish|polish remover|perfume|cologne|hair ?(gel|spray|serum|oil)|dry shampoo|moisturizer|serum|retinol|face wash|cleanser|bath\b|shower|toilet|hand soap|soap bar|feminine|tampon|pads\b|contact (lens|solution)|sunscreen|medicine|ibuprofen|acetaminophen|vitamin/],
  ['Kitchen',/paper towel|dish|dishwasher|sponge|scrub|foil|plastic wrap|cling|parchment|wax paper|zip ?loc|zipper|storage bag|sandwich bag|freezer bag|trash bag|garbage bag|bin liner|napkin|paper plate|plastic (cup|fork|spoon)|cups?\b|food storage|kitchen|all[- ]purpose cleaner|disinfect|wipes|bleach|cleaner|spray|coffee filter|water filter|pitcher filter/],
  ['Laundry',/detergent|laundry|dryer sheet|fabric softener|stain|wool dryer|oxi/],
  ['Closet',/hanger|storage bin|shoe rack|garment|light ?bulb|batter(y|ies)|duracell|energizer|vacuum bag|mop|broom|air filter|furnace filter/],

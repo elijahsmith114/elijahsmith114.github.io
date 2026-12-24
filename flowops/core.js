@@ -3,7 +3,7 @@
 (function (root) {
 'use strict';
 const TABLES = ['settings', 'people', 'places', 'suppliers', 'items', 'levels', 'kits', 'services', 'customers', 'sites', 'visits',
-  'jobs', 'needs', 'moves', 'pos', 'polines', 'receipts', 'invoices', 'payments', 'followups', 'duties', 'answers', 'dutylog', 'keep', 'prices', 'quotes', 'problems', 'bills', 'guides'];
+  'jobs', 'needs', 'moves', 'pos', 'polines', 'receipts', 'invoices', 'payments', 'followups', 'duties', 'answers', 'dutylog', 'keep', 'prices', 'quotes', 'problems', 'bills', 'guides', 'worklog', 'flows'];
 
 /* ---------- records: every field carries the time it was last changed, so two people can edit one job ---------- */
 function patch(rec, id, fields, ts) {
@@ -158,15 +158,45 @@ function invoiceTotals(db, inv, paidMap) {
 }
 function paidByInvoice(db) { const m = {}; for (const p of alive(db.payments)) m[p.invoiceId] = (m[p.invoiceId] || 0) + p.amount; return m; }
 const liveInvoice = (db, jobId) => alive(db.invoices).find(i => i.jobId === jobId && i.status !== 'void');
-const sellPrice = i => Math.round((+i.cost || 0) * (1 + (+i.markup || 0) / 100));
 const termDays = t => { const m = /net\s*(\d+)/i.exec(t || ''); return m ? +m[1] : 0; };
 function jobParts(db, jobId) {
   const by = {};
   for (const m of alive(db.moves)) if (m.jobId === jobId && ['use', 'return'].includes(m.kind)) {
     const x = by[m.itemId] = by[m.itemId] || { item: db.items[m.itemId], itemId: m.itemId, qty: 0, cost: 0 }, s = m.kind === 'use' ? 1 : -1;
-    x.qty = round(x.qty + s * m.qty); x.cost += s * Math.round(m.qty * (m.cost || 0));
+    x.qty = round(x.qty + s * m.qty); x.cost += s * Math.round(m.qty * (m.cost || 0)); if (m.price != null && m.price !== '') x.price = m.price;
   }
   return Object.values(by).filter(x => x.qty);
+}
+
+// What a job's materials bill for: parts at today's sale price (or the price typed on the job), plus one-off things.
+function materials(db, job, today) {
+  const own = !!(db.settings.company || {}).useList, rows = jobParts(db, job.id).map(p => { const q = p.item ? quotePrice(db, p.item, own, today, job.customerId) : { price: 0, ok: false, why: 'part was removed' }; return { itemId: p.itemId, d: p.item ? p.item.name : 'Part', uom: p.item ? p.item.uom : '', qty: p.qty, price: p.price != null ? p.price : q.price, ok: p.price != null || q.ok, why: q.why }; });
+  for (const x of job.extras || []) rows.push({ d: x.d, uom: '', qty: x.qty, price: x.price || 0, ok: x.price > 0, why: 'no price', extra: true });
+  return { rows, total: rows.reduce((t, x) => t + Math.round(x.qty * x.price), 0) };
+}
+// Everything at or under its low mark, in the shop and on each truck. Places never counted are left out.
+function lowStock(db, st = stock(db)) {
+  return alive(db.levels).filter(l => l.max > 0 && st.known(l.placeId, l.itemId) && st.at(l.placeId, l.itemId) <= l.min && db.items[l.itemId] && !db.items[l.itemId]._del && !db.items[l.itemId].off && db.places[l.placeId] && !db.places[l.placeId]._del).map(l => ({ key: l.placeId + '|' + l.itemId, item: db.items[l.itemId], place: db.places[l.placeId], have: st.at(l.placeId, l.itemId), min: l.min, max: l.max })).sort((a, b) => a.place.name.localeCompare(b.place.name) || a.item.name.localeCompare(b.item.name));
+}
+// Reads a list typed the way plumbers write it: "2 1/2 copper elbows, 10 ft 3/4 pvc pipe, ball valve x3".
+const SAME = { cu: 'copper', ell: 'elbow', ells: 'elbow', el: 'elbow', coupler: 'coupling', couplings: 'coupling', cpl: 'coupling', sch: 'schedule', wax: 'wax', tees: 'tee', t: 'tee', feet: '', foot: '', ft: '', of: '', a: '', the: '', and: '', with: '', inch: '', in: '', ea: '', each: '', pcs: '', pc: '', stick: '', sticks: '', '90s': '90', '45s': '45' };
+const wordsOf = t => String(t).toLowerCase().replace(/(\d)[\s-]+(\d\/\d)/g, '$1-$2').replace(/["”″]/g, ' ').replace(/(\d)'/g, '$1 ').replace(/[^a-z0-9/.\- ]+/g, ' ').split(/\s+/).map(w => w.replace(/^[-.]+|[-.]+$/g, '')).map(w => w in SAME ? SAME[w] : w.length > 3 && /[a-z]s$/.test(w) && !/ss$/.test(w) ? (w.slice(0, -1) in SAME ? SAME[w.slice(0, -1)] : w.slice(0, -1)) : w).filter(Boolean);
+const isSize = w => /^\d+(-\d+\/\d+|\/\d+)?$/.test(w) && w !== '90' && w !== '45';
+const joins = (a, b, items) => { a = a.replace(/^\(?\d+(\.\d+)?\)?\s*(x|ft|feet)?\s+(?!\d+\/)/i, ''); const x = match(a, items)[0], y = match(a + ' ' + b, items)[0]; return !!x && !!y && y.score >= x.score && y.score > 0.9; }; // "copper pipe, type L 1/2" is one part
+function readMaterials(text, items) {
+  const parts = []; String(text || '').split(/[\n;]+/).forEach(line => line.split(/,(?!\d)/).forEach((x, i) => { x = x.replace(/^[\s\-*•]+/, '').trim(); if (!x) return; if (i && !/^\(?\d/.test(x) && parts.length && !/\bx\s*\d+$/i.test(x) && !(m => m && m.score > 0.8 && !joins(parts[parts.length - 1], x, items))(match(x, items)[0])) parts[parts.length - 1] += ' ' + x; else parts.push(x); }));
+  return parts.map(raw => {
+    const tries = []; let m;
+    if ((m = /^(.*?)[\s,]+(?:x|qty|×)\s*(\d+(?:\.\d+)?)$/i.exec(raw))) tries.push([+m[2], m[1]]);
+    else { if ((m = /^\(?(\d+(?:\.\d+)?)\)?\s*(?:x|×|-|ft\.?|feet|foot|'|ea|pcs?|sticks?)?\s+(?!\d+\/\d+\s*$)(.+)$/i.exec(raw)) && !/^\d+(\.\d+)?\s*["”″]/.test(raw)) tries.push([+m[1], m[2]]); tries.push([1, raw]); }
+    let best = null; tries.forEach(([qty, t], n) => { const c = match(t, items); if (c[0] && (!best || c[0].score > best.c[0].score + 0.01)) best = { qty, c, n }; });
+    if (!best) return { raw, qty: tries[0][0], itemId: '', d: tries[0][1].trim(), sure: false, options: [] };
+    const c = best.c; if (c[0].score < 0.62) return { raw, qty: tries[0][0], itemId: '', d: tries[0][1].trim(), sure: false, options: c.slice(0, 6).map(x => x.i.id) }; return { raw, qty: best.qty, itemId: c[0].i.id, d: tries[best.n][1].trim(), sure: c[0].score >= 0.75 && !(c[1] && c[1].score > c[0].score - 0.08), options: c.slice(0, 6).map(x => x.i.id) };
+  });
+}
+function match(text, items) {
+  const w = wordsOf(text), size = w.filter(isSize); if (!w.length) return [];
+  return items.map(i => { const have = wordsOf(i.name + ' ' + (i.sku || '').replace(/-/g, ' ')), hs = wordsOf(i.name).filter(isSize), hit = w.filter(x => have.includes(x)).length; if (size.length && hs.length && !size.some(x => hs.includes(x))) return { i, score: 0 }; if (!w.some(x => !isSize(x) && have.includes(x))) return { i, score: 0 }; const noSize = hs.length && !size.length ? 0.15 : 0; return { i, score: hit / w.length - noSize - Math.max(0, wordsOf(i.name).length - hit) * 0.02 }; }).filter(x => x.score >= 0.45).sort((a, b) => b.score - a.score || a.i.name.localeCompare(b.i.name));
 }
 
 /* ---------- where each job is, and where work piles up ---------- */
@@ -221,16 +251,35 @@ function priceToday(db, item, today) {
   const cost = age != null && stale && rate ? Math.round(base * Math.pow(1 + rate / 100, age / 365)) : base;
   return { cost, base, date, age, stale, rate, seen: seen != null, supplierId: p ? p.supplierId : item.supplierId || '', guess: !p && !!item.guess };
 }
+/* How a cost becomes a price. A rule is {m, v} or {m:'tiers', tiers:[{to, v}]}:
+   markup: cost plus v%. margin: v% of the sale price is ours. mult: cost times v. add: cost plus v cents. tiers: a multiplier picked by cost.
+   A customer's rule comes first, then the part's own, then its kind, then the company's, then the old markup on the part. */
+const TIERS = [{ to: 500, v: 4 }, { to: 2500, v: 2.5 }, { to: 10000, v: 1.8 }, { to: 50000, v: 1.5 }, { to: null, v: 1.35 }]; // a starting point, meant to be changed
+const goodRule = r => r && r.m && (r.m === 'tiers' ? (r.tiers || []).some(t => +t.v > 0) : r.v !== '' && r.v != null && isFinite(+r.v) && +r.v >= 0 && !(r.m === 'margin' && +r.v >= 100) && !(r.m === 'mult' && +r.v <= 0));
+function applyRule(cost, r) {
+  if (r.m === 'margin') return cost / (1 - r.v / 100); if (r.m === 'mult') return cost * r.v; if (r.m === 'add') return cost + +r.v;
+  if (r.m === 'tiers') { const T = r.tiers.filter(t => +t.v > 0).slice().sort((a, b) => (a.to == null ? Infinity : a.to) - (b.to == null ? Infinity : b.to)), t = T.find(x => x.to == null || cost <= x.to) || T[T.length - 1]; return cost * t.v; } return cost * (1 + r.v / 100);
+}
+function ruleFor(db, item, customerId) {
+  const co = db.settings.company || {}, seen = new Set(); let c = db.customers[customerId];
+  while (c && !c._del && !seen.has(c.id)) { seen.add(c.id); if (goodRule(c.rule)) return { rule: c.rule, from: 'customer', who: c.name }; c = db.customers[c.parentId]; }
+  if (goodRule(item.rule)) return { rule: item.rule, from: 'part' }; const k = (co.kindRules || {})[item.cat || '']; if (goodRule(k)) return { rule: k, from: 'kind' };
+  if (goodRule(co.rule)) return { rule: co.rule, from: 'company' }; return { rule: { m: 'markup', v: +item.markup || 0 }, from: 'markup' };
+}
+// Rounds up, so rounding never eats the margin.
+const ROUNDS = { '': 1, 5: 5, 25: 25, 100: 100 }, roundUp = (c, step) => step === '99' ? (c <= 0 ? 0 : Math.ceil((c + 1) / 100) * 100 - 1) : Math.ceil(c / (ROUNDS[step] || 1) - 1e-6) * (ROUNDS[step] || 1);
+function sellFrom(db, cost, rule) { const p = applyRule(cost, rule), step = String((db.settings.company || {}).roundTo || ''); return step ? roundUp(Math.round(p * 100) / 100, step) : Math.round(p); }
+const marginOf = (price, cost) => price > 0 ? Math.round((price - cost) / price * 1000) / 10 : 0;
 // useList keeps the company's own price list: it is used exactly as written.
-function quotePrice(db, item, useList, today) {
-  const mk = 1 + (+item.markup || 0) / 100;
-  if (useList) return item.list > 0 ? { price: (db.settings.company || {}).listIs === 'cost' ? Math.round(item.list * mk) : item.list, ok: true } : { price: 0, ok: false, why: 'not on your list' };
-  const t = priceToday(db, item, today); return { price: Math.round(t.cost * mk), ok: !t.guess && t.cost > 0 && !(t.stale && !t.rate), why: !t.cost ? 'no price' : t.guess ? 'guessed cost' : t.stale ? (t.date ? 'price from ' + t.date : 'price has no date') : '' };
+function quotePrice(db, item, useList, today, customerId) {
+  const R = ruleFor(db, item, customerId), t = priceToday(db, item, today);
+  if (useList) { if (!(item.list > 0)) return { price: 0, ok: false, why: 'not on your list', cost: t.cost, ...R }; const pays = (db.settings.company || {}).listIs === 'cost'; return { price: pays ? sellFrom(db, item.list, R.rule) : item.list, ok: true, cost: pays ? item.list : t.cost, ...R, ...(pays ? {} : { from: 'list' }) }; }
+  return { price: sellFrom(db, t.cost, R.rule), cost: t.cost, ...R, ok: !t.guess && t.cost > 0 && !(t.stale && !t.rate), why: !t.cost ? 'no price' : t.guess ? 'guessed cost' : t.stale ? (t.date ? 'price from ' + t.date : 'price has no date') : '' };
 }
 function quoteTotals(db, q, today, useList = q.useList) {
-  const frozen = q.status !== 'draft' && useList === q.useList; let sub = 0, taxable = 0; const doubt = [];
-  const lines = (q.lines || []).map(l => { const item = l.itemId && db.items[l.itemId]; let price = +l.price || 0; if (item && !frozen && !l.fixed) { const p = quotePrice(db, item, useList, today); price = p.price; if (!p.ok) doubt.push({ item, why: p.why }); } const o = { ...l, price }; sub += lineTotal(o); if (l.tax) taxable += lineTotal(o); return o; });
-  const extra = Math.round(sub * (+q.extra || 0) / 100), tax = Math.round(taxable * (1 + (+q.extra || 0) / 100) * (+q.taxRate || 0) / 100); return { lines, sub, extra, tax, total: sub + extra + tax, doubt };
+  const frozen = q.status !== 'draft' && useList === q.useList; let sub = 0, taxable = 0, parts = 0, partsCost = 0; const doubt = [];
+  const lines = (q.lines || []).map(l => { const item = l.itemId && db.items[l.itemId]; let price = +l.price || 0, cost = l.cost; if (item && !frozen) { const p = quotePrice(db, item, useList, today, q.customerId); cost = p.cost; if (!l.fixed) { price = p.price; if (!p.ok) doubt.push({ item, why: p.why }); } } const o = { ...l, price, ...(cost == null ? {} : { cost }) }; if (item && cost != null) { parts += lineTotal(o); partsCost += Math.round(o.qty * cost); } sub += lineTotal(o); if (l.tax) taxable += lineTotal(o); return o; });
+  const extra = Math.round(sub * (+q.extra || 0) / 100), tax = Math.round(taxable * (1 + (+q.extra || 0) / 100) * (+q.taxRate || 0) / 100); return { lines, sub, extra, tax, total: sub + extra + tax, doubt, parts, partsCost };
 }
 
 /* ---------- each customer's own invoice ---------- */
@@ -284,40 +333,94 @@ function typicalHours(db, problemId) { const h = alive(db.jobs).filter(j => prob
 // Straight-line distance times a road allowance. Good for ranking, not a traffic report.
 const spot = r => r && isFinite(parseFloat(r.lat)) && isFinite(parseFloat(r.lng)) ? { lat: +r.lat, lng: +r.lng } : null;
 function miles(a, b) { const R = Math.PI / 180, h = Math.sin((b.lat - a.lat) * R / 2) ** 2 + Math.cos(a.lat * R) * Math.cos(b.lat * R) * Math.sin((b.lng - a.lng) * R / 2) ** 2; return 2 * 3959 * Math.asin(Math.sqrt(h)) * 1.3; }
-const driveMin = (a, b, other) => a && b ? Math.round(5 + miles(a, b) / 35 * 60) : other;
 const siteSpot = (db, j) => j ? spot(db.sites[j.siteId]) : null;
 const hoursOf = j => +j.hrs || 2;
 const jobSkill = (db, j) => +j.skill || +(db.services[j.serviceId] || {}).skill || 3;
 const isEmergency = j => !!(j.sewage || j.flooding);
+// On a job: that site. Otherwise the newest of their phone's location and the last job they finished today.
+function whereIs(db, p, cur, _, today, nowMs) {
+  if (cur && siteSpot(db, cur)) return { spot: siteSpot(db, cur), age: 0 }; const best = []; if (spot(p) && p.locAt > nowMs - 144e5) best.push({ spot: spot(p), at: +p.locAt });
+  for (const j of alive(db.jobs)) if (j.techId === p.id && j.status === 'done' && j.finished === today && siteSpot(db, j)) best.push({ spot: siteSpot(db, j), at: (j._t || {}).status || 0 });
+  const b = best.sort((x, y) => y.at - x.at)[0]; return b ? { spot: b.spot, age: Math.max(0, Math.round((nowMs - b.at) / 6e4)) } : { spot: null, age: 0 };
+}
 // Works in minutes since midnight. nowMin and nowMs are passed in so the rule can be tested.
-function crew(db, today, nowMin, nowMs, drive) {
+function crew(db, today, nowMin, nowMs) {
   return alive(db.people).filter(p => p.role !== 'office' && p.outOn !== today).map(p => {
     const mine = alive(db.jobs).filter(j => j.techId === p.id && j.status === 'open'), cur = mine.find(j => j.started), left = cur ? hoursOf(cur) * 60 - (nowMs - cur.started) / 6e4 : 0;
     const queue = mine.filter(j => !j.started && j.date === today).sort((a, b) => (a.time || '99').localeCompare(b.time || '99'));
-    return { p, skill: +p.skill || 1, cur, over: cur && left < 0, left: Math.max(0, Math.round(left)), free: Math.round(nowMin + (cur ? Math.max(15, left) : 0)), queue, drive, spot: siteSpot(db, cur) || (p.locAt > nowMs - 36e5 ? spot(p) : null) };
+    return { p, skill: +p.skill || 1, cur, over: cur && left < 0, left: Math.max(0, Math.round(left)), free: Math.round(nowMin + (cur ? Math.max(15, left) : 0)), queue, ...whereIs(db, p, cur, mine, today, nowMs) };
   });
 }
-function slot(db, c, job, first) { // earliest arrival that does not break a promised time
-  const need = hoursOf(job) * 60, to = siteSpot(db, job); let t = c.free, at = c.spot, prev = c.spot; const arrive = () => t + driveMin(at, to, c.drive);
-  if (!first) for (const q of c.queue) { const qs = siteSpot(db, q), due = q.time ? +q.time.slice(0, 2) * 60 + +q.time.slice(3) : 0; if (due && arrive() + need + driveMin(to, qs, c.drive) <= due) break; t = Math.max(t + driveMin(at, qs, c.drive), due) + hoursOf(q) * 60; prev = at = qs; }
-  return { at: arrive(), miles: at && to ? miles(at, to) : null };
+/* When can they be there? Built from: finishing the current job, lunch, a parts stop, and the drive with rush hour.
+   The office can overrule any piece on job.trip; that only counts today, for that plumber. */
+const toMin = (s, d) => { const m = /^(\d{1,2}):(\d\d)/.exec(s || ''); return m ? +m[1] * 60 + +m[2] : d; };
+const or = (v, d) => v === '' || v == null || !isFinite(+v) ? d : +v;
+function travel(db, today) {
+  const c = db.settings.company || {}, day = new Date(today + 'T12:00:00').getDay();
+  return { mph: +c.mph || 35, flat: +c.drive || 30, lunch: or(c.lunch, 30), from: toMin(c.lunchFrom, 690), to: toMin(c.lunchTo, 810), slow: or(c.slow, 35), shop: or(c.stopShop, 15), sup: or(c.stopSup, 25), end: toMin(c.dayEnd, 1020),
+    rush: day % 6 ? [[toMin(c.amFrom, 420), toMin(c.amTo, 540)], [toMin(c.pmFrom, 960), toMin(c.pmTo, 1110)]] : [] };
+}
+function drive(T, a, b, t) { const m = a && b ? miles(a, b) : null, base = m == null ? T.flat : 5 + m / T.mph * 60, slow = T.rush.some(([x, y]) => t >= x && t < y) ? base * T.slow / 100 : 0; return { mins: Math.round(base + slow), slow: Math.round(slow), miles: m }; }
+// Likely parts the truck does not have, and the best place to get them: the shop first, then a supplier with a counter.
+function partsStop(db, p, job, at) {
+  if (!(job.likely || []).length) return null; if (!p.placeId || !db.places[p.placeId] || db.places[p.placeId]._del) return { miss: [], unknown: true };
+  const st = stock(db), miss = job.likely.filter(l => db.items[l.itemId] && !(st.at(p.placeId, l.itemId) >= l.qty)); if (!miss.length) return null;
+  const shop = shopOf(db); if (shop && miss.every(l => st.at(shop.id, l.itemId) >= l.qty)) return { miss, id: 'p:' + shop.id };
+  const usual = (db.items[miss[0].itemId] || {}).supplierId, far = s => { const b = spot(s); return at && b ? miles(at, b) : 999; };
+  const sup = alive(db.suppliers).filter(s => s.counter).sort((a, b) => (b.id === usual) - (a.id === usual) || far(a) - far(b))[0]; return { miss, id: sup ? 's:' + sup.id : '' };
+}
+const stopPlace = (db, id) => { const [k, i] = [String(id).slice(0, 1), String(id).slice(2)], r = k === 'p' ? db.places[i] : k === 's' ? db.suppliers[i] : null; return r && !r._del ? { name: r.name, spot: spot(r), rec: r } : null; };
+const tripOf = (job, pid, today) => job.trip && job.trip.p === pid && job.trip.day === today ? job.trip : {};
+// Moves one plumber from where they are to a job, adding each piece. s = {t, at, ate, legs, unsure, drove}
+function goTo(db, T, s, p, job, o, em) {
+  const add = (k, text, mins, x) => { s.legs.push({ k, text, mins, ...x }); s.t += mins; }, eat = () => { if (em || s.ate || o.lunch === 'no' || !T.lunch) return; if (o.lunch === 'yes' || (s.now < T.to && s.t >= T.from)) { s.ate = true; add('lunch', 'Lunch', T.lunch); } };
+  const site = db.sites[job.siteId] || {}, to = spot(site), mapped = o.drive !== '' && o.drive != null, hop = (b, text) => { const d = drive(T, s.at, b, s.t); if (d.miles == null && !mapped) s.unsure.push(!s.at ? 'We do not know where they are starting from' : `${text.replace('Drive to ', '')} has no map spot`); if (!mapped) { add('drive', text, d.mins, { slow: d.slow, miles: d.miles }); s.drove += d.mins; } s.at = b; };
+  eat(); let id = o.stop || '', auto = partsStop(db, p, job, s.at);
+  if (!id && auto) { if (auto.unknown) s.unsure.push('No truck is set for them, so parts were not checked'); else if (em) s.unsure.push('Going straight there. Missing on the truck: ' + auto.miss.map(l => db.items[l.itemId].name).join(', ')); else if (auto.id) id = auto.id; else s.unsure.push('Parts are missing on the truck and the shop, and no supplier is marked for pickup'); }
+  if (id && id !== 'none') { const pl = stopPlace(db, id), nm = pl ? pl.name : 'another place'; hop(pl ? pl.spot : null, 'Drive to ' + nm); add('stop', 'Get parts at ' + nm, or(o.stopMins, id[0] === 'p' ? T.shop : T.sup), { miss: auto && auto.miss || [] }); eat(); }
+  if (+o.extra) add('extra', o.why || 'Other stop', +o.extra);
+  hop(to, 'Drive to ' + (site.name || 'the site')); if (mapped) { add('drive', 'Driving, from the live map', +o.drive, { slow: 0 }); s.drove += +o.drive; } s.at = to; s.stop = id;
+  if (alive(db.needs).some(n => n.jobId === job.id && n.state !== 'in')) s.unsure.push('A part for this job has not arrived');
+  return s.t;
+}
+function startOf(db, T, c, today, nowMin, nowMs, pull) {
+  const s = { now: nowMin, t: nowMin, at: c.spot, ate: c.p.ateOn === today, legs: [], unsure: [], drove: 0 }, add = (k, text, mins) => { s.legs.push({ k, text, mins }); s.t += mins; };
+  if (pull) return s; if (c.cur) { add('job', 'Finish the job they are on', c.free - nowMin); if (c.over) s.unsure.push('Their current job is running over'); }
+  else if (c.p.ateAt && nowMs - c.p.ateAt < T.lunch * 6e4) add('lunch', 'Finish lunch', Math.max(0, Math.round(T.lunch - (nowMs - c.p.ateAt) / 6e4))); return s;
+}
+const dueOf = j => j.time ? toMin(j.time, 0) : 0;
+function doJob(db, s, q) { s.t = Math.max(s.t, dueOf(q)); s.legs.push({ k: 'job', text: `Work at ${(db.sites[q.siteId] || {}).name || 'their next job'}`, mins: hoursOf(q) * 60, jobId: q.id }); s.t += hoursOf(q) * 60; }
+// Earliest arrival at one job that does not break a time already promised to someone else.
+function trip(db, c, job, today, nowMin, nowMs, opt = {}) {
+  const T = travel(db, today), o = { ...tripOf(job, c.p.id, today), ...opt }, em = isEmergency(job); let s = startOf(db, T, c, today, nowMin, nowMs, opt.pull);
+  if (o.from) { const f = stopPlace(db, o.from); if (f) s.at = f.spot; }
+  const first = s.at, copy = x => ({ ...x, legs: x.legs.slice(), unsure: x.unsure.slice() });
+  if (!em && !opt.pull) for (const q of c.queue) { const due = dueOf(q); if (due) { const a = copy(s); goTo(db, T, a, c.p, job, o, em); a.t += hoursOf(job) * 60; goTo(db, T, a, c.p, q, tripOf(q, c.p.id, today)); if (a.t <= due) break; } goTo(db, T, s, c.p, q, tripOf(q, c.p.id, today)); doJob(db, s, q); }
+  const from = s.at; s.unsure = s.unsure.filter(u => !/arrived$/.test(u)); goTo(db, T, s, c.p, job, o, em); const to = siteSpot(db, job); s.unsure = [...new Set(s.unsure)];
+  if (!c.cur && !o.from && first && c.age > 20) s.unsure.unshift(`Their location is ${c.age < 90 ? c.age + ' minutes' : Math.round(c.age / 60) + ' hours'} old`); if (s.t >= T.end) s.unsure.push('After the normal day ends');
+  const pad = 15 + s.drove * .25 + (c.cur ? c.left * .15 : 0) + Math.min(2, s.unsure.length) * 15, lo = Math.ceil(s.t / 15) * 15; // a range is safer to promise than a minute
+  return { at: s.t, lo, hi: Math.max(lo + 30, Math.ceil((s.t + pad) / 15) * 15), legs: s.legs, unsure: s.unsure, stop: s.stop, from, miles: from && to ? miles(from, to) : null };
+}
+// Promised times that today's plan can no longer meet.
+function runningLate(db, today, nowMin, nowMs) {
+  const T = travel(db, today), out = []; for (const c of crew(db, today, nowMin, nowMs)) { const s = startOf(db, T, c, today, nowMin, nowMs); for (const q of c.queue) { goTo(db, T, s, c.p, q, tripOf(q, c.p.id, today), isEmergency(q)); const by = q.time ? toMin(q.timeTo, dueOf(q) + 30) : 0; if (by && s.t > by) out.push({ j: q, p: c.p, at: s.t, by }); doJob(db, s, q); } } return out;
 }
 function whoCanGo(db, job, today, nowMin, nowMs) {
-  const drive = +(db.settings.company || {}).drive || 30, C2 = crew(db, today, nowMin, nowMs, drive).filter(c => !(c.cur && c.cur.id === job.id)), skill = jobSkill(db, job), em = isEmergency(job);
+  const C2 = crew(db, today, nowMin, nowMs).filter(c => !(c.cur && c.cur.id === job.id)), skill = jobSkill(db, job), em = isEmergency(job);
   C2.forEach(c => c.queue = c.queue.filter(q => q.id !== job.id));
-  const rows = C2.map(c => ({ ...c, able: c.skill >= skill, ...slot(db, c, job, em) })), can = rows.filter(r => r.able && !r.p.optional);
+  const rows = C2.map(c => ({ ...c, able: c.skill >= skill, ...trip(db, c, job, today, nowMin, nowMs) })), can = rows.filter(r => r.able && !r.p.optional);
   // Soonest first. Within 15 minutes, send the lower skill so the skilled plumber stays free.
   const best = can.slice().sort((a, b) => Math.abs(a.at - b.at) > 15 ? a.at - b.at : a.skill - b.skill || a.at - b.at)[0] || null; let pull = null;
   // Plumbers finish the job they are on, unless there is sewage or major water elsewhere and nobody is free.
   if (em && can.length && can.every(r => r.cur)) pull = can.filter(r => !isEmergency(r.cur)).sort((a, b) => a.skill - b.skill || b.left - a.left)[0] || null;
-  if (pull) { const a = pull.spot, b = siteSpot(db, job); pull = { ...pull, at: nowMin + driveMin(a, b, drive), miles: a && b ? miles(a, b) : null }; }
+  if (pull) pull = { ...pull, ...trip(db, pull, job, today, nowMin, nowMs, { pull: true }) };
   return { rows: rows.sort((a, b) => (b.able - a.able) || a.at - b.at), best, pull, optional: rows.filter(r => r.p.optional && r.able), skill, emergency: em };
 }
 // What one plumber should do next: emergencies, then promises coming due, then the closest.
 function nextJobs(db, personId, today, nowMin, nowMs, here) {
-  const p = db.people[personId], drive = +(db.settings.company || {}).drive || 30; if (!p) return []; const from = here || (p.locAt > nowMs - 36e5 ? spot(p) : null);
+  const p = db.people[personId], T = travel(db, today); if (!p) return []; const from = here || (p.locAt > nowMs - 36e5 ? spot(p) : null);
   return alive(db.jobs).filter(j => j.status === 'open' && !j.started && (!j.date || j.date <= today) && (j.techId === personId || (!j.techId && (+p.skill || 1) >= jobSkill(db, j) && !(j.heard && j.heard !== 'site' && !j.checked && !isEmergency(j))))).map(j => {
-    const s = siteSpot(db, j), mins = driveMin(from, s, drive), due = j.time ? +j.time.slice(0, 2) * 60 + +j.time.slice(3) : null; return { j, mins, miles: from && s ? miles(from, s) : null, rank: isEmergency(j) ? 0 : due != null && due - mins - nowMin <= 30 ? 1 : due != null ? 3 : 2 };
+    const s = siteSpot(db, j), mins = drive(T, from, s, nowMin).mins, due = j.time ? +j.time.slice(0, 2) * 60 + +j.time.slice(3) : null; return { j, mins, miles: from && s ? miles(from, s) : null, rank: isEmergency(j) ? 0 : due != null && due - mins - nowMin <= 30 ? 1 : due != null ? 3 : 2 };
   }).filter(x => x.j.techId || x.rank < 3).sort((a, b) => a.rank - b.rank || (a.miles == null) - (b.miles == null) || a.mins - b.mins || (b.j.techId ? 1 : 0) - (a.j.techId ? 1 : 0));
 }
 // People who need checking on: how long since the last look, from when they started.
@@ -434,6 +537,42 @@ function readImport(kind, text, db) {
   return { good, bad };
 }
 
-const Core = { TABLES, details, styleOf, TOKENS, fillBoxes, billBy, jobMade, standing, monthMoney, STALE, pricesFor, seenRise, priceToday, quotePrice, quoteTotals, SKILLS, assess, typicalHours, crew, whoCanGo, nextJobs, checkIns, todoOf, miles, spot, jobSkill, isEmergency, toldRight, patch, merge, alive, iso, parse, addDays, addMonths, daysBetween, CADENCE, nextDue, round, stock, levelId, shopOf, received, onOrder, truckLoad, buyList, roundOrder, dailyUse, suggestLevels, scorecard, lineTotal, invoiceTotals, paidByInvoice, liveInvoice, sellPrice, termDays, jobParts, STAGES, jobStage, jobIndex, flow, nextNum, gearClash, duplicateNums, LEVELS, readiness, parseCsv, toCsv, IMPORTS, readImport };
+/* ---------- how the office works, learned from what gets done ---------- */
+// Events: {act, at (ms), c: what it was about, such as "job|j-1", note, where}. Repeated steps in a row count once.
+// Finds the usual order, the steps that only happen sometimes, and how long it usually takes to get to each one.
+function mineFlow(events, kind) {
+  const by = {}; events.filter(e => String(e.c || '').split('|')[0] === kind).sort((a, b) => a.at - b.at).forEach(e => (by[e.c] = by[e.c] || []).push(e));
+  const key = e => e.act === 'note' ? 'note:' + String(e.note || '').trim().toLowerCase() : e.act, cases = Object.values(by).map(l => l.filter((e, i) => !i || key(e) !== key(l[i - 1]))).filter(l => l.length > 1), n = cases.length, S = {}; if (!n) return { cases: 0, main: [], extra: 0 };
+  cases.forEach(l => { const first = {}; l.forEach((e, i) => { const k = key(e), s = S[k] = S[k] || { key: k, act: e.act, note: e.note || '', n: 0, times: 0, pos: 0, gaps: [], whys: [], after: {} }; s.times++; if (first[k]) return; first[k] = 1; s.n++; s.pos += i / (l.length - 1); s.last = e; if (e.why && !s.whys.includes(e.why) && s.whys.length < 3) s.whys.push(e.why); if (e.photo) s.photo = e.photo; if (i) { s.gaps.push(e.at - l[i - 1].at); const p = key(l[i - 1]); s.after[p] = (s.after[p] || 0) + 1; } }); });
+  const all = Object.values(S), med = a => a.length ? a.sort((x, y) => x - y)[Math.floor((a.length - 1) / 2)] : 0; all.forEach(s => { s.pos /= s.n; s.gap = med(s.gaps); s.share = s.n / n; s.again = s.times - s.n; });
+  // A before B when that is how it went more often than not, so one odd day does not change the order.
+  const before = (a, b) => { let w = 0; cases.forEach(l => { const i = l.findIndex(e => key(e) === a.key), j = l.findIndex(e => key(e) === b.key); if (i >= 0 && j >= 0) w += i < j ? 1 : -1; }); return w; };
+  const main = []; all.filter(s => s.share >= 0.5).sort((a, b) => a.pos - b.pos).forEach(s => { let i = main.length; while (i > 0 && before(s, main[i - 1]) > 0) i--; main.splice(i, 0, { ...s, side: [] }); });
+  all.filter(s => s.share < 0.5).sort((a, b) => b.n - a.n).forEach(s => { let m = null, top = 0; for (const x of main) if ((s.after[x.key] || 0) > top) { top = s.after[x.key]; m = x; } (m || main.filter(x => x.pos <= s.pos).pop() || main[0] || { side: [] }).side.push(s); });
+  return { cases: n, main, extra: 0 };
+}
+
+/* ---------- who may do what ---------- */
+// 0 cannot see, 1 can see, 2 can add and change, 3 can also delete. A person with several roles gets the best of them.
+// The same block is in flowops/core.js and flowops-sync/worker.js. A test checks that they match.
+const AREAS = ['jobs', 'customers', 'parts', 'buying', 'quotes', 'billing', 'books', 'guides', 'handoff', 'setup'];
+const ROLES = {
+  owner: '3333333333', admin: '3333333333', exec: '1111111111', manager: '3333323332', service: '2210210110', dispatch: '2210110100', estimate: '2212310100',
+  books: '2212133110', stock: '1133000100', lead: '2121200200', plumber: '2120000200',
+};
+// Which areas may change each table. The number is the level needed to delete, when it is not 3.
+const RULES = {
+  settings: ['setup'], people: ['setup'], places: ['setup', 'parts'], suppliers: ['buying', 'setup'], items: ['parts', 'buying'], levels: ['parts'], kits: ['parts', 'setup'], services: ['setup', 'quotes'], customers: ['customers'], sites: ['customers'], visits: ['customers'],
+  jobs: ['jobs'], needs: ['jobs', 'buying', 2], moves: ['parts', 'jobs', 'buying', 2], pos: ['buying'], polines: ['buying', 2], receipts: ['buying'], prices: ['buying', 'quotes'], quotes: ['quotes'], invoices: ['billing'], payments: ['billing'], followups: ['billing', 'customers', 2], bills: ['books'],
+  problems: ['setup', 'guides'], guides: ['guides'], duties: ['handoff'], answers: ['handoff'], dutylog: ['handoff', 2], keep: ['handoff'], worklog: ['handoff', 2], flows: ['handoff'],
+};
+const OPEN = ['settings', 'people', 'places', 'suppliers', 'items', 'levels', 'kits', 'services', 'problems']; // lists every screen needs to work
+const BOOKS_ONLY = ['cash', 'cashDate', 'cashAt', 'wage'];
+const rolesOf = p => p && Array.isArray(p.roles) && p.roles.length ? p.roles : p ? { plumber: ['plumber'], both: ['plumber', 'manager'], office: ['manager'] }[p.role] || [] : [];
+function levelsFor(p, access) { const o = {}, set = access && access.set || {}; AREAS.forEach((a, i) => o[a] = Math.max(0, ...rolesOf(p).map(r => { const own = r !== 'owner' && r !== 'admin' && set[r] && set[r][a]; return own != null && own !== false ? +own : +(ROLES[r] || '')[i] || 0; }))); return o; }
+const most = (lv, t) => Math.max(...RULES[t].filter(a => typeof a === 'string').map(a => lv[a] || 0));
+const canSeeTable = (lv, t) => OPEN.includes(t) || most(lv, t) >= 1;
+/* ---------- end of who may do what ---------- */
+const Core = { mineFlow, TIERS, goodRule, applyRule, ruleFor, sellFrom, marginOf, materials, lowStock, readMaterials, AREAS, ROLES, RULES, OPEN, BOOKS_ONLY, rolesOf, levelsFor, most, canSeeTable, TABLES, details, styleOf, TOKENS, fillBoxes, billBy, jobMade, standing, monthMoney, STALE, pricesFor, seenRise, priceToday, quotePrice, quoteTotals, SKILLS, assess, typicalHours, crew, whoCanGo, trip, travel, partsStop, stopPlace, runningLate, nextJobs, checkIns, todoOf, miles, spot, jobSkill, isEmergency, toldRight, patch, merge, alive, iso, parse, addDays, addMonths, daysBetween, CADENCE, nextDue, round, stock, levelId, shopOf, received, onOrder, truckLoad, buyList, roundOrder, dailyUse, suggestLevels, scorecard, lineTotal, invoiceTotals, paidByInvoice, liveInvoice, termDays, jobParts, STAGES, jobStage, jobIndex, flow, nextNum, gearClash, duplicateNums, LEVELS, readiness, parseCsv, toCsv, IMPORTS, readImport };
 if (typeof module !== 'undefined' && module.exports) module.exports = Core; else root.Core = Core;
 })(typeof self !== 'undefined' ? self : this);

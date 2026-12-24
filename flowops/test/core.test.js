@@ -49,12 +49,12 @@ test('lowest skill that can do it goes, unknown goes to the skilled one, optiona
   const db = gang(); put(db, 'jobs', { id: 'd', status: 'open', skill: 1, hrs: 1 }); put(db, 'jobs', { id: 'u', status: 'open', hrs: 1 }); assert.equal(go(db, 'd').best.p.id, 'lo'); assert.equal(go(db, 'u').best.p.id, 'hi'); assert.equal(go(db, 'u').optional[0].p.id, 'opt');
 });
 test('nobody is pulled off a job for ordinary work, or while someone is free', () => {
-  const db = gang(); ['hi', 'mid', 'lo'].forEach(x => busy(db, 'c' + x, x)); put(db, 'jobs', { id: 'n', status: 'open', skill: 1, hrs: 1 }); assert.equal(go(db, 'n').pull, null); assert.equal(go(db, 'n').best.at, 600 + 120 + 30);
+  const db = gang(); ['hi', 'mid', 'lo'].forEach(x => busy(db, 'c' + x, x)); put(db, 'jobs', { id: 'n', status: 'open', skill: 1, hrs: 1 }); assert.equal(go(db, 'n').pull, null); assert.equal(go(db, 'n').best.at, 600 + 120 + 30 + 30); /* lunch falls in between */
   put(db, 'jobs', { id: 'e', status: 'open', skill: 1, sewage: true, hrs: 1 }); const p = go(db, 'e').pull; assert.equal(p.p.id, 'lo'); assert.equal(p.at, 630);
   put(db, 'jobs', { id: 'clo', status: 'done' }); assert.equal(go(db, 'e').pull, null); assert.equal(go(db, 'e').best.p.id, 'lo');
 });
 test('someone already on an emergency is not pulled', () => { const db = gang(); busy(db, 'a', 'hi', { flooding: true }); busy(db, 'b', 'mid', { sewage: true }); busy(db, 'c', 'lo'); put(db, 'jobs', { id: 'e', status: 'open', skill: 2, flooding: true, hrs: 1 }); assert.equal(go(db, 'e').pull, null); });
-test('a promised time later today is respected', () => { const db = gang(); put(db, 'jobs', { id: 'q', status: 'open', techId: 'hi', date: T, time: '11:00', hrs: 2 }); put(db, 'jobs', { id: 'u', status: 'open', hrs: 2 }); assert.equal(go(db, 'u').best.at, 660 + 120 + 30); });
+test('a promised time later today is respected', () => { const db = gang(); put(db, 'jobs', { id: 'q', status: 'open', techId: 'hi', date: T, time: '11:00', hrs: 2 }); put(db, 'jobs', { id: 'u', status: 'open', hrs: 2 }); assert.equal(go(db, 'u').best.at, 660 + 120 + 30 + 30); });
 test('assessment plans from answers, and does not trust a second-hand story', () => {
   const db = shop(); K.ITEMS.forEach(i => put(db, 'items', i)); K.PROBLEMS.forEach(p => put(db, 'problems', p));
   let a = C.assess(db, { problemId: 'q-toilet', heard: 'site', answers: { a1: 'Leaks at the floor' } }); assert.deepEqual([a.skill, a.hours, a.parts.length], [1, 1.5, 3]); a = C.assess(db, { problemId: 'q-toilet', heard: 'district', answers: {} }); assert.equal(a.skill, 3); a = C.assess(db, { problemId: 'q-toilet', heard: 'district', checked: true, answers: {} }); assert.equal(a.skill, 1);
@@ -109,3 +109,55 @@ test('a contact card and a work order fill in', () => { const db = blank(); put(
 
 test('a plumber who is out is never picked', () => { const db = blank(); put(db, 'people', { id: 'a', name: 'A', role: 'plumber', skill: 3, outOn: '2026-03-02' }); put(db, 'people', { id: 'b', name: 'B', role: 'plumber', skill: 3 }); put(db, 'jobs', { id: 'j', status: 'open', skill: 3, hrs: 1 }); const go = d => C.whoCanGo(db, db.jobs.j, d, 600, Date.now()).rows.map(x => x.p.id).sort().join(); assert.equal(go('2026-03-02'), 'b'); assert.equal(go('2026-03-03'), 'a,b'); });
 test('every guide is complete and points at real jobs', () => { const ids = new Set([...K.PROBLEMS, ...K.SERVICES].map(x => x.id)); for (const g of K.GUIDES) { assert.ok(g.steps.length >= 4 && g.watch.length, g.id); if (g.kind !== 'fix') { assert.ok(g.before.length && g.tools.length && g.parts.length, g.id); assert.ok(g.for.some(x => ids.has(x)), g.id); } } });
+
+const kinds = r => r.legs.map(l => l.k).join();
+function road() { const db = gang(); put(db, 'places', { id: 'sh', name: 'Shop', type: 'shop', lat: 34.05, lng: -83.8 }); put(db, 'places', { id: 't', name: 'T', type: 'truck' }); put(db, 'people', { id: 'lo', placeId: 't', lat: 34, lng: -83.8, locAt: MS }); put(db, 'items', { id: 'i', name: 'Valve', supplierId: 'v' }); put(db, 'suppliers', { id: 'v', name: 'V', counter: true, lat: 34.01, lng: -83.8 }); put(db, 'sites', { id: 's', name: 'S', lat: 34.1, lng: -83.8 }); put(db, 'jobs', { id: 'j', siteId: 's', status: 'open', skill: 1, hrs: 1, likely: [{ itemId: 'i', qty: 2 }] }); return db; }
+const lo = (db, now = NOW, o) => { const c = C.crew(db, T, now, MS).find(x => x.p.id === 'lo'); return C.trip(db, c, db.jobs.j, T, now, MS, o); };
+test('arrival adds the parts stop: shop if it has them, else a pickup supplier, else none if the truck does', () => {
+  const db = road(); let r = lo(db); assert.equal(r.stop, 's:v'); assert.equal(kinds(r), 'drive,stop,drive'); assert.equal(r.at, NOW + r.legs.reduce((s, l) => s + l.mins, 0));
+  put(db, 'moves', { kind: 'count', to: 'sh', itemId: 'i', qty: 5, counted: 5 }); assert.equal(lo(db).stop, 'p:sh'); put(db, 'moves', { kind: 'load', from: 'sh', to: 't', itemId: 'i', qty: 2 }); assert.equal(kinds(lo(db)), 'drive');
+  put(db, 'suppliers', { id: 'v', counter: false }); put(db, 'jobs', { id: 'j', likely: [{ itemId: 'i', qty: 9 }] }); r = lo(db); assert.equal(kinds(r), 'drive'); assert.match(r.unsure.join(), /no supplier is marked/);
+});
+test('rush hour slows the drive on weekdays, lunch is added once, and a range is given', () => {
+  const db = road(); put(db, 'jobs', { id: 'j', likely: [] }); const a = lo(db, 600), b = lo(db, 990); assert.ok(b.at - 990 > (a.at - 600) * 1.3); assert.equal(kinds(lo(db, 700)), 'lunch,drive'); assert.equal(kinds(lo(db, 820)), 'drive'); put(db, 'people', { id: 'lo', ateOn: T }); assert.equal(kinds(lo(db, 700)), 'drive');
+  assert.ok(a.lo >= a.at && a.hi >= a.lo + 30); put(db, 'people', { id: 'lo', ateOn: '', ateAt: MS - 10 * 6e4 }); assert.equal(lo(db, 600).legs[0].mins, 20);
+});
+test('emergencies skip lunch and the parts stop but say what is missing', () => { const db = road(); put(db, 'jobs', { id: 'j', sewage: true }); const r = lo(db, 700); assert.equal(kinds(r), 'drive'); assert.match(r.unsure.join(), /Valve/); });
+test('the office can overrule the stop, lunch, start and drive, for today only', () => {
+  const db = road(); assert.equal(kinds(lo(db, 700, { stop: 'none', lunch: 'no' })), 'drive'); let r = lo(db, 600, { stop: 's:v', stopMins: 40, drive: 50, extra: 10 }); assert.equal(r.at, 600 + 40 + 50 + 10);
+  assert.ok(lo(db, 600, { from: 'p:sh', stop: 'none' }).at < lo(db, 600, { stop: 'none' }).at);
+  put(db, 'jobs', { id: 'j', trip: { p: 'lo', day: T, stop: 'none' } }); assert.equal(kinds(lo(db)), 'drive'); put(db, 'jobs', { id: 'j', trip: { p: 'lo', day: '2026-01-01', stop: 'none' } }); assert.equal(kinds(lo(db)), 'drive,stop,drive');
+});
+test('starting place is the newest of phone and last finished job, and missing or old ones are flagged', () => {
+  const db = road(); put(db, 'jobs', { id: 'j', likely: [] }); put(db, 'people', { id: 'lo', locAt: MS - 60 * 6e4 }); assert.match(lo(db).unsure.join(), /60 minutes old/); put(db, 'sites', { id: 'd', lat: 34.09, lng: -83.8 }); put(db, 'jobs', { id: 'dn', techId: 'lo', status: 'done', finished: T, siteId: 'd' }); db.jobs.dn._t = { status: MS - 6e4 }; assert.ok(lo(db).miles < 1.5);
+  db.jobs.dn._del = true; put(db, 'people', { id: 'lo', lat: '', lng: '' }); assert.match(lo(db).unsure.join(), /do not know where/);
+});
+test('a promise that can no longer be kept is reported', () => { const db = road(); put(db, 'jobs', { id: 'j', techId: 'lo', date: T, time: '10:15', timeTo: '10:45' }); assert.equal(C.runningLate(db, T, NOW, MS).length, 1); put(db, 'jobs', { id: 'j', timeTo: '13:00' }); assert.equal(C.runningLate(db, T, NOW, MS).length, 0); });
+
+test('a typed material list is read the way plumbers write it', () => {
+  const N = { a: 'Copper 90 elbow 1/2"', b: 'Copper 90 elbow 3/4"', c: 'Copper pipe, type L 1/2"', d: 'PVC pipe, schedule 40, 2"', e: 'PVC coupling 2"', f: 'Ball valve 3/4"', g: 'PVC coupling 1-1/2"', h: 'Wax ring' }, items = Object.entries(N).map(([id, name]) => ({ id, name })), R = t => C.readMaterials(t, items).map(x => [x.qty, x.itemId]);
+  assert.deepEqual(R('2 1/2 copper elbows, 10 ft 1/2 copper pipe, 3/4 ball valve x3'), [[2, 'a'], [10, 'c'], [3, 'f']]);
+  assert.deepEqual(R('wax ring\n- 2" pvc coupling\n4 2" pvc couplings\n(3) 3/4 copper 90s\n20\' of 2 inch pvc pipe'), [[1, 'h'], [1, 'e'], [4, 'e'], [3, 'b'], [20, 'd']]);
+  assert.deepEqual(R('1 1/2 pvc coupling'), [[1, 'g']]); assert.deepEqual(R('2 1-1/2 pvc coupling'), [[2, 'g']]); assert.deepEqual(R('3 Copper pipe, type L 1/2"'), [[3, 'c']]);
+  const u = C.readMaterials('2 flapper kits', items)[0]; assert.deepEqual([u.itemId, u.qty, u.d], ['', 2, 'flapper kits']); assert.equal(C.readMaterials('copper elbow', items)[0].sure, false);
+});
+test('materials on a job are priced to sell, and low stock is listed by place', () => {
+  const db = shop(); put(db, 'jobs', { id: 'j', extras: [{ d: 'Trap', qty: 2, price: 500 }] }); put(db, 'items', { id: 'i', cost: 200, markup: 50 }); put(db, 'prices', { itemId: 'i', supplierId: 'v', cost: 200, date: T }); const mv = o => put(db, 'moves', { kind: 'use', jobId: 'j', itemId: 'i', from: 'x', ...o });
+  mv({ id: 'm', qty: 3 }); assert.equal(C.materials(db, db.jobs.j, T).total, 900 + 1000); mv({ id: 'm', price: 1000 }); assert.equal(C.materials(db, db.jobs.j, T).total, 3000 + 1000);
+  const d = blank(); put(d, 'places', { id: 'p', name: 'P', type: 'shop' }); put(d, 'items', { id: 'i', name: 'I' }); put(d, 'levels', { id: 'l', placeId: 'p', itemId: 'i', min: 2, max: 5 }); assert.equal(C.lowStock(d).length, 0); put(d, 'moves', { id: 'c', kind: 'count', to: 'p', itemId: 'i', qty: 3, counted: 3 }); assert.equal(C.lowStock(d).length, 0); put(d, 'moves', { id: 'u', kind: 'use', from: 'p', itemId: 'i', qty: 1 }); assert.equal(C.lowStock(d)[0].have, 2);
+});
+
+test('every way of turning a cost into a price', () => {
+  const f = (c, r) => Math.round(C.applyRule(c, r)); assert.equal(f(1000, { m: 'markup', v: 50 }), 1500); assert.equal(f(1000, { m: 'margin', v: 40 }), 1667); assert.equal(f(1000, { m: 'mult', v: 2.5 }), 2500); assert.equal(f(1000, { m: 'add', v: 250 }), 1250);
+  assert.deepEqual([500, 501, 60000].map(c => f(c, { m: 'tiers', tiers: C.TIERS })), [2000, 1253, 81000]); assert.equal(C.goodRule({ m: 'margin', v: 100 }), false); assert.equal(C.goodRule({ m: 'mult', v: 0 }), false); assert.equal(C.marginOf(2000, 1000), 50);
+});
+test('the customer rule beats the part, then its kind, then the company, and rounding goes up', () => {
+  const db = blank(); put(db, 'items', { id: 'i', cat: 'Cu', cost: 1000, markup: 10 }); put(db, 'prices', { itemId: 'i', supplierId: 'v', cost: 1000, date: T }); put(db, 'customers', { id: 'p', name: 'Chain' }); put(db, 'customers', { id: 'c', parentId: 'p' }); const p = c => C.quotePrice(db, db.items.i, false, T, c).price;
+  assert.equal(p(), 1100); put(db, 'settings', { id: 'company', rule: { m: 'mult', v: 2 } }); assert.equal(p(), 2000); put(db, 'settings', { id: 'company', kindRules: { Cu: { m: 'mult', v: 3 } } }); assert.equal(p(), 3000); put(db, 'items', { id: 'i', rule: { m: 'margin', v: 50 } }); assert.equal(p(), 2000);
+  put(db, 'customers', { id: 'p', rule: { m: 'markup', v: 23.4 } }); assert.equal(p('c'), 1234); const step = (roundTo, x) => { put(db, 'settings', { id: 'company', roundTo }); assert.equal(p('c'), x); }; step('5', 1235); step('25', 1250); step('100', 1300); step('99', 1299);
+});
+
+test('the usual way of working is found, with the steps that only happen sometimes', () => {
+  const E = [], run = (id, acts) => acts.forEach((a, i) => E.push({ act: a, at: 1e6 * id + i * 6e4, c: 'job|' + id })); run(1, ['call', 'send', 'send', 'finish', 'bill']); run(2, ['call', 'send', 'hold', 'finish', 'bill']); run(3, ['call', 'finish', 'send', 'bill']); run(4, ['call', 'send', 'finish', 'bill']); E.push({ act: 'pay', at: 1, c: 'order|1' }, { act: 'call', at: 2, c: 'job|9' });
+  const f = C.mineFlow(E, 'job'); assert.equal(f.cases, 4); assert.deepEqual(f.main.map(x => x.act), ['call', 'send', 'finish', 'bill']); assert.deepEqual(f.main[1].side.map(x => [x.act, x.n]), [['hold', 1]]); assert.equal(f.main[1].gap, 6e4); assert.equal(C.mineFlow(E, 'zzz').cases, 0);
+});

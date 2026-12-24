@@ -13,11 +13,20 @@ Without it, FlowOps still works, but everything stays on one device.
 6. **Settings → Variables and Secrets → Add.** Type *Secret*, name `TEAM_CODE`, value a random code of 20 or more characters from a password manager.
 7. Deploy again.
 8. In FlowOps on the main device: **Setup → Team sync → Connect a team.** Enter the worker address and the code.
-9. For each other device: **Add another device**, then send that person the link.
+9. For each other device: **Add another device**, pick the person, then send them their link. Each link signs in as that one person.
+
+## Roles
+
+Roles are off to start with, and everyone can see and change everything. **Setup → Roles and access** turns them on.
+
+- Each person then sees and changes only what their role allows. This worker enforces it, so a phone never receives records its role cannot see.
+- `TEAM_CODE` stops working while roles are on. Every device needs a personal link.
+- Lost phone or someone left: **Setup → Team sync → Remove someone's devices**.
+- Locked out? Add a variable `RESCUE` with the value `yes` and deploy. `TEAM_CODE` works again. Fix the roles, then delete `RESCUE`.
 
 ## Good to know
 
-- Anyone with the team code can read and change everything. Send links privately. If a phone is lost, change `TEAM_CODE` and connect the other devices again.
+- With roles off, anyone holding the team code or a link can read and change everything. Send links privately.
 - Two people can edit the same job. The newest change to each field wins.
 - With no signal, changes wait on the phone and send later.
 - Save a backup from Setup now and then. Sync is not a backup.

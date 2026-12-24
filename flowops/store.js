@@ -56,7 +56,7 @@ if (chan) chan.onmessage = e => { // another tab saved something
 // Change some fields of one record. Pass id null to create.
 function put(t, id, fields) { return putAll([[t, id, fields]])[0]; }
 function putAll(list, ts) {
-  const keys = [], ids = [];
+  const keys = [], ids = []; state.writes = (state.writes || 0) + 1;
   for (let [t, id, f] of list) { id = id || newId(); db[t][id] = C.patch(db[t][id], id, f, ts || now()); const k = t + '/' + id; keys.push(k); dirty.add(k); ids.push(id); }
   write(keys, true); listen(); kick(); return ids;
 }
@@ -78,6 +78,18 @@ async function wipe() { wal.clear(); journal(); C.TABLES.forEach(t => db[t] = {}
 
 /* ---------- sharing ---------- */
 function kick(ms = 1200) { if (memory || !local.get('team')) return; clearTimeout(timer); timer = setTimeout(sync, ms); }
+// Puts back what the team did not accept, because this person's role does not allow it.
+function undoDenied(list, sent) {
+  if (!list || !list.length || !idb) return false; const tx = idb.transaction(['rec', 'dirty'], 'readwrite');
+  for (const [k, r] of list) { const [t, id] = split(k); if (!db[t]) continue; if (sent && db[t][id] !== sent[k]) continue; if (r) { db[t][id] = r; tx.objectStore('rec').put(r, k); } else { delete db[t][id]; tx.objectStore('rec').delete(k); } dirty.delete(k); tx.objectStore('dirty').delete(k); }
+  state.denied = (state.denied || 0) + list.length; return true;
+}
+// Removes from this device what this person's role may not see.
+function forget(lv) {
+  const tx = idb && idb.transaction(['rec', 'dirty'], 'readwrite');
+  for (const t of C.TABLES) if (!C.canSeeTable(lv, t)) for (const id of Object.keys(db[t])) { const k = t + '/' + id; delete db[t][id]; dirty.delete(k); if (tx) { tx.objectStore('rec').delete(k); tx.objectStore('dirty').delete(k); } }
+  const c = db.settings.company; if (c && !lv.books) { const o = { ...c, _t: { ...c._t } }; C.BOOKS_ONLY.forEach(f => { delete o[f]; delete o._t[f]; }); db.settings.company = o; if (tx) tx.objectStore('rec').put(o, 'settings/company'); }
+}
 async function sync() {
   const team = local.get('team'); if (memory || !team) { state.status = 'off'; return; }
   if (busy) { again = true; return; } busy = true; const was = state.status; let changed = false;
@@ -86,10 +98,14 @@ async function sync() {
       const keys = [], sent = {}; let size = 0;
       for (const k of dirty) { const [t, id] = split(k), r = db[t][id]; if (!r) { dirty.delete(k); continue; } const n = JSON.stringify(r).length; if (keys.length && size + n > 6e5) break; keys.push(k); sent[k] = r; size += n; if (keys.length >= 200) break; }
       const res = await fetch(team.url.replace(/\/+$/, '') + '/sync', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + team.code }, body: JSON.stringify({ since: local.get('since') || 0, changes: keys.map(k => [k, sent[k]]) }) });
-      if (res.status === 401) throw new Error('The team code is not right.');
+      if (res.status === 401) throw new Error((await res.json().catch(() => ({}))).error || 'The team code is not right.');
       if (!res.ok) throw new Error('The sync service answered with an error (' + res.status + ').');
       const out = await res.json(), got = [];
+      // The team's answer about who this is and what they may see. When that changes, start over from the beginning.
+      state.who = out.who || ''; if (out.who && local.get('me') !== out.who) { local.set('me', out.who); changed = true; }
+      if (out.may != null && out.may !== (local.get('may') || '')) { local.set('may', out.may || null); local.set('since', null); if (out.may) forget(JSON.parse(out.may)); changed = true; again = true; for (const k of keys) { if (db[split(k)[0]][split(k)[1]] === sent[k]) dirty.delete(k); } if (idb && keys.length) { const tx = idb.transaction('dirty', 'readwrite'); keys.forEach(k => { if (!dirty.has(k)) tx.objectStore('dirty').delete(k); }); } undoDenied(out.denied); break; }
       for (const [k, r] of out.rows) { const [t, id] = split(k); if (!db[t] || !r || r.id !== id) continue; db[t][id] = C.merge(db[t][id], r); got.push(k); }
+      if (undoDenied(out.denied, sent)) changed = true;
       if (got.length) { write(got); changed = true; }
       const clean = keys.filter(k => { const [t, id] = split(k); return db[t][id] === sent[k] || got.includes(k) && same(db[t][id], sent[k]); });
       clean.forEach(k => dirty.delete(k));
@@ -106,5 +122,5 @@ setInterval(() => { if (document.visibilityState === 'visible') sync(); }, 20000
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sync(); });
 addEventListener('online', () => sync());
 
-root.Store = { db, load, put, putAll, seed, del, newId, exportAll, importAll, wipe, sync, state, local, onChange: f => listen = f, get demo() { return memory; }, isPending: k => dirty.has(k), get pending() { return dirty.size; }, get noDisk() { return !memory && (!idb || saveFailed); } };
+root.Store = { db, async team(path, body) { const t = local.get('team'), r = await fetch(t.url.replace(/\/+$/, '') + path, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t.code }, body: JSON.stringify(body || {}) }), o = await r.json(); if (!r.ok) throw new Error(o.error || 'That did not work.'); return o; }, load, put, putAll, seed, del, newId, exportAll, importAll, wipe, sync, state, local, onChange: f => listen = f, get demo() { return memory; }, isPending: k => dirty.has(k), get pending() { return dirty.size; }, get noDisk() { return !memory && (!idb || saveFailed); } };
 })(self);

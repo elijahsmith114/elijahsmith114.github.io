@@ -16,12 +16,17 @@ function open() {
     r.onsuccess = () => res(r.result); r.onerror = r.onblocked = () => res(null);
   });
 }
+// The database saves in the background, so closing the app at that instant could lose the last change.
+// Until it confirms, a copy sits in localStorage, which is written at once. The next start replays it.
+const WAL = 'flowops-wal-' + newId(), wal = new Map();
+function journal() { try { if (wal.size) localStorage.setItem(WAL, JSON.stringify([...wal])); else localStorage.removeItem(WAL); } catch (e) { try { localStorage.removeItem(WAL); } catch (x) {} } }
 function write(keys, makeDirty) {
   if (!idb) return;
+  const mine = keys.map(k => { const [t, id] = split(k); return [k, db[t][id]]; }); if (makeDirty) { mine.forEach(([k, v]) => wal.set(k, v)); journal(); }
   try {
     const tx = idb.transaction(['rec', 'dirty'], 'readwrite');
     for (const k of keys) { const [t, id] = split(k); tx.objectStore('rec').put(db[t][id], k); if (makeDirty) tx.objectStore('dirty').put(1, k); }
-    tx.oncomplete = () => { saveFailed = false; if (chan) chan.postMessage(keys); };
+    tx.oncomplete = () => { saveFailed = false; if (makeDirty) { mine.forEach(([k, v]) => { if (wal.get(k) === v) wal.delete(k); }); journal(); } if (chan) chan.postMessage(keys); };
     tx.onerror = tx.onabort = () => { saveFailed = true; listen(); };
   } catch (e) { saveFailed = true; }
 }
@@ -37,6 +42,11 @@ async function load(demo) {
     tx.objectStore('dirty').getAllKeys().onsuccess = e => e.target.result.forEach(k => dirty.add(k));
     tx.oncomplete = res; tx.onerror = res;
   });
+  let olds = []; try { olds = Object.keys(localStorage).filter(k => k.startsWith('flowops-wal-')); } catch (e) {}
+  for (const w of olds) {
+    const keys = []; try { for (const [k, v] of JSON.parse(localStorage.getItem(w)) || []) { const [t, id] = split(k); if (!db[t] || !v || v.id !== id || !v._t) continue; db[t][id] = C.merge(db[t][id], v); keys.push(k); dirty.add(k); } } catch (e) {}
+    if (keys.length) write(keys, true); try { localStorage.removeItem(w); } catch (e) {}
+  }
 }
 if (chan) chan.onmessage = e => { // another tab saved something
   if (memory || !idb) return; const tx = idb.transaction('rec');
@@ -64,7 +74,7 @@ function importAll(o) {
   }
   write(keys, true); listen(); kick(); return keys.length;
 }
-async function wipe() { C.TABLES.forEach(t => db[t] = {}); dirty.clear(); local.set('since', null); if (idb) await new Promise(r => { const tx = idb.transaction(['rec', 'dirty'], 'readwrite'); tx.objectStore('rec').clear(); tx.objectStore('dirty').clear(); tx.oncomplete = tx.onerror = r; }); }
+async function wipe() { wal.clear(); journal(); C.TABLES.forEach(t => db[t] = {}); dirty.clear(); local.set('since', null); if (idb) await new Promise(r => { const tx = idb.transaction(['rec', 'dirty'], 'readwrite'); tx.objectStore('rec').clear(); tx.objectStore('dirty').clear(); tx.oncomplete = tx.onerror = r; }); }
 
 /* ---------- sharing ---------- */
 function kick(ms = 1200) { if (memory || !local.get('team')) return; clearTimeout(timer); timer = setTimeout(sync, ms); }

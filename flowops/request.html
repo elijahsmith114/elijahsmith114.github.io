@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Request a plumber</title><meta name="robots" content="noindex"><link rel="stylesheet" href="app.css"><script>document.documentElement.dataset.theme=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"</script></head>
+<body><main style="margin:0 auto;max-width:640px"><h1 id="h">Request a plumber</h1><p style="margin-top:8px">Please have the person standing at the problem fill this in. It gets the right plumber there with the right parts.</p>
+<form id="f" class="box"><div class="grid">
+<label class="f wide">Is this an emergency?<select name="Emergency"><option value="">No</option><option>Sewage is coming up</option><option>Water is running and we cannot stop it</option></select></label>
+<label class="f">Business<input name="Business" autocomplete="organization"></label><label class="f">Store number or site<input name="Site"></label>
+<label class="f wide">Address<input name="Address" required autocomplete="street-address"></label>
+<label class="f">Your name<input name="Contact" required autocomplete="name"></label><label class="f">Your direct number<input name="Phone" type="tel" required autocomplete="tel"></label>
+<label class="f wide">What do you see, hear or smell? Since when?<textarea name="Problem" required></textarea></label>
+<label class="f wide">PO or work order number, if you have one<input name="PO"></label></div>
+<p id="call" class="err" role="alert" style="margin-top:12px"></p><div class="acts" id="send" style="margin-top:12px"></div></form><p class="dim">Your phone or email app opens with the message ready. Nothing is sent until you press send there.</p></main>
+<script>
+(function(){const q=new URLSearchParams(location.hash.slice(1)),n=q.get('n')||'',p=(q.get('p')||'').replace(/[^\d+]/g,''),e=q.get('e')||'',f=document.getElementById('f'),s=document.getElementById('send'),c=document.getElementById('call');
+if(/^#[0-9a-f]{6}$/i.test(q.get('c')||''))document.documentElement.style.setProperty('--brand',q.get('c'));
+if(n)document.getElementById('h').textContent='Request a plumber from '+n;
+const add=(t,go,pri)=>{const b=document.createElement('button');b.type='submit';b.textContent=t;if(pri)b.className='pri';b.onclick=()=>{f.go=go};s.append(b)};
+if(p)add('Send as a text',m=>'sms:'+p+'?&body='+encodeURIComponent(m),true);
+if(/^[^\s@?&]+@[^\s@?&]+$/.test(e))add('Send as an email',m=>'mailto:'+e+'?subject='+encodeURIComponent('Plumbing request')+'&body='+encodeURIComponent(m),!p);
+if(!s.children.length)c.textContent='This link is incomplete. Please call us instead.';
+f.Emergency.onchange=()=>{c.textContent=f.Emergency.value?'Please call now'+(q.get('p')?': '+q.get('p'):'')+'. Do not wait for a reply to this form.':''};
+f.onsubmit=v=>{v.preventDefault();const m=[...new FormData(f)].filter(x=>x[1].trim()).map(([k,x])=>k+': '+x.trim().replace(/\s*\n\s*/g,' ')).join('\n');location.href=f.go(m)};})();
+</script></body></html>

@@ -1,0 +1,26 @@
+// Run with: node --test readtheroom-sync/worker.test.mjs   (uses Node's built-in SQLite in place of D1)
+import test from 'node:test'; import assert from 'node:assert/strict'; import { DatabaseSync } from 'node:sqlite'; import { createRequire } from 'node:module'; import { readFileSync } from 'node:fs';
+import worker, { merge } from './worker.js'; const Core = createRequire(import.meta.url)('../readtheroom/core.js');
+function d1() { const db = new DatabaseSync(':memory:'), stmt = (sql, a = []) => ({ bind: (...x) => stmt(sql, x), all: async () => ({ results: db.prepare(sql).all(...a) }), run: () => ({ results: db.prepare(sql).all(...a) }) }); return { prepare: s => stmt(s), batch: async l => { db.exec('BEGIN'); try { const r = l.map(s => s.run()); db.exec('COMMIT'); return r; } catch (e) { db.exec('ROLLBACK'); throw e; } } }; }
+const env = { DB: d1(), TEAM_CODE: 'team-code-team-code-1234' }, hit = async (path, body, code = env.TEAM_CODE) => { const r = await worker.fetch(new Request('https://x' + path, { method: 'POST', headers: { Authorization: 'Bearer ' + code }, body: JSON.stringify(body) }), env); return { status: r.status, ...(await r.json()) }; };
+const now = Date.now(), old = now - 864e5, rec = (id, f, ts = old) => Core.patch(null, id, f, ts), send = (code, ...changes) => hit('/sync', { since: 0, changes }, code), sees = (r, k) => r.rows.some(x => x[0] === k), read = async k => ((await send()).rows.find(x => x[0] === k) || [])[1], keys = {};
+await send(undefined, ...['owner', 'gm', 'lead', 'staff'].map(r => ['people/' + r, rec(r, { name: r, role: r })]), ['days/2027-01-01', rec('2027-01-01', { bar: 5 })], ['bills/b', rec('b', { amount: 1 })], ['rates/staff', rec('staff', { rate: 9 })], ['lists/l', rec('l', { name: 'Open' })], ['guides/g', rec('g', { name: 'G' })], ['log/n', rec('n', { text: 'hi', by: 'gm' })]);
+await env.DB.batch([env.DB.prepare('UPDATE rec SET made = 1 RETURNING k')]); for (const p of ['owner', 'gm', 'lead', 'staff']) keys[p] = (await hit('/key', { pid: p })).code;
+test('the rules and tables match the app', () => { const cut = f => readFileSync(new URL(f, import.meta.url), 'utf8').match(/\/\* -+ who may do what[\s\S]*?end of who may do what -+ \*\//)[0]; assert.equal(cut('./worker.js'), cut('../readtheroom/core.js')); const src = readFileSync(new URL('./worker.js', import.meta.url), 'utf8'); Core.TABLES.forEach(t => { assert.ok(src.includes("'" + t + "'")); assert.ok(Core.RULES[t], t); }); const a = rec('x', { p: 1 }), b = rec('x', { p: 2 }); assert.deepEqual(merge(a, b), Core.merge(b, a)); });
+test('a wrong code is refused', async () => assert.equal((await send('nope')).status, 401));
+test('each role reads only its areas', async () => {
+  const s = await send(keys.staff); assert.ok(sees(s, 'lists/l') && sees(s, 'guides/g')); assert.ok(!sees(s, 'days/2027-01-01') && !sees(s, 'bills/b') && !sees(s, 'rates/staff'));
+  const l = await send(keys.lead); assert.ok(sees(l, 'days/2027-01-01') && !sees(l, 'bills/b') && !sees(l, 'rates/staff')); assert.ok(sees(await send(keys.gm), 'bills/b'));
+});
+test('staff can tick, post and count, but not change lists, money or somebody else\'s note', async () => {
+  let r = await send(keys.staff, ['ticks/t', rec('t', { done: true }, now)], ['log/m', rec('m', { text: 'a', by: 'staff' }, now)], ['counts/c', rec('c', { n: 4 }, now)]); assert.equal(r.denied.length, 0);
+  r = await send(keys.staff, ['lists/l', rec('l', { name: 'Z' }, now)], ['days/2027-01-01', rec('2027-01-01', { bar: 0 }, now)], ['log/n', rec('n', { text: 'no' }, now)], ['guides/g', rec('g', { _del: true }, now)]); assert.equal(r.denied.length, 4); assert.equal((await read('lists/l')).name, 'Open');
+});
+test('nobody but an owner changes roles or hands out links', async () => {
+  let r = await send(keys.staff, ['people/staff', rec('staff', { role: 'owner' }, now)]); assert.equal(r.denied.length, 1); r = await send(keys.gm, ['people/gm', rec('gm', { role: 'owner' }, now)], ['people/new', rec('new', { name: 'N', role: 'staff' }, now)], ['people/bad', rec('bad', { name: 'N', role: 'owner' }, now)], ['people/owner', rec('owner', { name: 'X' }, now)]); assert.deepEqual(r.denied.map(d => d[0]).sort(), ['people/bad', 'people/gm', 'people/owner']);
+  assert.equal((await hit('/key', { pid: 'owner' }, keys.gm)).status, 403); await hit('/unkey', { pid: 'lead' }, keys.owner); assert.equal((await send(keys.lead)).status, 401);
+});
+test('only an owner can approve a public post, and new words need a new yes', async () => {
+  let r = await send(keys.gm, ['posts/p', rec('p', { text: 'a', state: 'ask' }, now)]); assert.equal(r.denied.length, 0); r = await send(keys.gm, ['posts/p', rec('p', { state: 'ok' }, now + 1)]); assert.equal(r.denied.length, 1); r = await send(keys.gm, ['posts/q', rec('q', { state: 'posted' }, now + 1)]); assert.equal(r.denied.length, 1);
+  await send(keys.owner, ['posts/p', rec('p', { state: 'ok' }, now + 2)]); r = await send(keys.gm, ['posts/p', rec('p', { text: 'b' }, now + 3)]); assert.equal(r.denied.length, 1); r = await send(keys.gm, ['posts/p', rec('p', { state: 'posted' }, now + 4)]); assert.equal(r.denied.length, 0); r = await send(keys.gm, ['posts/p', rec('p', { text: 'b', state: 'ask' }, now + 5)]); assert.equal(r.denied.length, 0);
+});

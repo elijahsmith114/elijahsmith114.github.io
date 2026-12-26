@@ -9,3 +9,6 @@ Website test
 - [`/flowops/`](https://elijahsmith114.github.io/flowops/) — FlowOps: jobs, parts, buying, billing, how-to guides and office
   handover for a small plumbing company. [See it with example data](https://elijahsmith114.github.io/flowops/?demo). Devices
   share records through the Cloudflare Worker in [`flowops-sync/`](flowops-sync/README.md).
+- [`/readtheroom/`](https://elijahsmith114.github.io/readtheroom/) — Read the Room, Back Room: money, room counts, events, records, stock,
+  checklists, how-to guides, marketing ideas and handover targets for a vinyl bar. [See it with example numbers](https://elijahsmith114.github.io/readtheroom/?demo).
+  Phones share records through the Cloudflare Worker in [`readtheroom-sync/`](readtheroom-sync/README.md).

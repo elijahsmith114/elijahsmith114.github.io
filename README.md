@@ -9,3 +9,6 @@ Website test
 - [`/flowops/`](https://elijahsmith114.github.io/flowops/) — FlowOps: jobs, parts, buying, billing, how-to guides and office
   handover for a small plumbing company. [See it with example data](https://elijahsmith114.github.io/flowops/?demo). Devices
   share records through the Cloudflare Worker in [`flowops-sync/`](flowops-sync/README.md).
+- [`/nexus/`](https://elijahsmith114.github.io/nexus/) — Nexus: map the people in your life, log the moments you share, and see
+  who is close, who has gone quiet and who should meet. [See it with example data](https://elijahsmith114.github.io/nexus/?demo).
+  Runs offline with no account; maps stay in the browser and are shared by link or file. Tests: `node --test nexus/test/*.js`.

@@ -12,3 +12,6 @@ Website test
 - [`/nexus/`](https://elijahsmith114.github.io/nexus/) — Nexus: map the people in your life, log the moments you share, and see
   who is close, who has gone quiet and who should meet. [See it with example data](https://elijahsmith114.github.io/nexus/?demo).
   Runs offline with no account; maps stay in the browser and are shared by link or file. Tests: `node --test nexus/test/*.js`.
+- [`/readtheroom/`](https://elijahsmith114.github.io/readtheroom/) — Read the Room, Back Room: money, room counts, events, records, stock,
+  checklists, how-to guides, marketing ideas and handover targets for a vinyl bar. [See it with example numbers](https://elijahsmith114.github.io/readtheroom/?demo).
+  Phones share records through the Cloudflare Worker in [`readtheroom-sync/`](readtheroom-sync/README.md).

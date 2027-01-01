@@ -67,6 +67,7 @@ const PRICES = {
 // What contractors charge. Same rule: each range comes from the page it links to.
 const PRO = {
   pavilion: { n: 'Pavilion frame and roof', u: 'sq ft', lo: 35, hi: 75, src: 'HomeGuide and Riehl Structures', url: 'https://homeguide.com/costs/pavilion-cost', note: 'National range. Small or unusual shapes often cost more per square foot.' },
+  pergola: { n: 'Open frame, no roof panels', u: 'sq ft', lo: 25, hi: 40, src: 'Riehl Structures', url: 'https://riehlstructures.com/cost-to-build-a-custom-pavilion-complete-pricing-guide/', note: 'National range for a basic open-air pavilion in treated lumber.' },
   patioConc: { n: 'Concrete pavers, installed', u: 'sq ft', lo: 15, hi: 26, src: 'Atlanta masonry contractor', url: 'https://masonryatlantaga.com/paver-patios/' },
   patioBrick: { n: 'Clay brick, installed', u: 'sq ft', lo: 20, hi: 34, src: 'Atlanta masonry contractor', url: 'https://masonryatlantaga.com/paver-patios/' },
   patioFlag: { n: 'Natural stone, installed', u: 'sq ft', lo: 26, hi: 50, src: 'Atlanta masonry contractor', url: 'https://masonryatlantaga.com/paver-patios/' },

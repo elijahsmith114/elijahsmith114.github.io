@@ -62,11 +62,13 @@ const clean = j => {
   for (const k of Object.keys(j.done || {})) if (/^\w{1,20}$/.test(k) && k !== '__proto__') p.done[k] = !!j.done[k];
   for (const k of Object.keys(TRADES)) if (j.hire && ['pro', 'diy'].includes(j.hire[k])) p.hire[k] = j.hire[k];
   p.photos = (Array.isArray(j.photos) ? j.photos : []).filter(f => f && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(f.src || '')).slice(0, 40).map(f => ({ id: id(f.id), src: f.src, name: str(f.name, 'Photo', 120), w: num(f.w, 4, 1, 2e4), h: num(f.h, 3, 1, 2e4), ...(f.cal && Array.isArray(f.cal.pts) && f.cal.pts.length === 4 && f.cal.pts.every(q => Array.isArray(q) && q.length === 2 && q.every(Number.isFinite)) ? { cal: { pts: f.cal.pts, w: num(f.cal.w, 8, 0.5, 200), d: num(f.cal.d, 8, 0.5, 200), x: num(f.cal.x, 0, -200, 200), y: num(f.cal.y, 0, -200, 200), rot: num(f.cal.rot, 0, -360, 360) } } : {}) }));
+  const sp = j.space; if (sp && Array.isArray(sp.P) && sp.P.length > 2 && sp.P.length <= 60 && sp.P.every(q => Array.isArray(q) && q.length === 2 && q.every(v => Number.isFinite(v) && Math.abs(v) <= 500)) && area(sp.P) >= 1) p.space = { src: sp.src === 'photo' ? 'photo' : 'tape', P: sp.P, form: sp.form === 'box' ? 'box' : 'corner', depth: num(sp.depth, 16, 1, 300), width: num(sp.width, 20, 1, 300), mark: num(sp.mark, 10, 2.1, 13.9) };
   const os = j.options.filter(o => o && KINDS[o.kind]).slice(0, 12).map(o => { const n = newOption(o.kind, str(o.name, 'Option', 80)); n.id = id(o.id);
     for (const k of Object.keys(LIM)) if (k in n) n[k] = num(o[k], n[k], ...LIM[k]);
     if (['metal', 'galv', 'poly', 'open'].includes(o.roof)) n.roof = o.roof; for (const k of ['gutter', 'patio']) if (typeof o[k] === 'boolean' && k in n) n[k] = o[k];
     if (o.mix && n.mix) for (const k of ['step', 'flag', 'brick']) n.mix[k] = num(o.mix[k], 0, 0, 100);
     n.objects = (Array.isArray(o.objects) ? o.objects : []).filter(q => q && own(OBJECTS, q.t)).slice(0, 300).map(q => ({ id: id(q.id), t: q.t, x: num(q.x, 0, -200, 200), y: num(q.y, 0, -200, 200), rot: num(q.rot, 0, -360, 360), ...(q.w ? { w: num(q.w, 1, 0.1, 60) } : {}), ...(q.d ? { d: num(q.d, 1, 0.1, 60) } : {}), ...(q.h ? { h: num(q.h, 1, 0.02, 90) } : {}), ...(q.label ? { label: str(q.label, '', 60) } : {}) }));
+    const a = o.at; if (a && ['x', 'y', 'rot'].every(k => Number.isFinite(a[k]))) n.at = { x: num(a.x, 0, -500, 500), y: num(a.y, 0, -500, 500), rot: num(a.rot, 0, -720, 720) }; if (o.fit) n.fit = { on: !!o.fit.on, gap: num(o.fit.gap, 0.5, 0, 10), lim: LIMITS[o.fit.lim] ? String(o.fit.lim) : '16', held: !!o.fit.held, follow: !!o.fit.follow }; if (Array.isArray(o.free) && o.free.length > 2 && o.free.length <= 60 && o.free.every(q => Array.isArray(q) && q.length === 2 && q.every(v => Number.isFinite(v) && Math.abs(v) <= 500)) && area(o.free) >= 1) n.free = o.free;
     if (o.shot && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(o.shot)) n.shot = o.shot; return n; });
   if (!os.length) throw Error('This project has no design in it'); p.options = os; return p;
 };
@@ -79,16 +81,56 @@ const inside = (P, x, y) => { let c = false; for (let i = 0, j = P.length - 1; i
 const triangle = (W, D, side, front) => { const L = Math.hypot(W / 2, D), ya = -side * L / (W / 2), yf = D + front, xf = (W / 2) / D * (yf - ya); return { ya, yf, xf, P: [[0, ya], [xf, yf], [-xf, yf]] }; };
 const bow = (xf, yf, b, n = 24) => Array.from({ length: n + 1 }, (_, i) => { const x = xf - 2 * xf * i / n; return [x, yf + b * (1 - (x / xf) ** 2)]; });
 const patioPoly = o => {
-  if (!o.patio) return null; const m = o.margin || 0, b = o.bulge || 0;
-  if (o.kind === 'tri') { const t = triangle(o.W, o.D, m, m); return { P: [[0, t.ya], ...bow(t.xf, t.yf, b)], xf: t.xf, yf: t.yf, ya: t.ya }; }
-  const xf = o.W / 2 + m, yf = o.D + m; return { P: [[-xf, -m], [xf, -m], ...bow(xf, yf, b)], xf, yf, ya: -m };
+  if (!o.patio) return null; if (o.free) { const xs = o.free.map(q => q[0]), ys = o.free.map(q => q[1]); return { P: o.free, x0: Math.min(...xs), x1: Math.max(...xs), xf: Math.max(...xs.map(Math.abs)), yf: Math.max(...ys), ya: Math.min(...ys), b: 0 }; }
+  const m = o.margin || 0, b = o.bulge || 0;
+  if (o.kind === 'tri') { const t = triangle(o.W, o.D, m, m); return { P: [[0, t.ya], ...bow(t.xf, t.yf, b)], x0: -t.xf, x1: t.xf, xf: t.xf, yf: t.yf, ya: t.ya, b }; }
+  const xf = o.W / 2 + m, yf = o.D + m; return { P: [[-xf, -m], [xf, -m], ...bow(xf, yf, b)], x0: -xf, x1: xf, xf, yf, ya: -m, b };
 };
 const roofPoly = o => !isPav(o) ? null : o.kind === 'tri' ? triangle(o.W, o.D, o.so, o.oh).P : [[-o.W / 2 - o.so, -o.oh], [o.W / 2 + o.so, -o.oh], [o.W / 2 + o.so, o.D + o.oh], [-o.W / 2 - o.so, o.D + o.oh]];
 const slope = o => (o.Hr - o.Hf) / o.D, roofZ = (o, y) => o.Hr - slope(o) * y;
 const pack = (pieces, stock) => { const bins = []; for (const L of [...pieces].sort((a, b) => b - a)) { let need = L; while (need > stock + 1e-6) { bins.push(0); need -= stock - 1; } const i = bins.findIndex(x => x >= need - 1e-6); if (i < 0) bins.push(stock - need); else bins[i] -= need; } return bins.length; };
 const corners = q => { const s = size(q), a = q.rot * Math.PI / 180, c = Math.cos(a), n = Math.sin(a); return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const u = i * s.w / 2, v = j * s.d / 2; return [q.x + u * c - v * n, q.y + u * n + v * c]; }); };
 const overlap = (a, b) => { const A = corners(a), B = corners(b); for (const P of [A, B]) for (let i = 0; i < 2; i++) { const e = [P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]], l = Math.hypot(...e), pr = Q => Q.map(p => (p[0] * e[0] + p[1] * e[1]) / l), x = pr(A), y = pr(B); if (Math.min(...x) >= Math.max(...y) - 0.05 || Math.min(...y) >= Math.max(...x) - 0.05) return false; } return true; };
+// Where the front of the patio sits on the center line.
+const frontAt = (P, d) => { let m = -Infinity; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [ax, ay] = P[j], [bx, by] = P[i]; if ((ax > 0) !== (bx > 0)) m = Math.max(m, ay + (by - ay) * ax / (ax - bx)); } return isFinite(m) ? m : d; };
 const floorPoly = o => isRoom(o) || o.kind === 'deck' ? [[-o.W / 2, 0], [o.W / 2, 0], [o.W / 2, o.D], [-o.W / 2, o.D]] : (patioPoly(o) || { P: roofPoly(o) }).P;
+
+/* ---------- The space, and filling it ---------- */
+// The space is a polygon on the ground. Each option sits in it at o.at, so one traced space works for every option.
+const turn = (x, y, d) => { const a = d * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return [x * c - y * s, x * s + y * c]; };
+const toSite = (at, x, y) => { const q = turn(x, y, at ? at.rot : 0); return at ? [q[0] + at.x, q[1] + at.y] : q; }, toPlan = (at, x, y) => at ? turn(x - at.x, y - at.y, -at.rot) : [x, y];
+const spaceIn = (p, o) => p.space ? p.space.P.map(q => toPlan(o.at, ...q)) : null, calIn = (cal, o) => { if (!o.at) return cal; const [x, y] = toPlan(o.at, cal.x, cal.y); return { ...cal, x, y, rot: cal.rot - o.at.rot }; };
+// A corner from three tape measurements. `mark` is the distance between a point 6 ft along one side and 8 ft along the other.
+const cornerSpace = (depth, width, mark) => { const c = (36 + 64 - mark * mark) / 96; if (!(Math.abs(c) < 0.985)) return null; const t = Math.tan(Math.acos(c) / 2), w = width / 2; return t * depth <= w ? [[0, 0], [t * depth, depth], [-t * depth, depth]] : [[0, 0], [w, w / t], [w, depth], [-w, depth], [-w, w / t]]; };
+const boxSpace = (w, d) => [[-w / 2, 0], [w / 2, 0], [w / 2, d], [-w / 2, d]];
+const edgeGap = (P, x, y) => { let m = Infinity; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [ax, ay] = P[j], dx = P[i][0] - ax, dy = P[i][1] - ay, t = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1), 0, 1), d = (x - ax - t * dx) ** 2 + (y - ay - t * dy) ** 2; if (d < m) m = d; } return Math.sqrt(m); };
+const within = (S, Q, gap) => { for (let i = 0, j = Q.length - 1; i < Q.length; j = i++) { const [ax, ay] = Q[j], [bx, by] = Q[i], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 0.75)); for (let k = 0; k < n; k++) { const x = ax + (bx - ax) * k / n, y = ay + (by - ay) * k / n; if (!inside(S, x, y) || (gap && edgeGap(S, x, y) < gap - 1e-6)) return false; } } for (const [x, y] of S) if (inside(Q, x, y)) return false; return true; };
+// The space pulled in by `gap` on every side.
+const inset = (S, gap) => { if (!gap) return S.map(q => q.slice()); const n = S.length, sg = sum(S.map((a, i) => { const b = S[(i + 1) % n]; return a[0] * b[1] - b[0] * a[1]; })) > 0 ? 1 : -1, E = S.map((a, i) => { const b = S[(i + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], nx = -d[1] * sg, ny = d[0] * sg; return { p: [a[0] + nx * gap, a[1] + ny * gap], d, n: [nx, ny] }; });
+  const Q = E.map((e, i) => { const q = E[(i + n - 1) % n], k = q.d[0] * e.d[1] - q.d[1] * e.d[0]; if (Math.abs(k) < 0.03) return e.p.slice(); const t = ((e.p[0] - q.p[0]) * e.d[1] - (e.p[1] - q.p[1]) * e.d[0]) / k; return [q.p[0] + q.d[0] * t, q.p[1] + q.d[1] * t]; });
+  if (within(S, Q, gap * 0.9)) return Q; const c = [sum(S, a => a[0]) / n, sum(S, a => a[1]) / n]; for (let k = 0.98; k > 0.1; k -= 0.02) { const R = S.map(([x, y]) => [c[0] + (x - c[0]) * k, c[1] + (y - c[1]) * k]); if (within(S, R, gap * 0.9)) return R; } return null; };
+const LIMITS = { 16: '16 ft boards', 20: '20 ft boards', any: 'Any size, with an engineered beam' };
+const canBuild = (o, lim) => { if (o.kind === 'deck') { const d = deckFrame(o); return d.joist.ok && d.beam.ok; } const f = frame(o); if (!f) return true; if (!f.rafter.ok) return false; return lim === 'any' || (f.beams.every(b => b.ok && b.stock && b.stock <= +lim) && Math.max(...f.rafters.map(r => r.len)) <= +lim); };
+// Carry the furniture along when the size changes, and keep it on the floor.
+const settle = (o, z) => o.objects.map(q => { let x = q.x * z.W / o.W, y = q.y > o.D ? z.D + q.y - o.D : q.y * z.D / o.D; const F = floorPoly(z), my = z.D * 0.6, r = v => Math.round(v * 4) / 4; for (let i = 0; i < 30 && !inside(F, r(x), r(y)) && !OBJECTS[q.t].site; i++) { x -= x * 0.12; y += (my - y) * 0.12; } return { ...q, x: r(x), y: r(y) }; });
+const fill = (p, o) => {
+  if (isRoom(o) || !p.space) return null; const S = p.space.P, fit = o.fit || { gap: 0.5, lim: '16', follow: true }, follow = !!(fit.follow && o.patio), ring = follow ? inset(S, fit.gap) : null, pav = isPav(o), patio = !!o.patio, sl = pav ? Math.max(slope(o), 0.26) : 0; let sd = 12345; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647 * 2 - 1;
+  if (follow && !ring) return null; const r2 = v => Math.round(v * 100) / 100;
+  if (follow && !pav) { const xs = ring.map(a => a[0]), ys = ring.map(a => a[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), at = { x: (x0 + Math.max(...xs)) / 2, y: y0, rot: 0 }, z = { ...o, W: Math.max(...xs) - x0, D: Math.max(...ys) - y0, at, free: ring.map(q => toPlan(at, ...q).map(r2)), fit: { ...fit, held: false } }; const a = area(z.free); return { o: { ...z, objects: settle(o, z) }, space: area(S), floor: a, roof: 0, share: a / area(S), held: false }; }
+  const curved = patio && o.bulge > 0 && !follow, lowB = w => curved ? Math.max(1, Math.floor(w * 0.12 * 4) / 4) : 0; // A curved front stays curved.
+  const shape = v => { const z = { ...o, W: v[0], D: v[1], objects: [], at: { x: v[2], y: v[3], rot: v[4] } }; delete z.free; if (pav) { z.Hr = Math.min(30, Math.ceil((o.Hf + sl * v[1]) * 12 - 1e-6) / 12); if (patio && !follow) z.margin = v[5]; } if (patio && !follow) z.bulge = v[6]; return z; };
+  const ok = v => { if (v[0] < 6 || v[0] > 40 || v[1] < 5 || v[1] > 40 || v[5] < (pav ? 1 : 0) || v[5] > 4 || v[6] < lowB(v[0]) - 1e-9 || v[6] > 6 || v[6] > v[0] * 0.3) return false; if (pav && (v[0] / v[1] > 2.6 || v[0] / v[1] < 0.6)) return false; const z = shape(v), put = P => P.map(q => toSite(z.at, ...q)); if (follow) { const B = o.kind === 'tri' ? [[0, 0], [z.W / 2, z.D], [-z.W / 2, z.D]] : [[-z.W / 2, 0], [z.W / 2, 0], [z.W / 2, z.D], [-z.W / 2, z.D]]; if (!within(ring, put(B), 0.5)) return false; } else if (!within(S, put(floorPoly(z)), fit.gap)) return false; if (pav && !within(S, put(roofPoly(z)), 0)) return false; return canBuild(z, fit.lim); };
+  const score = v => { const z = shape(v); if (follow) return area(roofPoly(z)); const a = area(floorPoly(z)); return pav ? a + 2 * area(roofPoly(z)) : a; }; // Covered floor counts for more than open patio.
+  const xs = S.map(a => a[0]), ys = S.map(a => a[1]), bx = [Math.min(...xs), Math.max(...xs)], by = [Math.min(...ys), Math.max(...ys)], big = Math.max(bx[1] - bx[0], by[1] - by[0]), square = p.space.src === 'tape', now = o.at || { x: 0, y: 0, rot: 0 }; let best = null;
+  const seeds = []; for (const r of square ? [0] : [0, -12, 12, -25, 25]) for (let i = 1; i < 6; i++) for (let j = 0; j < 6; j++) seeds.push([6, 5, bx[0] + (bx[1] - bx[0]) * i / 6, by[0] + (by[1] - by[0]) * j / 7, now.rot + r, pav && patio ? 1 : 0, lowB(6)]);
+  const live = seeds.filter(ok).map(v => ({ v, s: score(v) })), run = (q, n, big2) => { let st = big2; for (let i = 0; i < n; i++) { const w = q.v.slice(), k = st * (0.2 + Math.abs(rnd())); w[0] += rnd() * k * 2; w[1] += rnd() * k * 2; w[2] += rnd() * k; w[3] += rnd() * k; if (!square) w[4] += rnd() * k * 3; if (pav && patio) w[5] += rnd() * k * 0.6; if (patio && (o.kind === 'tri' || o.bulge > 0)) w[6] += rnd() * k; if (i % 4 === 0) { const a = Math.floor((rnd() + 1) * 3.5); for (let b = 0; b < 7; b++) if (b !== a) w[b] = q.v[b]; } w[5] = clamp(w[5], pav ? 1 : 0, pav && patio ? 4 : 0); w[6] = Math.max(lowB(w[0]), w[6]); const s = score(w); if (s > q.s && ok(w)) { q.v = w; q.s = s; } if (i % 60 === 59) st = Math.max(0.06, st * 0.86); } return q; };
+  for (const q of live) run(q, 120, big / 8); live.sort((a, b) => b.s - a.s); for (const q of live.slice(0, 10)) { run(q, 1500, big / 10); if (!best || q.s > best.s) best = q; } if (!best) return null; run(best, 900, 1);
+  // Round to sizes you can mark with a tape, keeping the largest rounding that still fits.
+  const R = (v, s) => Math.floor(v / s + 1e-6) * s; let v = null; for (let c = 0; c < 8 && !v; c++) for (const [dx, dy] of [[0, 0], [0, 0.1], [0, -0.1], [0.1, 0], [-0.1, 0]]) { const b = best.v, w = [R(b[0], 0.25) - 0.25 * c, R(b[1], 0.25) - 0.25 * c, b[2] + dx, b[3] + dy, Math.round(b[4] * 10) / 10, R(b[5], 0.25), R(b[6], 0.25)]; w[5] = Math.max(pav ? 1 : 0, w[5]); w[6] = Math.max(lowB(w[0]), w[6]); if (ok(w)) { v = w; break; } } if (!v) v = best.v;
+  const z = shape(v); if (follow) z.free = ring.map(q => toPlan(z.at, ...q).map(r2)); const a0 = area(S), a1 = area(floorPoly(z)), wide = shape([v[0] + 0.5, ...v.slice(1)]), deep = shape([v[0], v[1] + 0.5, ...v.slice(2)]), held = pav && (!canBuild(wide, fit.lim) || !canBuild(deep, fit.lim));
+  return { o: { ...z, objects: settle(o, z), fit: { ...fit, held } }, space: a0, floor: a1, roof: pav ? area(roofPoly(z)) : 0, share: a1 / a0, held };
+};
+const refill = p => p.options.map((o, i) => { if (!o.fit || !o.fit.on || isRoom(o)) return null; const r = fill(p, o); if (!r) return o.name; p.options[i] = { ...r.o }; return null; }).filter(Boolean);
 
 /* ---------- Framing. A screening check with published No. 2 Southern Pine values, not an engineered design. ---------- */
 const LUM = { '2x6': { Fb: 1000, S: 7.56, I: 20.8, A: 8.25, d: 5.5 }, '2x8': { Fb: 925, S: 13.14, I: 47.63, A: 10.88, d: 7.25 }, '2x10': { Fb: 800, S: 21.39, I: 98.93, A: 13.88, d: 9.25 }, '2x12': { Fb: 750, S: 31.64, I: 178, A: 16.88, d: 11.25 } };
@@ -134,15 +176,15 @@ const grade = (p, o) => {
   // Ground from three measured spots: rear middle, front left, front right (inches).
   const z = (x, y) => (s.zr + ((s.zf + s.zl) / 2 - s.zr) * y / D + (s.zf - s.zl) * x / W) / 12;
   const f = s.fall / 100, fall = (x, y) => s.dir === 'front' ? f * y : s.dir === 'rear' ? -f * y : s.dir === 'right' ? f * x : -f * x;
-  const pts = [], st = 0.5; for (let y = P.ya; y < P.yf + (o.bulge || 0); y += st) for (let x = -P.xf; x < P.xf; x += st) if (inside(P.P, x + st / 2, y + st / 2)) pts.push([x + st / 2, y + st / 2]);
+  const pts = [], st = 0.5; for (let y = P.ya; y < P.yf + P.b; y += st) for (let x = -P.xf; x < P.xf; x += st) if (inside(P.P, x + st / 2, y + st / 2)) pts.push([x + st / 2, y + st / 2]);
   // Finished height that leaves the patio sitting, on average, one inch above the ground around it.
   const z0 = sum(pts, ([x, y]) => z(x, y) + fall(x, y)) / pts.length + 1 / 12, fin = (x, y) => z0 - fall(x, y);
   let cut = 0, fill = 0; for (const [x, y] of pts) { const d = z(x, y) - (fin(x, y) - DEPTH); if (d > 0) cut += d * st * st; else fill -= d * st * st; }
-  const spots = [['Rear', 0, 0], ['Front left', -W / 2, D], ['Front right', W / 2, D], ['Front edge', 0, P.yf + (o.bulge || 0)]].map(([n, x, y]) => ({ n, x, y, now: z(x, y) * 12, fin: fin(x, y) * 12 }));
+  const spots = [['Rear', 0, 0], ['Front left', -W / 2, D], ['Front right', W / 2, D], ['Front edge', 0, frontAt(P.P, P.yf + P.b)]].map(([n, x, y]) => ({ n, x, y, now: z(x, y) * 12, fin: fin(x, y) * 12 }));
   return { area: area(P.P), cut: cut / 27, fill: fill / 27, spots, poly: P, natural: Math.hypot(((s.zf + s.zl) / 2 - s.zr) / 12 / D, (s.zf - s.zl) / 12 / W) * 100, edge: sum(P.P, (i => a => { const b = P.P[++i % P.P.length]; return Math.hypot(a[0] - b[0], a[1] - b[1]); })(0)) };
 };
 const water = (p, o) => {
-  const f = frame(o); if (!f) return null; const P = patioPoly(o), drip = o.D + o.oh, edge = P ? P.yf + (o.bulge || 0) : 0, gpm = f.plan * p.site.rain / 96.23;
+  const f = frame(o); if (!f) return null; const P = patioPoly(o), drip = o.D + o.oh, edge = P ? frontAt(P.P, P.yf + P.b) : 0, gpm = f.plan * p.site.rain / 96.23;
   return { gpm, gallonsYear: f.plan * 48.1 * 0.6234, inch: f.plan / 12 * 7.48, trench: f.plan / 12 / 0.4, drip, edge, onPatio: !!P && drip < edge, downspouts: Math.max(1, Math.ceil(f.plan * p.site.rain / 7.76 / 930)) };
 };
 const FIX = { sink36: ['Kitchen sink', 2, '1-1/2 in', 'Hot and cold 1/2 in'], dish: ['Dishwasher', 2, 'Through sink drain', 'Hot 1/2 in'], vanity: ['Bathroom sink', 1, '1-1/4 in', 'Hot and cold 1/2 in'], toilet: ['Toilet', 3, '3 in', 'Cold 1/2 in'], tub: ['Bathtub', 2, '1-1/2 in', 'Hot and cold 1/2 in'], shower: ['Shower', 2, '2 in', 'Hot and cold 1/2 in'], barsink: ['Bar sink', 1, '1-1/2 in', 'Cold 1/2 in'] };
@@ -241,7 +283,7 @@ const plan = (p, o) => {
   if (dk) t('deck', 'Build the deck', 'deckt', h.deckt, 4, ['locate'], ['Set ' + dk.posts.length + ' footings 2 ft deep.', 'Set beams, then ' + dk.joists + ' ' + dk.joist.k + ' joists at 16 in.', 'Lay the boards with a gap for drainage.', o.H >= 2.5 ? 'Add a railing. It is required above 30 in.' : 'No railing is required below 30 in, but steps are.']);
   if (e && !room) t('trench', 'Trench and run power', 'elec', h.elec, 2, [f ? 'footings' : 'locate'], ['Keep the trench open for inspection.', 'Bury direct-burial cable 24 in deep. Other depths need conduit or a GFCI-protected 20 A circuit. Confirm with the inspector.', e.single ? 'Run one 20 A circuit in ' + e.wire + ' gauge. At ' + e.run + ' ft the voltage drop is ' + r1(e.vd) + '%.' : 'The load is ' + r1(e.amps) + ' A, so run one feeder to a small outdoor panel, not two separate circuits.', 'Use weather-resistant GFCI outlets with in-use covers.']);
   if (g) {
-    t('dig', 'Dig out the patio', 'site', h.site, 1, [o.roof && o.roof !== 'open' && f ? 'roof' : f ? 'frameup' : 'locate', ...(e ? ['trench'] : [])], ['Mark the edge with the curve offsets on the plan.', 'Dig about ' + r1(g.cut) + ' cubic yards, 7 in below the finished height.', 'Hand dig around roots. Do not cut large ones.']);
+    t('dig', 'Dig out the patio', 'site', h.site, 1, [o.roof && o.roof !== 'open' && f ? 'roof' : f ? 'frameup' : 'locate', ...(e ? ['trench'] : [])], [o.free ? 'Mark the patio edge with the points listed under Site.' : 'Mark the edge with the curve offsets on the plan.', 'Dig about ' + r1(g.cut) + ' cubic yards, 7 in below the finished height.', 'Hand dig around roots. Do not cut large ones.']);
     t('base', 'Lay and compact the base', 'patio', g.area * 0.12, 1, ['dig'], ['Lay fabric, then the base in two 2 in layers. Compact each one.', 'Slope it ' + p.site.fall + '% to the ' + p.site.dir + '. That is ' + r1(p.site.fall * 0.12 * 10) + ' in over 10 ft.', 'Screed 1 in of sand.']);
     t('pave', 'Lay the patio', 'patio', g.area * 0.18, 2, ['base'], ['Dry-lay the mix first. Stones differ in thickness, so adjust the sand under each.', 'Keep the walking surface even where people carry food and drinks.', 'Set the edging, sweep in joint sand and compact.']);
   }
@@ -262,6 +304,8 @@ const plan = (p, o) => {
 /* ---------- What could go wrong ---------- */
 const issues = (p, o, today = iso(new Date())) => {
   const I = [], f = frame(o), g = grade(p, o), w = water(p, o), e = power(p, o), dk = deckFrame(o), add = (lv, n, d, go) => I.push({ lv, n, d, go }), P = floorPoly(o), R = roofPoly(o), room = isRoom(o);
+  if (p.space && p.space.src === 'photo' && !room) add('check', 'The space comes from a photo', 'Tracing is only as good as the markers in the photo. Check the main sizes with a tape before you buy or dig.', 'design');
+  const SP = !room && spaceIn(p, o); if (SP && !within(SP, P, 0)) add('stop', 'Design goes outside the space', 'Use Fill the space, or make it smaller.', 'design');
   if (p.sizesAssumed && !room) add('stop', 'Sizes are starting guesses', 'The width and depth have not been measured on site yet. Measure the corner, then set them.', 'design');
   if (f) {
     for (const b of f.beams) if (!b.ok || !b.stock) add('stop', b.n + (b.count ? ' need' : ' needs') + ' an engineer', b.ok ? 'It is ' + ftin(b.len) + ' long and needs a longer beam than the 16 or 20 ft boards priced here.' : 'At a clear span of ' + ftin(b.span) + ', three 2×12s reach ' + Math.round(b.use * 100) + '% of their limit. Use an engineered beam or a smaller span.', 'site');
@@ -320,5 +364,5 @@ const pose = (cal, w, h) => {
   const up = [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]].map(v => -v), cam = [-sum([0, 1, 2], i => x[i] * t[i]), -sum([0, 1, 2], i => y[i] * t[i]), -sum([0, 1, 2], i => up[i] * t[i])];
   return { f, x, y, up, t, cam, H, guessed: !cand.length, ok: cam[2] > 0.5 && cam[2] < 60 };
 };
-return { KINDS, TRADES, PRICES, PRO, OBJECTS, LUM, LOADS: { LIVE, DEAD, UPLIFT, SOIL }, isRoom, isPav, clone, sum, uid, ftin, feet, iso, addDays, daysBetween, r1, clamp, obj, newOption, newProject, starter, clean, size, area, inside, patioPoly, roofPoly, floorPoly, roofZ, slope, pack, corners, overlap, frame, deckFrame, grade, water, plumbing, power, takeoff, info, budget, hoursFor, plan, issues, summary, forContractor, forLink, pack64, unpack64, homography, invert3, apply3, pose };
+return { KINDS, TRADES, PRICES, PRO, OBJECTS, LUM, LOADS: { LIVE, DEAD, UPLIFT, SOIL }, isRoom, isPav, clone, sum, uid, ftin, feet, iso, addDays, daysBetween, r1, clamp, obj, newOption, newProject, starter, clean, size, area, inside, toSite, toPlan, spaceIn, calIn, cornerSpace, boxSpace, within, inset, edgeGap, LIMITS, fill, refill, patioPoly, roofPoly, floorPoly, roofZ, slope, pack, corners, overlap, frame, deckFrame, grade, water, plumbing, power, takeoff, info, budget, hoursFor, plan, issues, summary, forContractor, forLink, pack64, unpack64, homography, invert3, apply3, pose };
 });

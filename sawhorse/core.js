@@ -294,10 +294,10 @@ const budget = (p, o) => {
   if (e) hr('elec', 'electrician'); if (h.drain) hr('drain', 'general');
   for (const t of Object.keys(TRADES)) { const m = mat(t); if (!m.n && !pro[t] && t !== 'permit') continue; const P = pro[t] || null;
     if (t === 'permit') { const v = p.prices.permit; rows.push({ t, n: TRADES[t], diy: v ? v.p : 0, diyLo: v ? v.p : 0, diyHi: v ? v.p : 0, pro: v ? v.p : 0, proLo: v ? v.p : 0, proHi: v ? v.p : 0, hours: 0, miss: v ? 0 : 1, fixed: true, how: v ? 'Your figure' : 'Ask the Office of Buildings' }); continue; }
-    const r = { t, n: TRADES[t], diy: m.m, diyLo: m.lo, diyHi: m.hi, hours: h[t] || 0, miss: m.miss, fixed: !P }; if (P) Object.assign(r, { proLo: P[0], proHi: P[1], pro: (P[0] + P[1]) / 2, how: P[2], refs: P[3] }); else Object.assign(r, { proLo: m.lo, proHi: m.hi, pro: m.m, how: 'Same either way' }); rows.push(r); }
+    const r = { t, n: TRADES[t], diy: m.m, diyLo: m.lo, diyHi: m.hi, hours: h[t] || 0, miss: m.miss, extra: lines.filter(l => l.trade === t && l.p == null && ['stain', 'ceil', 'border', 'pebble'].includes(l.key)).length, fixed: !P }; if (P) Object.assign(r, { proLo: P[0], proHi: P[1], pro: (P[0] + P[1]) / 2, how: P[2], refs: P[3] }); else Object.assign(r, { proLo: m.lo, proHi: m.hi, pro: m.m, how: 'Same either way' }); rows.push(r); }
   // A whole-room contractor price already includes the electrician.
   const who = t => p.hire[t] || 'diy', c = 1 + p.cont / 100, roomPro = isRoom(o);
-  const tot = f2 => { const a = { m: 0, lo: 0, hi: 0, hours: 0, miss: 0 }, allPro = roomPro && f2('room') === 'pro'; for (const r of rows) { const P = f2(r.t) === 'pro' && !r.fixed; if (allPro && r.t === 'elec') continue; a.m += P ? r.pro : r.diy; a.lo += P ? r.proLo : r.diyLo; a.hi += P ? r.proHi : r.diyHi; a.hours += P ? 0 : r.hours; a.miss += P && !['elec', 'drain'].includes(r.t) ? 0 : r.miss; } return { ...a, m: a.m * c, lo: a.lo * c, hi: a.hi * c }; };
+  const tot = f2 => { const a = { m: 0, lo: 0, hi: 0, hours: 0, miss: 0 }, allPro = roomPro && f2('room') === 'pro'; for (const r of rows) { const P = f2(r.t) === 'pro' && !r.fixed; if (allPro && r.t === 'elec') continue; a.m += P ? r.pro : r.diy; a.lo += P ? r.proLo : r.diyLo; a.hi += P ? r.proHi : r.diyHi; a.hours += P ? 0 : r.hours; a.miss += P && !['elec', 'drain'].includes(r.t) ? r.extra || 0 : r.miss; } return { ...a, m: a.m * c, lo: a.lo * c, hi: a.hi * c }; };
   return { lines, rows, diy: tot(() => 'diy'), pro: tot(() => 'pro'), mix: tot(who), who, missing: lines.filter(l => l.p == null) };
 };
 

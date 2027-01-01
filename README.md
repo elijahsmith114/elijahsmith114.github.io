@@ -17,5 +17,6 @@ Website test
   Phones share records through the Cloudflare Worker in [`readtheroom-sync/`](readtheroom-sync/README.md).
 - [`/sawhorse/`](https://elijahsmith114.github.io/sawhorse/) — Sawhorse: plan home projects. Draw a pavilion, patio, deck, kitchen or bathroom, see it
   in 3D or on a real photo, compare options, check framing, drainage and wiring, price it yourself or hired, and share a family or contractor report.
+  Style presets add finishes, furniture and lighting, and the 3D view saves a fine render or a labeled picture.
   Runs offline with no account; projects and photos stay in the browser. Prices live in `sawhorse/catalog.js`, each with its source. Restyle it from the
   top of `sawhorse/app.css`. Tests: `node --test sawhorse/test/*.js`.

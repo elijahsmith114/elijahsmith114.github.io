@@ -34,6 +34,7 @@ const PRICES = {
   poly: hd('Corrugated polycarbonate panel, 2.2×12 ft', 'each', 39.98, 39.98, 39.98, PANELS),
   roofbits: none('Roof screws, closures and trim', 'lot', 'metal roofing screws closure strips'),
   gutter: none('Gutter, hangers and downspout', 'ft', '5 inch K style aluminum gutter'),
+  pipe: none('Perforated drain pipe, 4 in', 'ft', '4 inch perforated drain pipe'), stone: none('Washed drainage stone', 'cu yd', 'drainage stone'), wrap: none('Drain fabric', 'sq ft', 'drainage filter fabric'),
   step: hd('Concrete step stone, 12×12 in', 'each', 1.87, 1.78, 1.97, 'b/Outdoors-Garden-Center-Landscaping-Supplies-Hardscapes/Pavestone/N-5yc1vZci6gZ411'),
   flag: hd('Natural flagstone', 'sq ft', 11.16, 10.74, 14.22, 'b/Outdoors-Garden-Center-Landscaping-Supplies-Hardscapes-Pavers/Patio/Flagstone/N-5yc1vZbx4bZ1z174sxZ1z1p8o9', 'Listed by the 120 sq ft pallet. A local stone yard can sell less.'),
   brick: none('Reclaimed brick', 'sq ft', 'reclaimed brick pavers'),
@@ -84,11 +85,12 @@ const OBJECTS = {
   cooler: o('Outdoor fridge', 'Bar and dining', 2, 2, 2.9, '#8e979c', 'fridge', { watt: 150 }), grill: o('Grill', 'Bar and dining', 4.5, 2, 3.8, '#33383b', 'grill', { fire: 10 }), barsink: o('Bar sink', 'Bar and dining', 1.5, 1.5, 3, '#9aa4a9', 'sink', { plumb: 1 }),
   sofa: o('Outdoor sofa', 'Lounge', 6, 2.8, 2.5, '#b9674a', 'sofa'), lounge: o('Lounge chair', 'Lounge', 2.6, 2.7, 2.6, '#3f7f78', 'lounge'), coffee: o('Low table', 'Lounge', 3, 2, 1.3, '#7b5230', 'bench'), rug: o('Outdoor rug', 'Lounge', 7, 5, 0.04, '#a8452f', 'rug'), firepit: o('Fire pit', 'Lounge', 3, 3, 1.4, '#6b6f70', 'firepit', { fire: 10 }),
   hang: o('Hanging plant', 'Plants and light', 1.3, 1.3, 1.8, '#4b8a42', 'hang', { hung: 1 }), planter: o('Planter', 'Plants and light', 1.6, 1.6, 2.6, '#4b8a42', 'planter'), shrub: o('Shrub', 'Plants and light', 3, 3, 3, '#3f7a3a', 'shrub'), tree: o('Existing tree', 'Plants and light', 2, 2, 34, '#5a4331', 'tree', { site: 1 }), lantern: o('Lantern', 'Plants and light', 0.7, 0.7, 1.3, '#d99b3b', 'lantern'), cfan: o('Ceiling fan', 'Plants and light', 4.3, 4.3, 1, '#5d3c22', 'cfan', { watt: 75, hung: 1 }),
+  person: o('Person, 5 ft 8 in', 'For scale', 1.6, 1, 5.67, '#3f6f8c', 'person', { ref: 1, site: 1 }), stick: o('Measuring stick, 8 ft', 'For scale', 0.35, 0.35, 8, '#e8b21c', 'stick', { ref: 1, site: 1 }), ply: o('Plywood sheet, 4 × 8 ft', 'For scale', 8, 4, 0.06, '#d9b683', 'ply', { ref: 1, site: 1 }),
   base30: o('Base cabinet 30 in', 'Kitchen', 2.5, 2, 3, '#f1f2ef', 'cab', { price: 'base30', top: 1, wall: 1 }), base36: o('Base cabinet 36 in', 'Kitchen', 3, 2, 3, '#f1f2ef', 'cab', { price: 'base36', top: 1, wall: 1 }), sink36: o('Kitchen sink base 36 in', 'Kitchen', 3, 2, 3, '#f1f2ef', 'cabsink', { price: 'sink36', top: 1, wall: 1, plumb: 1 }), wall30: o('Wall cabinet 30 in', 'Kitchen', 2.5, 1, 2.5, '#f1f2ef', 'wallcab', { price: 'wall30', z: 4.5, wall: 1 }),
   island: o('Kitchen island', 'Kitchen', 5, 3, 3, '#355e52', 'island', { top: 1 }), range: o('Range', 'Kitchen', 2.5, 2.2, 3, '#aeb5b8', 'range', { circuit: 'Range, 240 V', amp: 50, wall: 1 }), fridge: o('Refrigerator', 'Kitchen', 3, 2.6, 5.9, '#b9c0c3', 'fridge', { circuit: 'Refrigerator', amp: 20, wall: 1 }), dish: o('Dishwasher', 'Kitchen', 2, 2, 3, '#aeb5b8', 'dish', { circuit: 'Dishwasher', amp: 20, top: 1, wall: 1, plumb: 1 }),
   vanity: o('Vanity 36 in', 'Bath', 3, 1.8, 2.9, '#6f8f92', 'cabsink', { price: 'vanity36', top: 1, wall: 1, plumb: 1 }), toilet: o('Toilet', 'Bath', 1.5, 2.4, 2.5, '#fafafa', 'toilet', { wall: 1, plumb: 1 }), tub: o('Bathtub', 'Bath', 5, 2.5, 1.7, '#fafafa', 'tub', { wall: 1, plumb: 1, wet: 1 }), shower: o('Shower', 'Bath', 4, 3, 7, '#cfe3e6', 'shower', { wall: 1, plumb: 1, wet: 1 }),
   door: o('Door', 'Openings', 2.7, 0.4, 6.7, '#d9c3a0', 'door', { open: 1, wall: 1 }), window: o('Window', 'Openings', 3, 0.4, 3.5, '#a9cfe0', 'window', { open: 1, z: 3, wall: 1 })
 };
-const GROUPS = { out: ['Bar and dining', 'Lounge', 'Plants and light'], kitchen: ['Kitchen', 'Bar and dining', 'Openings'], bath: ['Bath', 'Openings'] };
+const GROUPS = { out: ['Bar and dining', 'Lounge', 'Plants and light', 'For scale'], kitchen: ['Kitchen', 'Bar and dining', 'Openings', 'For scale'], bath: ['Bath', 'Openings', 'For scale'] };
 return { PRICES, PRO, OBJECTS, GROUPS, SEEN };
 });

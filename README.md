@@ -15,3 +15,7 @@ Website test
 - [`/readtheroom/`](https://elijahsmith114.github.io/readtheroom/) — Read the Room, Back Room: money, room counts, events, records, stock,
   checklists, how-to guides, marketing ideas and handover targets for a vinyl bar. [See it with example numbers](https://elijahsmith114.github.io/readtheroom/?demo).
   Phones share records through the Cloudflare Worker in [`readtheroom-sync/`](readtheroom-sync/README.md).
+- [`/sawhorse/`](https://elijahsmith114.github.io/sawhorse/) — Sawhorse: plan home projects. Draw a pavilion, patio, deck, kitchen or bathroom, see it
+  in 3D or on a real photo, compare options, check framing, drainage and wiring, price it yourself or hired, and share a family or contractor report.
+  Runs offline with no account; projects and photos stay in the browser. Prices live in `sawhorse/catalog.js`, each with its source. Restyle it from the
+  top of `sawhorse/app.css`. Tests: `node --test sawhorse/test/*.js`.

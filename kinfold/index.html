@@ -1483,8 +1483,8 @@ function googleCard(){const g=S.g,n=gDirty().length,cl_=S.g.cals,cv=gConvList().
  <div class="sm mu">Send one event from its row on the Day view (Send to Google). Linked events that you later change here are updated with the button below.</div>
  <div class="ctl">${bt('gSync()','Update changed events ('+n+')',n)}${bt('gAskConv()','Add this week’s family conversations ('+cv+')')}</div>
  ${V.gconf==='conv'?`<div class="rsp"><div class="sm">Add ${cv} reminder event${cv===1?'':'s'} to your Google Calendar (next 7 days, 5-minute popup)?</div><div class="ctl"><button class="ab pr" onclick="gConv()" ${cv&&!GS.busy?'':'disabled'}>Add them</button><button class="ab" onclick="V.gconf=null;render()">Cancel</button></div></div>`:''}
- <div class="sgl" style="margin-top:8px">Drive backup</div>
- <div class="ctl">${bt('gBackup()','Save backup to Drive')}${bt('gBackList()','Restore from Drive…')}</div>${g.bk?`<div class="sm mu">Last backup from this page: ${new Date(g.bk).toLocaleString()}</div>`:''}
+ <div class="sgl" style="margin-top:8px">Old Drive backups</div>
+ <div class="ctl">${bt('gBackList()','Restore from Drive…')}</div>${g.bk?`<div class="sm mu">Last backup from this page: ${new Date(g.bk).toLocaleString()}</div>`:''}
  ${(GS.files||[]).map((f,i)=>`<div class="f"><span class="sm">${E(f.n)} <span class="mu">${E(String(f.at).slice(0,10))}</span></span><button class="ab" onclick="gAskRes(${i})">Restore this</button></div>${V.gres===i?`<div class="rsp"><div class="sm">This replaces everything in Kinfold on this device with that backup. Continue?</div><div class="ctl"><button class="ab pr" onclick="gRestore(${i})">Replace with backup</button><button class="ab" onclick="gAskRes(${i})">Keep what I have</button></div></div>`:''}`).join('')}</div>`}
 
 /* ---------- TomTom: real addresses and drive times with traffic ---------- */
@@ -6108,5 +6108,12 @@ function ofCard(){const L=ofDef().slice().sort((a,b)=>a.from<b.from?-1:1),cur=L.
 function ofAdd(){const f=g('off'),t=g('oft')||f;if(!f)return toast('Pick the first day off');if(t<f)return toast('The last day is before the first');chg(()=>ofDef().push({id:uid(),who:g('ofw'),from:f,to:t,note:g('ofn').trim()}));toast('Days off added')}
 function ofRm(id){chg(()=>{S.off=ofDef().filter(o=>o.id!==id)})}
 {const o=tmCard;tmCard=function(){return o.apply(this,arguments)+ofCard()}}
+
+/* Drive sync is off: family sync (Cloudflare) keeps everything. Nothing in Kinfold creates, changes or trashes Drive files. */
+{const g0=gcall;gcall=function(sv,tool,input){if(sv===GDR&&/create|update|trash|delete|copy|move/i.test(tool))return Promise.reject(Object.assign(new Error('Drive sync is turned off in Kinfold.'),{code:'off'}));return g0.apply(this,arguments)}}
+sySync=async function(){return false};
+try{if(S.sy&&S.sy.on){S.sy.on=0;save()}}catch(e){}
+{const m=HG.find(g=>g[0]==='more');if(m)m[3]=m[3].filter(t=>t[0]!=='sync')}
+hmSync=function(){return`<div class="card"><b>Drive sync is off</b><div class="sm mu">Kinfold keeps your data in family sync, which is what your phones use. Nothing is written to Google Drive anymore. Old backups in your “Horizon” Drive folder can still be restored from Inputs › Calendars › Google.</div></div>`};
 
 </script></body></html>
